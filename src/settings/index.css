@@ -1,0 +1,8 @@
+/*
+ * The settings console's stylesheet.
+ *
+ * The theme is the shared one (../index.css): the same palette, type and radii
+ * as the chat and the cortex view. This file exists for anything the console
+ * needs that the other pages must not have; right now there is nothing.
+ */
+@import "../index.css";

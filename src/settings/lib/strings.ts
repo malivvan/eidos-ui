@@ -1,0 +1,117 @@
+import type { Strings } from "@/lib/i18n";
+
+// The settings console's copy. The page is generated from the host's schema, so
+// the only words it brings are its own furniture: the tabs' names are the host's
+// (an operation's Group, sent as it is), and every operation's label and help are
+// the host's too. What is translated here is the frame around them.
+
+export interface SettingsText {
+  title: string;
+  description: string;
+  unavailable: string;
+  noOperations: string;
+  loading: string;
+  run: string;
+  running: string;
+  result: string;
+  error: string;
+  required: string;
+  optional: string;
+  stringsHint: string;
+  /** The hint under a secret box: whether a value is stored, never the value. */
+  secretStored: string;
+  secretMissing: string;
+  confirmDefault: string;
+  confirm: string;
+  cancel: string;
+  readOnlyHint: string;
+  /** The tab names when a host's group name is not one of the known ones. */
+  groups: Record<string, string>;
+}
+
+export const SETTINGS_TEXT: Strings<SettingsText> = {
+  en: {
+    title: "Settings",
+    description:
+      "Every companion operation, run against the brain this console is looking at. Each one calls the same code the command line did, under the same rules.",
+    unavailable: "This console was mounted without a management surface: it is read-only.",
+    noOperations: "This console exposes no operations.",
+    loading: "Reading the operations…",
+    run: "Run",
+    running: "Running…",
+    result: "Result",
+    error: "That operation was refused",
+    required: "required",
+    optional: "optional",
+    stringsHint: "comma separated",
+    secretStored: "a value is stored",
+    secretMissing: "nothing stored yet",
+    confirmDefault: "Run this operation?",
+    confirm: "Run it",
+    cancel: "Cancel",
+    readOnlyHint: "A rejected input is shown here, with the reason the host gave.",
+    groups: {
+      identity: "Identity",
+      memory: "Memory",
+      opinion: "Opinions",
+      episode: "Episodes",
+      knowledge: "Knowledge",
+      relationships: "Relationships",
+      behavior: "Behavior",
+      conflicts: "Conflicts",
+      lifeboat: "Lifeboat",
+      recovery: "Recovery",
+      reflect: "Reflect",
+      cache: "Cache",
+      "action-log": "Action log",
+      proactive: "Proactive",
+      embeddings: "Embeddings",
+      mcp: "MCP",
+      settings: "Settings",
+    },
+  },
+  zh: {
+    title: "设置",
+    description: "所有同伴操作，都作用于此控制台所看的那张大脑。每一项调用的都是命令行原本的代码，遵循同一套规则。",
+    unavailable: "此控制台挂载时未提供管理界面：它只读。",
+    noOperations: "此控制台没有暴露任何操作。",
+    loading: "正在读取操作…",
+    run: "运行",
+    running: "正在运行…",
+    result: "结果",
+    error: "该操作被拒绝",
+    required: "必填",
+    optional: "可选",
+    stringsHint: "逗号分隔",
+    secretStored: "已保存一个值",
+    secretMissing: "尚未保存",
+    confirmDefault: "运行此操作？",
+    confirm: "运行",
+    cancel: "取消",
+    readOnlyHint: "被拒绝的输入会显示在这里，并附上宿主给出的原因。",
+    groups: {
+      identity: "身份",
+      memory: "记忆",
+      opinion: "观点",
+      episode: "经历",
+      knowledge: "知识",
+      relationships: "关系",
+      behavior: "行为",
+      conflicts: "冲突",
+      lifeboat: "救生艇",
+      recovery: "恢复",
+      reflect: "反思",
+      cache: "缓存",
+      "action-log": "操作日志",
+      proactive: "主动",
+      embeddings: "向量",
+      mcp: "MCP",
+      settings: "设置",
+    },
+  },
+};
+
+/** The group's tab label: the host's own word when it is not one this page knows. */
+export function groupLabel(t: SettingsText, group: string): string {
+  return t.groups[group] ?? group;
+}

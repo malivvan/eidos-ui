@@ -1,0 +1,216 @@
+# AGENTS.md
+
+Guidance for anyone — human or AI agent — modifying eidos-ui. This file is the
+contract for this repository; follow it unless a change deliberately rewrites
+it.
+
+## What this repository is
+
+The web interface of [eidos](https://github.com/malivvan/eidos), as one Vite +
+React + TypeScript + Tailwind 4 + shadcn/ui project with four entries. It builds
+into a single self-contained bundle and publishes it as one zip. The eidos Go
+binary embeds that zip; it never reads this repository's source.
+
+The two repositories meet at exactly two things: the **release zip** (its
+contents and `manifest.json`) and the **host API** the pages call. Everything
+else here is this project's to decide.
+
+## Commands
+
+```bash
+npm ci              # install exactly what package-lock.json pins
+npm run dev         # dev server on :46379, proxying to eidos serve / the cortex API
+npm run typecheck   # tsc -b --noEmit
+npm test            # vitest run
+npm run build       # production build + the self-containment check -> dist/
+npm run bundle      # build + release/eidos-ui_v<version>.zip + .sha256
+```
+
+`npm run bundle` needs the Info-ZIP `zip` binary and Node >= 22.12. There is no
+npm publish step: the zip is the deliverable.
+
+## Architecture
+
+```
+index.html    -> src/chat       the conversation page            served at /
+cortex.html   -> src/cortex     the cortex view                  served at /cortex/
+settings.html -> src/settings   the operator console             served at /settings/
+tools.html    -> src/tools      the tool catalog + MCP servers   served at /tools/
+```
+
+- `src/chat`, `src/cortex`, `src/settings`, `src/tools` are the four apps. An app
+  may import the shared layer (`@`) and its own alias; **no app imports another**.
+- `src/lib` is the shared layer: `client.ts` (fetches against `document.baseURI`),
+  `i18n.ts`, `theme.ts`, `frame.ts` (the framed pages and their relative links),
+  `viewText.ts`, `utils.ts`, `ai-types.ts`.
+- `src/components` is shared too: `ui/` (shadcn primitives), `ai-elements/`
+  (chat building blocks), `shell/` (the top bar, wordmark, toggles) and
+  `page.tsx`. `src/assets` holds the shared favicon every entry links to.
+- `src/index.css` is the entire design system. The chat's `index.css` bends the
+  shared palette for the conversation page; the other apps' are empty hooks for
+  anything one page alone needs.
+- `src/cortex/connection` is the cortex view's SSE client; `src/cortex/api` holds
+  the wire shapes the Go host answers (they mirror `server/cortex`'s types).
+
+## Absolute rules
+
+- **No network fetches at runtime.** Fonts, icons, scripts and styles are bundled;
+  a CDN reference fails `npm run build` via `scripts/check-assets.mjs`. A page
+  must render offline from the bundle.
+- **Relative, mounted-relative URLs.** The framed pages (cortex, settings,
+  tools) resolve assets through Vite's `base: "./"` and API calls through
+  `apiUrl()` in `src/lib/client.ts`, never an absolute `/api/...`; they must work
+  under any prefix. The chat is served at the site root by contract and calls
+  `/agui`, `/api/info`, `/api/conversations` and `/api/proactive` there.
+- **The host owns the API and the semantics.** The console renders the operation
+  schema the host sends and posts it back; it re-implements no validation, cap,
+  drift gate or event behaviour. The cortex view reads; it writes nothing.
+- **One language and one theme across all four pages**, stored under
+  `cortex.view.mode` / `cortex.view.lang` (with a one-release fallback to
+  `cortex.liveview.*`).
+- **`dist/` and `release/` are generated.** Never hand-edit them; regenerate with
+  the npm scripts.
+- **Keep the tests and the typecheck green.** They are the release gate; a tag
+  cannot publish a commit that failed them.
+- **Work in `master`**, one commit per change, with a descriptive message. The
+  default branch is not `main`.
+
+## Decisions
+
+Binding decisions for this project. Each is deliberately numbered; a later
+decision may supersede one, but only by saying so and editing the entry.
+
+1. **A separate repository, one project, four entries.** The frontend is
+   `github.com/malivvan/eidos-ui`, independent of the eidos Go repository. Four
+   HTML entries share one install, one build, one design system and one output
+   directory (`dist/`). The host's boundary is the release zip and the API; it
+   has no copy of this source.
+
+2. **The shared layer, not shared apps.** The i18n and theme stores, the top bar
+   and toggles, the fetch helpers, the content column and the frame's page table
+   are shared (`@`, `src/lib`, `src/components`). Apps do not import each
+   other's modules: an app's alias (`@chat`, `@cortex`, `@settings`, `@tools`)
+   says which half an import is from, so a dependency that crosses apps is
+   visible in review.
+
+3. **The mount contract.** A framed page is served under a prefix and resolves
+   everything against it: Vite emits relative asset URLs; the cortex view's
+   `<base href="/" data-cortex-base>` is rewritten by its host with the mount
+   prefix; the console and the tools page rely on their mounts ending in `/`;
+   and `src/lib/client.ts` makes a base a directory before resolving `api/...`
+   so a page reached without its trailing slash cannot fall out of its mount.
+   Their API URLs are built from `document.baseURI`. The chat is the exception
+   by contract: it is the root page, so its `/agui`, `/api/info`,
+   `/api/conversations` and `/api/proactive` are root paths.
+
+4. **A self-contained bundle is a tested property.** `scripts/check-assets.mjs`
+   ends every build: every local reference in the built HTML and CSS must
+   resolve inside `dist/`, nothing may point at the network, and the bundled Geist
+   and Geist Mono faces must be present. A missing font or a CDN link fails the
+   build, not the page.
+
+5. **Bundling stays on Vite/rolldown.** `npm run build` is `tsc -b`, then
+   `vite build`, then the asset check. esbuild was considered for the `bundle`
+   step and deliberately rejected: Tailwind 4's pipeline is a Vite plugin, the
+   four HTML entries and the pinned `three` chunk are Vite's code-splitting, and
+   a second bundler would duplicate a working configuration and produce a
+   differently shaped bundle from the one every test and host already exercises.
+   The release needs a zip of the *tested* build, not a second build.
+
+6. **The zip is the release output.** `npm run bundle` writes
+   `release/eidos-ui_v<version>.zip` with the contents of `dist/` at the archive
+   root — no wrapper directory — plus `manifest.json`, and writes the archive's
+   sha256 beside it. `manifest.json` carries `name`, `version`, `commit`,
+   `builtAt`, `entries` and `mounts`; it is how an artifact says which build it
+   is and where its pages expect to be mounted. The archive is produced with the
+   Info-ZIP `zip` binary (`-X`, sorted file list) rather than a JavaScript
+   reimplementation, so the format is the tool's and the input is stable.
+
+7. **Releases are tag-driven and test-gated.** A release is a tag named
+   `vMAJOR.MINOR.PATCH`. `.github/workflows/release.yml` calls the reusable CI
+   workflow for the tagged commit first, then refuses a tag that does not match
+   `package.json`'s version, then runs `npm run bundle` and attaches the zip and
+   its `.sha256` to the GitHub release (creating it, or updating an existing one
+   with `--clobber`). Every branch push and pull request runs the same CI
+   workflow (typecheck, tests, and a real bundle), so the release path is
+   exercised on the commit rather than discovered on the tag.
+
+8. **Versions are this project's own.** eidos-ui versions independently of
+   eidos: the first release is `v0.1.0`, and the tag must equal
+   `package.json.version`. A host that needs to name the interface it carries
+   reads the release tag or the zip's `manifest.json`, not a shared version
+   number.
+
+9. **The host embeds the zip; the source stays here.** In the eidos repository,
+   `internal/ui` carries one file, `eidos-ui.zip`, and serves it through
+   `archive/zip` as an `fs.FS`; `server/chat`, `server/cortex`, `server/settings`
+   and `server/tools` serve one entry each. `make ui` in that repository rebuilds
+   from this project and refreshes the zip. Nothing in Go reads this tree, and
+   `dist/` is not committed here: the zip is the handover.
+
+10. **The pages own no state or rules.** The settings console is a renderer of
+    the host's operation schema and a same-origin poster; the cortex view is a
+    reader; the tools page edits only the MCP server list through the host's
+    endpoints. Validation, caps, drift gates, event emission and persistence
+    live in the host. A page may explain or present a rule; it must not become a
+    second implementation of it.
+
+11. **The frame and the view bar.** The top bar names the three framed pages —
+    **Cortex** (`/`), **Settings** (`/settings/`) and **Tools** (`/tools/`) — and
+    links between them relatively, so a host prefix keeps working. The cortex
+    view's six readings (Graph, Changes, Activity, Recalls, Ontology, Analysis)
+    live in one centred view bar fed by one list, so the bar and the collapsed
+    menu cannot disagree; below 1280px the bar hides and the menu carries the
+    views. A view is a route of its own, so Back and deep links work.
+
+12. **One theme, one language, across pages.** Both choices persist in
+    `localStorage` under `cortex.view.mode` / `cortex.view.lang`, are applied
+    before first paint by the entry HTML, and can be overridden per link with
+    `?mode=` / `?lang=`. The legacy `cortex.liveview.*` keys are read once so a
+    saved choice from before the rename survives; keep that fallback while the
+    shim is promised. The entry HTML repeats the key and the rule inline because
+    it must run before the app loads: change it together with `lib/theme.ts` and
+    `lib/i18n.ts`, never one side alone.
+
+13. **The operator token is the host's.** When the host configures one, the
+    framed pages and every write endpoint answer 401 without a session. The host
+    (`internal/access`) serves a sign-in form and trades the token for an
+    HttpOnly `eidos_admin` cookie, so these pages never see or store it. The
+    chat's `/agui` and `/api/reflect` are guarded per request instead: the chat
+    sends `X-Eidos-Token` from `localStorage.eidos.adminToken`, prompting once on
+    a 401. Reads stay open. The UI never invents an authentication scheme of its
+    own.
+
+14. **Invariants that cross the repository boundary are stated on both sides.**
+    The ontology page polls at `ONTOLOGY_MS` (30 000 ms); the host declares the
+    same value as `cortex.OntologyInterval`. The two repositories cannot read each
+    other's source, so each side pins the number in its own tests and its comment
+    names the other side. The same holds for the mount table (repeated in
+    `manifest.json`) and for the API paths the apps call.
+
+15. **Tests are logic tests.** Vitest runs in a Node environment over
+    `src/**/*.test.ts`. Test the pure functions — URL options, wire-shape mapping,
+    formatting, state transitions — and keep DOM-dependent code thin. Pair the
+    tests with `npm run typecheck`; both must pass before a commit.
+
+16. **License and attribution.** The project is MIT (`LICENSE`), the same license
+    as eidos. The pages are part of that project, not a separately licensed
+    product; keep the license file when files move between the two repositories.
+
+## Inherited product decisions
+
+These come from the eidos AGENTS.md and describe the interface this project
+draws; they are not re-litigated here, only kept:
+
+- **The interface is embedded** (eidos Decision 9): the binary serves the built
+  pages, with no Node at build or run time.
+- **The cortex view is the read frontend** (51, 61): every component is a node
+  the graph draws and the inspector explains; management is not a view of the
+  graph.
+- **Administration is the console** (53, 64): operations are a declarative
+  schema rendered as forms, not a CLI in the browser.
+- **The frame has three points** (64, 66): the cortex view, the settings console
+  and the tools page, each a page of its own with a relative link to its
+  siblings.
+- **The library view is gone** (67): the graph is the reading room; do not
+  reintroduce a second renderer of the same snapshot behind a `?view=` switch.

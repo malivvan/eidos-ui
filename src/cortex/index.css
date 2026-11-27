@@ -1,0 +1,9 @@
+/*
+ * The cortex view's stylesheet.
+ *
+ * The theme is the shared one (../index.css): the same palette, type and radii
+ * as the chat. This file exists for anything the view needs that the chat must
+ * not have; right now there is nothing. Light is the default here and the top
+ * bar's toggle adds `.dark` to <html>.
+ */
+@import "../index.css";

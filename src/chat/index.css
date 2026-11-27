@@ -1,0 +1,31 @@
+/*
+ * The conversation page's stylesheet.
+ *
+ * The theme is the shared one (../index.css): the same tokens, type and scale as
+ * the console. This file is where the chat bends it. The chat is one column of
+ * conversation — bubbles, a composer, a status line — not a console of dense
+ * tables and forms, so its corners are softer and its ground sits a shade deeper
+ * than the shared dark palette says. Only tokens are overridden, never component
+ * styles, so every control, card and popover follows from one place.
+ */
+@import "../index.css";
+
+:root,
+.dark {
+  /* 10px, from the shared 6px. Every element takes its corner from --radius-sm…
+   * --xl, which the shared @theme derives from this one value, so the whole page
+   * rounds together. A 6px corner reads as a table cell on a message bubble. */
+  --radius: 0.625rem;
+
+  /* A deeper ground, so the bubbles and the composer sit on the page rather than
+   * in it, and a slightly more visible edge between them. */
+  --background: oklch(0.1380 0.0050 286.0000);
+  --muted: oklch(0.2150 0.0190 284.7000);
+  --muted-foreground: oklch(0.7300 0.0270 285.6000);
+  --border: oklch(0.3050 0.0210 285.1000);
+  --input: oklch(0.3050 0.0210 285.1000);
+
+  /* A hair brighter, so the send button and the focus ring lead the eye. */
+  --primary: oklch(0.6650 0.2050 288.5000);
+  --ring: oklch(0.6650 0.2050 288.5000);
+}

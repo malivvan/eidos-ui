@@ -1,0 +1,9 @@
+/*
+ * The tools page's stylesheet.
+ *
+ * The theme is the shared one (../index.css): the same palette, type and radii
+ * as the chat, the cortex view and the settings console. This file exists for
+ * anything the tools page needs that the others must not have; right now there
+ * is nothing.
+ */
+@import "../index.css";

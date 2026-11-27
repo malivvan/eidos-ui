@@ -1,0 +1,81 @@
+# A semantic-version tag publishes a release, but only after the tests for that
+# commit pass. The `test` job is the reusable CI workflow, so the gate is the
+# same checks every commit runs — not a second, weaker set.
+#
+# The release artifact is the zip `npm run bundle` produces:
+#   eidos-ui_v<version>.zip        the bundle's contents at the archive root
+#   eidos-ui_v<version>.zip.sha256 its checksum
+name: release
+
+on:
+  push:
+    # Loose enough to trigger on a malformed v-tag; the job then refuses it with
+    # a clear message instead of silently ignoring the push.
+    tags:
+      - "v[0-9]*.[0-9]*.[0-9]*"
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The manifest records the commit, and the release notes are generated
+          # from history.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Check the tag against package.json
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          if ! [[ "$tag" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::tag ${tag} is not a semantic version (vMAJOR.MINOR.PATCH)"
+            exit 1
+          fi
+          version="$(node -p "require('./package.json').version")"
+          if [[ "${tag#v}" != "$version" ]]; then
+            echo "::error::tag ${tag} does not match package.json version ${version}"
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Bundle
+        run: npm run bundle
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          version="${tag#v}"
+          files=("release/eidos-ui_v${version}.zip" "release/eidos-ui_v${version}.zip.sha256")
+          for file in "${files[@]}"; do
+            if [[ ! -f "$file" ]]; then
+              echo "::error::the bundle did not produce ${file}"
+              exit 1
+            fi
+          done
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "${files[@]}" --clobber
+          else
+            gh release create "$tag" "${files[@]}" \
+              --title "$tag" \
+              --generate-notes \
+              --verify-tag
+          fi

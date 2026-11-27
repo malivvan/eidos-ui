@@ -1,0 +1,194 @@
+# eidos-ui
+
+The web interface of [eidos](https://github.com/malivvan/eidos): four
+single-page apps in one Vite + React + TypeScript + Tailwind 4 + shadcn/ui
+project, built into one self-contained bundle and shipped as one release zip.
+
+This repository is the frontend's own home (`github.com/malivvan/eidos-ui`),
+on the `master` branch. Until it is extracted, it lives at `frontend/` in the
+eidos tree; its `.github/workflows` are written as if this directory were the
+repository root, which is where they move when it becomes one. The Go host has
+no copy of this source: it embeds the release zip, in
+`internal/ui/eidos-ui.zip`.
+
+## The four pages
+
+| Entry | App (`src/…`) | Mounted at | What it is |
+|---|---|---|---|
+| `index.html` | `chat` | `/` | the conversation with the companion: AG-UI streaming over `/agui`, the name from `/api/info`, the Markdown transcript export, image input when the model accepts it, and the proactive-message badge |
+| `cortex.html` | `cortex` | `/cortex/` | the cortex view: the brain's graph, changes, activity, recalls, ontology and analysis behind one centred view bar; it reads and writes nothing |
+| `settings.html` | `settings` | `/settings/` | the settings console: every companion operation, rendered as a form from the schema the host sends, plus the Models read |
+| `tools.html` | `tools` | `/tools/` | the tools page: the agent's builtin tool catalog, every configured MCP server with its running state, and Add / Remove / Test connection |
+
+The cortex view's six readings are Graph (the default), Changes, Activity,
+Recalls, Ontology (with its versions tab) and Analysis. The top bar names the
+three framed pages — Cortex, Settings and Tools — and links between them with
+paths relative to each page's mount. Below 1280px the view bar collapses into the
+top bar's menu.
+
+## The artifact
+
+`npm run bundle` produces the release output:
+
+```
+release/eidos-ui_v<version>.zip          the bundle, contents at the archive root
+release/eidos-ui_v<version>.zip.sha256   its checksum (sha256sum format)
+```
+
+Inside the zip:
+
+```
+index.html      cortex.html      settings.html      tools.html
+assets/         the hashed JS, CSS, fonts and language chunks
+manifest.json   name, version, commit, builtAt, entries, mounts
+```
+
+There is no wrapper directory: the archive root *is* `dist/`, so a host can
+serve it or unpack it without stripping a prefix. `manifest.json` is how an
+artifact describes itself — which build a binary is serving, and where its
+entries expect to be mounted:
+
+```json
+{
+  "name": "eidos-ui",
+  "version": "0.1.0",
+  "commit": "…",
+  "builtAt": "…",
+  "entries": ["index.html", "cortex.html", "settings.html", "tools.html"],
+  "mounts": { "chat": "/", "cortex": "/cortex/", "settings": "/settings/", "tools": "/tools/" }
+}
+```
+
+The bundle is self-contained by test, not by hope: `scripts/check-assets.mjs`
+runs at the end of every build and fails it if an HTML or CSS reference names a
+missing file, points at the network, or if the bundled Geist faces (both
+families) are absent.
+
+### How a host serves it
+
+`base: "./"` makes every asset URL relative, so a page works under any prefix.
+The cortex view carries `<base href="/" data-cortex-base>`; its host rewrites
+that tag with the prefix it stripped (the cortex view is mounted with its
+`/cortex` prefix removed), so the page resolves its assets, its routes and its
+API against `/cortex/`. The console and the tools page have no `<base>` tag
+because their mounts always end in `/`, and `src/lib/client.ts` treats a page's
+base as a directory, so `api/manage` cannot fall out of `/settings/`.
+
+### How eidos serves it
+
+| Mount | Go package | Entry |
+|---|---|---|
+| `/` (and the router's NotFound fallback) | `server/chat` | `index.html` |
+| `/cortex/*` (prefix stripped, `<base>` rewritten) | `server/cortex` | `cortex.html` |
+| `/settings/*` | `server/settings` | `settings.html` |
+| `/tools/*` | `server/tools` | `tools.html` |
+
+`internal/ui` embeds the release zip and opens it with `archive/zip`; `ui.FS()`
+is the `fs.FS` those four packages serve from. Refreshing the copy is `make ui`
+in the eidos repository (`npm ci && npm run bundle`, then the zip is copied to
+`internal/ui/eidos-ui.zip`). A plain `go build` needs no Node and no network.
+
+When the operator token is set, every framed page and every write endpoint is
+behind it. The host's gate (`internal/access`) answers the browser with a small
+sign-in form and trades the token for an HttpOnly `eidos_admin` cookie, so the
+cortex view, the console and the tools page never see or store the token
+themselves. The chat's `/agui` run and `/api/reflect` are the exception: they are
+guarded per request, so the chat sends `X-Eidos-Token` from
+`localStorage.eidos.adminToken` and prompts once on a 401. Read endpoints stay
+open, which is why the host binds to loopback by default.
+
+## Layout
+
+```
+src/
+├── chat/          the conversation page
+├── cortex/        the cortex view (api/, components/, connection/, lib/, pages/)
+├── settings/      the console (lib/, pages/)
+├── tools/         the tools page (lib/, pages/)
+├── components/
+│   ├── ui/        shadcn/ui primitives
+│   ├── ai-elements/  chat building blocks (message, reasoning, tool, …)
+│   ├── shell/     the frame: FrameBar, wordmark, theme and language toggles
+│   └── page.tsx   the padded content column
+├── lib/           the shared layer: client, i18n, theme, frame, viewText, utils
+├── assets/        the shared favicon every entry links to
+└── index.css      the whole design system
+```
+
+What the apps share is the shared layer, not each other. An app imports only
+its own alias and the shared `@`; no app imports another. Path aliases say which
+half an import belongs to:
+
+| Alias | Resolves to |
+|---|---|
+| `@` | `src` — `components/ui`, `components/ai-elements`, `lib` |
+| `@chat` | `src/chat` |
+| `@cortex` | `src/cortex` |
+| `@settings` | `src/settings` |
+| `@tools` | `src/tools` |
+
+One language and one theme hold across every page: `src/lib/theme.ts` and
+`src/lib/i18n.ts` store the choice under `cortex.view.mode` / `cortex.view.lang`
+(falling back once to the pre-rename `cortex.liveview.*` keys), and the entry
+HTML applies it before first paint. `?mode=` and `?lang=` override for one load.
+`src/lib/frame.ts` is the one table of framed pages and their relative links;
+`src/lib/viewText.ts` holds the words the frame uses. The chat's own
+`src/chat/index.css` bends the shared palette for a conversation page; the other
+apps' CSS files are empty hooks.
+
+`src/index.css` is the design system: a near-white violet-tinted paper and a
+near-black violet ground, a blue-violet primary (`oklch(0.5565 0.2430 261.9529)`
+light, `oklch(0.6449 0.2024 288.1131)` dark), Geist for headings and body (Geist
+Mono only for identifiers), a 6px default radius, the shadow scale, and the
+meaning-carrying colours (change op, activity kind, contract grade, connection
+state) with per-theme tinted backgrounds. Changing a token there changes every
+page.
+
+## Development
+
+Requires Node **>= 22.12** (CI pins Node 24 via `.nvmrc`) and the Info-ZIP `zip`
+binary for bundling (present on GitHub's ubuntu runners and most machines).
+
+```bash
+npm ci
+npm run dev         # http://localhost:46379 — every entry, by its path
+npm run typecheck   # tsc -b --noEmit
+npm test            # vitest run (36 test files, node environment)
+npm run build       # tsc -b + vite build + the self-containment check -> dist/
+npm run bundle      # build + manifest + release/eidos-ui_v<version>.zip + sha256
+```
+
+The dev server proxies per path: `/agui`, `/api/info`, `/api/conversations`,
+`/cortex`, `/settings` and `/tools` go to a running `eidos serve`
+(`EIDOS_PORT`, default 8080); the rest of `/api` goes to the cortex API's own
+dev server (`CORTEX_VIEW_PORT`, default 46377). `eidos serve` is the integration
+path: it mounts all four pages at their real URLs.
+
+Vitest runs in a Node environment over `src/**/*.test.ts`, so the tests are pure
+logic — parsing, URL options, wire-shape mapping, formatting, state transitions —
+and no test needs a browser. The typecheck is the other half of the gate; the two
+run together on every commit.
+
+## Releases
+
+Versions are the project's own semver, independent of eidos's: the first release
+is `v0.1.0`. A release *is* a tag whose name matches `package.json`'s version.
+
+Pushing a tag `vX.Y.Z` runs `.github/workflows/release.yml`:
+
+1. calls the reusable CI workflow (`.github/workflows/ci.yml`) on the tagged
+   commit — typecheck, tests and a real bundle — so a release cannot exist for a
+   commit that did not pass;
+2. refuses a tag that is not `vMAJOR.MINOR.PATCH` or that disagrees with
+   `package.json`;
+3. runs `npm run bundle` and creates the GitHub release (or updates an existing
+   one) with `eidos-ui_v<version>.zip` and its `.sha256` attached.
+
+Every branch push and pull request runs the same CI workflow, so the bundle path
+is exercised on the commit rather than on the tag. There is no publish to npm:
+the zip is the deliverable.
+
+## License
+
+MIT — see [LICENSE](LICENSE). The eidos host is MIT as well; the pages are part
+of that project, not a separately licensed product.

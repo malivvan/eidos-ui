@@ -1,0 +1,11 @@
+# Dependencies and build output. The release zip is the artifact; nothing here
+# is committed, and the host's embedded copy lives in the eidos repository
+# (internal/ui/eidos-ui.zip), not in this tree.
+node_modules
+dist
+release
+*.tsbuildinfo
+coverage
+*.local
+.DS_Store
+npm-debug.log*

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- The tools page is mounted at /tools/ and resolves everything it loads
+         and every URL it fetches against that path (Vite's relative base, and
+         lib/client's apiUrl against document.baseURI). It has no <base> tag to
+         rewrite: a page always answers with its trailing slash. -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex" />
+    <title>eidos — tools</title>
+    <link rel="icon" type="image/svg+xml" href="/src/assets/favicon.svg" />
+    <script>
+      // Pick the theme before first paint so there is no flash of the wrong one.
+      // The rule and the key are the shared ones (src/lib/theme.ts), so a choice
+      // made on any page holds here too.
+      (function () {
+        var mode = "light";
+        try {
+          var q = new URLSearchParams(location.search).get("mode");
+          var s = localStorage.getItem("cortex.view.mode") || localStorage.getItem("cortex.liveview.mode");
+          var pick = q || s;
+          if (pick === "dark" || pick === "auto" || pick === "light") mode = pick;
+        } catch (e) {}
+        var dark = mode === "dark" || (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.classList.add("dark");
+        // The same for the language (src/lib/i18n.ts).
+        var lang = "";
+        try {
+          var saved = localStorage.getItem("cortex.view.lang") || localStorage.getItem("cortex.liveview.lang");
+          lang = new URLSearchParams(location.search).get("lang") || (saved === "en" || saved === "zh" ? saved : "");
+        } catch (e) {}
+        lang = lang || navigator.language || "en";
+        document.documentElement.lang = lang.toLowerCase().indexOf("zh") === 0 ? "zh-CN" : "en";
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/tools/main.tsx"></script>
+  </body>
+</html>
