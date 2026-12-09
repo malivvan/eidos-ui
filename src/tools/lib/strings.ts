@@ -20,7 +20,11 @@ export interface ToolsText {
 
   /** The stored list and the running manager disagree: a restart would apply it. */
   restartRequired: string;
-  allowed: string;
+  /** The model's catalog is read when eidos starts; a stdio restart applies the connection. */
+  restartHint: string;
+  mappingTitle: string;
+  mappingHelp: string;
+  mappingEmpty: string;
   discovered: string;
   noTools: string;
   enabledFlag: string;
@@ -34,11 +38,33 @@ export interface ToolsText {
   remove: string;
   removing: string;
   confirmRemove: (name: string) => string;
+  edit: string;
+  restart: string;
+  restarting: string;
+
+  debugTitle: string;
+  debugHelp: string;
+  debugTool: string;
+  debugArgs: string;
+  debugCall: string;
+  debugCalling: string;
+  debugResult: string;
+  debugDuration: string;
+  debugNoTools: string;
+
+  logTitle: string;
+  logHelp: string;
+  logEmpty: string;
 
   addTitle: string;
   addHelp: string;
   add: string;
   adding: string;
+  editTitle: string;
+  editHelp: string;
+  save: string;
+  saving: string;
+  cancel: string;
 
   fieldName: string;
   fieldDescription: string;
@@ -48,7 +74,6 @@ export interface ToolsText {
   fieldArgs: string;
   fieldHeaders: string;
   fieldTimeout: string;
-  fieldTools: string;
   fieldAllowHosts: string;
   fieldAllowInsecureLocal: string;
   fieldEnabled: string;
@@ -61,6 +86,16 @@ export interface ToolsText {
   hintSecret: string;
   hintTimeout: string;
 
+  mappingRemote: string;
+  mappingExposed: string;
+  mappingAdd: string;
+  mappingRemove: string;
+  discover: string;
+  discovering: string;
+  discoveredCount: (n: number) => string;
+  discoverFailed: string;
+  discoverLog: string;
+
   /** The state words: the running manager's, plus "configured" for a stored one. */
   state: Record<string, string>;
 }
@@ -69,7 +104,7 @@ export const TOOLS_TEXT: Strings<ToolsText> = {
   en: {
     title: "Tools",
     description:
-      "Everything the agent can call: its own tools, and the MCP servers an operator configured. Servers are edited here; they connect on the next start.",
+      "Everything the agent can call: its own tools, and the MCP servers an operator configured. Servers are edited here; a stdio server can restart in place, everything else connects on the next start.",
     loading: "Reading the tools…",
     error: "That request was refused",
 
@@ -79,13 +114,17 @@ export const TOOLS_TEXT: Strings<ToolsText> = {
 
     serversTitle: "MCP servers",
     serversHelp:
-      "Each server's stored configuration beside what the running process connected, and the tools it may expose to the agent.",
-    noServers: "No MCP server is configured. Add one below; it connects on the next start.",
+      "Each server's stored configuration beside what the running process connected, the tools it advertises, and the names the model calls them by.",
+    noServers: "No MCP server is configured. Add one; it connects on the next start.",
     mcpBroken: "The stored server list does not decode. Add or remove a server to replace it.",
 
     restartRequired: "Restart required — the running process still has the old configuration",
-    allowed: "Allowed",
-    discovered: "Discovered",
+    restartHint:
+      "The model's tool catalog is read when eidos starts, so a new or renamed tool reaches it after a restart of the server process. A stdio restart applies the connection now.",
+    mappingTitle: "Tool mapping",
+    mappingHelp: "The server's own tool names on the left, the names the model calls on the right.",
+    mappingEmpty: "No tool is mapped yet. Discover the server and name its tools.",
+    discovered: "Advertised",
     noTools: "No tool is advertised",
     enabledFlag: "enabled",
     requiredFlag: "required",
@@ -93,17 +132,39 @@ export const TOOLS_TEXT: Strings<ToolsText> = {
 
     test: "Test connection",
     testing: "Testing…",
-    testPassed: "Connected; the tool list is above.",
+    testPassed: "Connected; the server's tools are listed below.",
     testFailed: "The probe failed",
     remove: "Remove",
     removing: "Removing…",
     confirmRemove: (name) => `Remove the MCP server "${name}"? Connections and tools go with it.`,
+    edit: "Edit",
+    restart: "Restart",
+    restarting: "Restarting…",
+
+    debugTitle: "Debug call",
+    debugHelp: "Invoke one of the server's tools directly. The call goes to the running server, not the model.",
+    debugTool: "Tool",
+    debugArgs: "Arguments (JSON)",
+    debugCall: "Call tool",
+    debugCalling: "Calling…",
+    debugResult: "Result",
+    debugDuration: "took",
+    debugNoTools: "Connect the server to list its tools.",
+
+    logTitle: "Live log",
+    logHelp: "The newest stderr lines of the running process, capped at 100.",
+    logEmpty: "The process has written nothing yet.",
 
     addTitle: "Add an MCP server",
     addHelp:
       "Validated exactly as the stored list is before it is saved, and applied on the next start.",
     add: "Add server",
     adding: "Adding…",
+    editTitle: "Edit MCP server",
+    editHelp: "Saved immediately. A stdio server can then be restarted to apply the change now.",
+    save: "Save server",
+    saving: "Saving…",
+    cancel: "Cancel",
 
     fieldName: "Name",
     fieldDescription: "Description",
@@ -113,7 +174,6 @@ export const TOOLS_TEXT: Strings<ToolsText> = {
     fieldArgs: "Arguments",
     fieldHeaders: "Headers",
     fieldTimeout: "Timeout",
-    fieldTools: "Tool allowlist",
     fieldAllowHosts: "Allowed hosts",
     fieldAllowInsecureLocal: "Allow plain http to a loopback endpoint",
     fieldEnabled: "Enabled",
@@ -126,6 +186,16 @@ export const TOOLS_TEXT: Strings<ToolsText> = {
     hintSecret: "a credential must be a ${ENV_VAR} reference",
     hintTimeout: "30s when empty",
 
+    mappingRemote: "Server tool",
+    mappingExposed: "Model name",
+    mappingAdd: "Add tool",
+    mappingRemove: "Remove tool",
+    discover: "Discover tools",
+    discovering: "Discovering…",
+    discoveredCount: (n) => `${n} tool${n === 1 ? "" : "s"} discovered`,
+    discoverFailed: "Discovery failed",
+    discoverLog: "Server stderr",
+
     state: {
       connected: "Connected",
       unavailable: "Unavailable",
@@ -137,7 +207,7 @@ export const TOOLS_TEXT: Strings<ToolsText> = {
   zh: {
     title: "工具",
     description:
-      "同伴可以调用的一切：它自带的工具，以及操作者配置的 MCP 服务器。服务器在这里编辑，下次启动时连接。",
+      "同伴可以调用的一切：它自带的工具，以及操作者配置的 MCP 服务器。服务器在这里编辑；stdio 服务器可以就地重启，其余的在下次启动时连接。",
     loading: "正在读取工具…",
     error: "该请求被拒绝",
 
@@ -146,13 +216,17 @@ export const TOOLS_TEXT: Strings<ToolsText> = {
     noBuiltin: "此构建没有暴露内置工具。",
 
     serversTitle: "MCP 服务器",
-    serversHelp: "每个服务器已保存的配置、运行进程实际连接到的状态，以及它可以暴露给同伴的工具。",
-    noServers: "尚未配置 MCP 服务器。在下方添加，下次启动时连接。",
+    serversHelp: "每个服务器已保存的配置、运行进程实际连接到的状态、它公布的每个工具，以及同伴调用它们时使用的名字。",
+    noServers: "尚未配置 MCP 服务器。添加一个，下次启动时连接。",
     mcpBroken: "已保存的服务器列表无法解析。添加或移除一个服务器以替换它。",
 
     restartRequired: "需要重启——运行中的进程仍是旧配置",
-    allowed: "允许",
-    discovered: "已发现",
+    restartHint:
+      "同伴的工具目录在 eidos 启动时读取，因此新增或改名的工具要等服务器进程重启后才会到达它。stdio 重启会立即应用连接配置。",
+    mappingTitle: "工具映射",
+    mappingHelp: "左边是服务器自己的工具名，右边是同伴调用时使用的名字。",
+    mappingEmpty: "尚未映射任何工具。先发现服务器的工具，再为它们命名。",
+    discovered: "已公布",
     noTools: "没有公布任何工具",
     enabledFlag: "已启用",
     requiredFlag: "必需",
@@ -160,16 +234,38 @@ export const TOOLS_TEXT: Strings<ToolsText> = {
 
     test: "测试连接",
     testing: "正在测试…",
-    testPassed: "已连接；工具列表见上。",
+    testPassed: "已连接；服务器的工具见下。",
     testFailed: "探测失败",
     remove: "移除",
     removing: "正在移除…",
     confirmRemove: (name) => `移除 MCP 服务器“${name}”？连接和工具会一并消失。`,
+    edit: "编辑",
+    restart: "重启",
+    restarting: "正在重启…",
+
+    debugTitle: "调试调用",
+    debugHelp: "直接调用服务器的一个工具。调用发给运行中的服务器，而不是模型。",
+    debugTool: "工具",
+    debugArgs: "参数（JSON）",
+    debugCall: "调用工具",
+    debugCalling: "正在调用…",
+    debugResult: "结果",
+    debugDuration: "耗时",
+    debugNoTools: "先连接服务器，才能列出它的工具。",
+
+    logTitle: "实时日志",
+    logHelp: "运行中进程最新的标准错误输出，最多 100 行。",
+    logEmpty: "该进程还没有输出。",
 
     addTitle: "添加 MCP 服务器",
     addHelp: "保存前按与已保存列表相同的规则校验，下次启动时生效。",
     add: "添加服务器",
     adding: "正在添加…",
+    editTitle: "编辑 MCP 服务器",
+    editHelp: "立即保存。之后可以重启 stdio 服务器以立即应用改动。",
+    save: "保存服务器",
+    saving: "正在保存…",
+    cancel: "取消",
 
     fieldName: "名称",
     fieldDescription: "描述",
@@ -179,7 +275,6 @@ export const TOOLS_TEXT: Strings<ToolsText> = {
     fieldArgs: "参数",
     fieldHeaders: "请求头",
     fieldTimeout: "超时",
-    fieldTools: "工具白名单",
     fieldAllowHosts: "允许的主机",
     fieldAllowInsecureLocal: "允许对回环地址使用明文 http",
     fieldEnabled: "启用",
@@ -191,6 +286,16 @@ export const TOOLS_TEXT: Strings<ToolsText> = {
     hintList: "逗号分隔",
     hintSecret: "凭据必须写成 ${ENV_VAR} 引用",
     hintTimeout: "留空为 30s",
+
+    mappingRemote: "服务器工具",
+    mappingExposed: "同伴名称",
+    mappingAdd: "添加工具",
+    mappingRemove: "移除工具",
+    discover: "发现工具",
+    discovering: "正在发现…",
+    discoveredCount: (n) => `已发现 ${n} 个工具`,
+    discoverFailed: "发现失败",
+    discoverLog: "服务器错误输出",
 
     state: {
       connected: "已连接",
