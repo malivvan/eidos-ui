@@ -65,6 +65,9 @@ interface Probe {
   failed?: string;
 }
 
+/** What the page is doing to one server, so each button shows its own state. */
+type Busy = { name: string; action: "remove" | "restart" };
+
 /** Who the editor is editing: a new server, or one that is already stored. */
 interface Editor {
   initial: ServerInput;
@@ -78,7 +81,7 @@ export function ToolsPage() {
   const [loadError, setLoadError] = useState("");
   const [actionError, setActionError] = useState("");
   const [probes, setProbes] = useState<Record<string, Probe>>({});
-  const [busy, setBusy] = useState("");
+  const [busy, setBusy] = useState<Busy | null>(null);
   const [editor, setEditor] = useState<Editor | null>(null);
 
   useEffect(() => {
@@ -110,25 +113,41 @@ export function ToolsPage() {
       });
   };
 
+  /** dropProbe forgets a server's probe: its log belongs to the process it saw. */
+  const dropProbe = (name: string) =>
+    setProbes((current) => {
+      const next = { ...current };
+      delete next[name];
+      return next;
+    });
+
   const remove = (name: string) => {
     if (!window.confirm(t.confirmRemove(name))) return;
-    setBusy(name);
+    setBusy({ name, action: "remove" });
     setActionError("");
     toolsApi
       .removeServer(name)
-      .then((result) => adopt(result.overview))
+      .then((result) => {
+        dropProbe(name);
+        adopt(result.overview);
+      })
       .catch((err: unknown) => setActionError(`${t.error}: ${message(err)}`))
-      .finally(() => setBusy(""));
+      .finally(() => setBusy(null));
   };
 
   const restart = (name: string) => {
-    setBusy(name);
+    setBusy({ name, action: "restart" });
     setActionError("");
     toolsApi
       .restartServer(name)
-      .then((result) => adopt(result.overview))
+      .then((result) => {
+        // A restarted process is a new one: the probe that described the old
+        // child, and its log, no longer apply.
+        dropProbe(name);
+        adopt(result.overview);
+      })
       .catch((err: unknown) => setActionError(`${t.error}: ${message(err)}`))
-      .finally(() => setBusy(""));
+      .finally(() => setBusy(null));
   };
 
   const edit = (name: string) => {
@@ -210,7 +229,7 @@ export function ToolsPage() {
                     key={server.name}
                     server={server}
                     probe={probes[server.name]}
-                    busy={busy === server.name}
+                    busyAction={busy?.name === server.name ? busy.action : ""}
                     logs={probes[server.name]?.result?.log}
                     onTest={() => probe(server.name)}
                     onEdit={() => edit(server.name)}
@@ -246,7 +265,7 @@ function SectionHeading({ title, help }: { title: string; help: string }) {
 function ServerCard({
   server,
   probe,
-  busy,
+  busyAction,
   logs,
   onTest,
   onEdit,
@@ -255,7 +274,7 @@ function ServerCard({
 }: {
   server: ServerInfo;
   probe?: Probe;
-  busy: boolean;
+  busyAction: "" | "remove" | "restart";
   logs?: string[];
   onTest: () => void;
   onEdit: () => void;
@@ -265,6 +284,9 @@ function ServerCard({
   const t = useText(TOOLS_TEXT);
   const flags = [server.enabled ? t.enabledFlag : t.disabledFlag, server.required ? t.requiredFlag : ""].filter(Boolean);
   const probeError = probe?.failed ?? probe?.result?.error;
+  const removing = busyAction === "remove";
+  const restarting = busyAction === "restart";
+  const busy = busyAction !== "";
 
   return (
     <article className="rounded-xl border bg-card p-4">
@@ -284,6 +306,7 @@ function ServerCard({
       {server.restartRequired && (
         <p className="mt-3 rounded-lg border border-primary/30 bg-primary/5 px-2.5 py-1.5 text-xs text-primary">
           {t.restartRequired}
+          <span className="mt-1 block text-[0.68rem] opacity-80">{t.restartHint}</span>
         </p>
       )}
       {server.error && (
@@ -323,13 +346,13 @@ function ServerCard({
         </Button>
         {server.restartable && (
           <Button size="sm" variant="outline" onClick={onRestart} disabled={busy || probe?.running}>
-            {busy ? <Loader2 aria-hidden className="animate-spin" /> : <RotateCw aria-hidden />}
-            {busy ? t.restarting : t.restart}
+            {restarting ? <Loader2 aria-hidden className="animate-spin" /> : <RotateCw aria-hidden />}
+            {restarting ? t.restarting : t.restart}
           </Button>
         )}
         <Button size="sm" variant="ghost" onClick={onRemove} disabled={busy || probe?.running}>
-          {busy ? <Loader2 aria-hidden className="animate-spin" /> : <Trash2 aria-hidden />}
-          {busy ? t.removing : t.remove}
+          {removing ? <Loader2 aria-hidden className="animate-spin" /> : <Trash2 aria-hidden />}
+          {removing ? t.removing : t.remove}
         </Button>
       </div>
 
@@ -632,11 +655,27 @@ interface FormState {
   tools: ToolRow[];
 }
 
+/** The transport token the form offers, for one the host may spell as an alias. */
+function formTransport(transport: string | undefined): string {
+  switch ((transport ?? "").trim().toLowerCase()) {
+    case "stdio":
+      return "stdio";
+    case "sse":
+      return "sse";
+    case "streamable_http":
+    case "streamable":
+    case "":
+      return "streamable";
+    default:
+      return (transport ?? "").trim();
+  }
+}
+
 function formFromServer(server: ServerInput): FormState {
   return {
     name: server.name ?? "",
     description: server.description ?? "",
-    transport: server.transport || "streamable",
+    transport: formTransport(server.transport),
     enabled: server.enabled,
     required: server.required ?? false,
     url: server.url ?? "",

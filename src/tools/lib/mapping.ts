@@ -106,13 +106,40 @@ function placeholderFor(spec: unknown): unknown {
 }
 
 /**
- * sameServer reports whether two form inputs describe the same server. The maps
- * a form builds — the tool mapping and the headers — carry whatever order their
- * rows had, so the comparison is canonical (object keys sorted) rather than
- * string equality on the built value.
+ * normalizedServerInput fills in every optional field with the value the form
+ * would submit for it.
+ *
+ * The host omits an empty field (`omitempty`), so a server read back from
+ * `/config` and the same server built from the form are structurally different
+ * unless both sides are normalized first — which is exactly the comparison the
+ * save warning makes.
+ */
+export function normalizedServerInput(input: ServerInput): ServerInput {
+  return {
+    name: (input.name ?? "").trim(),
+    description: (input.description ?? "").trim(),
+    enabled: input.enabled,
+    required: input.required ?? false,
+    transport: (input.transport || "streamable").trim(),
+    url: (input.url ?? "").trim(),
+    command: (input.command ?? "").trim(),
+    args: [...(input.args ?? [])],
+    headers: { ...(input.headers ?? {}) },
+    timeout: (input.timeout ?? "").trim(),
+    tools: { ...(input.tools ?? {}) },
+    allowHosts: [...(input.allowHosts ?? [])],
+    allowInsecureLocal: input.allowInsecureLocal ?? false,
+  };
+}
+
+/**
+ * sameServer reports whether two form inputs describe the same server. Both are
+ * normalized first (a stored server omits its empty fields), and the result is
+ * canonical — object keys sorted — because the maps a form builds carry whatever
+ * order their rows had.
  */
 export function sameServer(a: ServerInput, b: ServerInput): boolean {
-  return canonical(a) === canonical(b);
+  return canonical(normalizedServerInput(a)) === canonical(normalizedServerInput(b));
 }
 
 /**

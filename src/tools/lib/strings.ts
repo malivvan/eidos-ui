@@ -49,7 +49,6 @@ export interface ToolsText {
   debugCall: string;
   debugCalling: string;
   debugResult: string;
-  debugDuration: string;
   debugNoTools: string;
 
   logTitle: string;
@@ -59,7 +58,6 @@ export interface ToolsText {
   addTitle: string;
   addHelp: string;
   add: string;
-  adding: string;
   editTitle: string;
   editHelp: string;
   save: string;
@@ -150,7 +148,6 @@ export const TOOLS_TEXT: Strings<ToolsText> = {
     debugCall: "Call tool",
     debugCalling: "Calling…",
     debugResult: "Result",
-    debugDuration: "took",
     debugNoTools: "Connect the server to list its tools.",
 
     logTitle: "Live log",
@@ -161,9 +158,9 @@ export const TOOLS_TEXT: Strings<ToolsText> = {
     addHelp:
       "Validated exactly as the stored list is before it is saved, and applied on the next start.",
     add: "Add server",
-    adding: "Adding…",
     editTitle: "Edit MCP server",
-    editHelp: "Saved immediately. A stdio server can then be restarted to apply the change now.",
+    editHelp:
+      "Saved immediately. A stdio server can then be restarted to apply its connection; the model's tool names are read when eidos starts.",
     save: "Save server",
     saving: "Saving…",
     cancel: "Cancel",
@@ -254,7 +251,6 @@ export const TOOLS_TEXT: Strings<ToolsText> = {
     debugCall: "调用工具",
     debugCalling: "正在调用…",
     debugResult: "结果",
-    debugDuration: "耗时",
     debugNoTools: "先连接服务器，才能列出它的工具。",
 
     logTitle: "实时日志",
@@ -264,9 +260,8 @@ export const TOOLS_TEXT: Strings<ToolsText> = {
     addTitle: "添加 MCP 服务器",
     addHelp: "保存前按与已保存列表相同的规则校验，下次启动时生效。",
     add: "添加服务器",
-    adding: "正在添加…",
     editTitle: "编辑 MCP 服务器",
-    editHelp: "立即保存。之后可以重启 stdio 服务器以立即应用改动。",
+    editHelp: "立即保存。之后可以重启 stdio 服务器以应用连接配置；同伴看到的工具名在 eidos 启动时读取。",
     save: "保存服务器",
     saving: "正在保存…",
     cancel: "取消",

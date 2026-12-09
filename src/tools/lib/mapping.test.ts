@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   applyDiscovery,
   needsStdioWarning,
+  normalizedServerInput,
   rowsFromTools,
   sameServer,
   skeletonArgs,
@@ -154,5 +155,47 @@ describe("needsStdioWarning", () => {
     expect(needsStdioWarning(stored, { ...stored, transport: "streamable" })).toBe(true);
     const remote = { ...stored, transport: "streamable", command: "" };
     expect(needsStdioWarning(remote, { ...remote, transport: "stdio" })).toBe(true);
+  });
+});
+
+describe("sameServer across the wire shape", () => {
+  // The host omits every empty optional field, so a server read back from
+  // /config has no `args`, `headers`, `allowHosts` or `timeout` at all, while
+  // the same server built from the form has all of them empty.
+  const fromServer = { name: "craft", enabled: true, transport: "stdio", command: "npx", tools: { lookup: "" } };
+  const fromForm = {
+    name: "craft",
+    enabled: true,
+    transport: "stdio",
+    command: "npx",
+    required: false,
+    url: "",
+    description: "",
+    args: [],
+    headers: {},
+    timeout: "",
+    tools: { lookup: "" },
+    allowHosts: [],
+    allowInsecureLocal: false,
+  };
+
+  it("treats an omitted empty field as the same as an empty one", () => {
+    expect(sameServer(fromServer, fromForm)).toBe(true);
+  });
+
+  it("still sees a real change", () => {
+    expect(sameServer(fromServer, { ...fromForm, command: "node" })).toBe(false);
+  });
+
+  it("does not warn about a stdio server that did not change", () => {
+    expect(needsStdioWarning(fromServer, fromForm)).toBe(false);
+  });
+
+  it("warns once a stdio server did change", () => {
+    expect(needsStdioWarning(fromServer, { ...fromForm, args: ["--stdio"] })).toBe(true);
+  });
+
+  it("normalizes what the form would submit", () => {
+    expect(normalizedServerInput(fromServer)).toEqual(fromForm);
   });
 });
