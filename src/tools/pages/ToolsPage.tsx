@@ -41,7 +41,15 @@ import {
   type ServerInfo,
   type ServerInput,
 } from "@tools/api";
-import { applyDiscovery, blankServer, rowsFromTools, skeletonArgs, toolsFromRows, type ToolRow } from "@tools/lib/mapping";
+import {
+  applyDiscovery,
+  blankServer,
+  needsStdioWarning,
+  rowsFromTools,
+  skeletonArgs,
+  toolsFromRows,
+  type ToolRow,
+} from "@tools/lib/mapping";
 import { stateLabel, TOOLS_TEXT, type ToolsText } from "@tools/lib/strings";
 
 /** The transports the runtime understands, in the form's order. */
@@ -190,25 +198,28 @@ export function ToolsPage() {
             />
           )}
 
-          {overview.servers.length === 0 ? (
-            <Empty title={t.noServers} />
-          ) : (
-            <div className="space-y-3">
-              {overview.servers.map((server) => (
-                <ServerCard
-                  key={server.name}
-                  server={server}
-                  probe={probes[server.name]}
-                  busy={busy === server.name}
-                  logs={probes[server.name]?.result?.log}
-                  onTest={() => probe(server.name)}
-                  onEdit={() => edit(server.name)}
-                  onRestart={() => restart(server.name)}
-                  onRemove={() => remove(server.name)}
-                />
-              ))}
-            </div>
-          )}
+          {/* One thing at a time: while a server is being edited, its list and
+              its debugging surfaces are hidden, so the form is the whole view. */}
+          {!editor &&
+            (overview.servers.length === 0 ? (
+              <Empty title={t.noServers} />
+            ) : (
+              <div className="space-y-3">
+                {overview.servers.map((server) => (
+                  <ServerCard
+                    key={server.name}
+                    server={server}
+                    probe={probes[server.name]}
+                    busy={busy === server.name}
+                    logs={probes[server.name]?.result?.log}
+                    onTest={() => probe(server.name)}
+                    onEdit={() => edit(server.name)}
+                    onRestart={() => restart(server.name)}
+                    onRemove={() => remove(server.name)}
+                  />
+                ))}
+              </div>
+            ))}
         </section>
       </div>
     );
@@ -639,6 +650,30 @@ function formFromServer(server: ServerInput): FormState {
   };
 }
 
+/** inputFromValues builds the stored server a form describes. */
+function inputFromValues(values: FormState): ServerInput {
+  const headers: Record<string, string> = {};
+  for (const header of values.headers) {
+    const name = header.name.trim();
+    if (name !== "") headers[name] = header.value;
+  }
+  return {
+    name: values.name.trim(),
+    description: values.description.trim(),
+    enabled: values.enabled,
+    required: values.required,
+    transport: values.transport,
+    url: values.url.trim(),
+    command: values.command.trim(),
+    args: splitList(values.args),
+    timeout: values.timeout.trim(),
+    tools: toolsFromRows(values.tools),
+    allowHosts: splitList(values.allowHosts),
+    allowInsecureLocal: values.allowInsecureLocal,
+    headers,
+  };
+}
+
 /** A comma-separated box as a list: the console's "strings" control, the same rule. */
 function splitList(text: string): string[] {
   return text
@@ -673,35 +708,20 @@ function ServerForm({
       form.tools.map((row, i) => (i === index ? { ...row, ...patch } : row)),
     );
 
-  const input = (): ServerInput => {
-    const headers: Record<string, string> = {};
-    for (const header of form.headers) {
-      const name = header.name.trim();
-      if (name !== "") headers[name] = header.value;
-    }
-    return {
-      name: form.name.trim(),
-      description: form.description.trim(),
-      enabled: form.enabled,
-      required: form.required,
-      transport: form.transport,
-      url: form.url.trim(),
-      command: form.command.trim(),
-      args: splitList(form.args),
-      timeout: form.timeout.trim(),
-      tools: toolsFromRows(form.tools),
-      allowHosts: splitList(form.allowHosts),
-      allowInsecureLocal: form.allowInsecureLocal,
-      headers,
-    };
-  };
+  const input = (): ServerInput => inputFromValues(form);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (busy !== "") return;
+    const payload = input();
+    // A stdio server is a child process: the stored row changes now, but the
+    // running copy keeps the old configuration until it is restarted, so say so
+    // before the save rather than leaving an operator to wonder.
+    if (editor.original !== undefined && needsStdioWarning(editor.initial, payload)) {
+      if (!window.confirm(t.confirmStdioRestart)) return;
+    }
     setBusy("save");
     setError("");
-    const payload = input();
     const saved = editor.original ? toolsApi.saveServer(editor.original, payload) : toolsApi.addServer(payload);
     saved
       .then((result) => onSaved(result.overview))
@@ -771,14 +791,15 @@ function ServerForm({
             </Field>
           </>
         ) : (
-          <Field label={t.fieldUrl} hint="https://…">
-            <Input value={form.url} onChange={(event) => set("url", event.target.value)} placeholder="https://mcp.example.com/mcp" />
-          </Field>
+          <>
+            <Field label={t.fieldUrl} hint="https://…">
+              <Input value={form.url} onChange={(event) => set("url", event.target.value)} placeholder="https://mcp.example.com/mcp" />
+            </Field>
+            <Field label={t.fieldAllowHosts} hint={t.hintList}>
+              <Input value={form.allowHosts} onChange={(event) => set("allowHosts", event.target.value)} />
+            </Field>
+          </>
         )}
-
-        <Field label={t.fieldAllowHosts} hint={t.hintList}>
-          <Input value={form.allowHosts} onChange={(event) => set("allowHosts", event.target.value)} />
-        </Field>
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-6">

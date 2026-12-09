@@ -65,6 +65,8 @@ export interface ToolsText {
   save: string;
   saving: string;
   cancel: string;
+  /** Saving a changed stdio server leaves its process on the old configuration. */
+  confirmStdioRestart: string;
 
   fieldName: string;
   fieldDescription: string;
@@ -130,7 +132,7 @@ export const TOOLS_TEXT: Strings<ToolsText> = {
     requiredFlag: "required",
     disabledFlag: "disabled",
 
-    test: "Test connection",
+    test: "Test",
     testing: "Testing…",
     testPassed: "Connected; the server's tools are listed below.",
     testFailed: "The probe failed",
@@ -165,6 +167,8 @@ export const TOOLS_TEXT: Strings<ToolsText> = {
     save: "Save server",
     saving: "Saving…",
     cancel: "Cancel",
+    confirmStdioRestart:
+      "This stdio server runs as its own process, so the running copy keeps the old configuration until you restart it. Save the change now?",
 
     fieldName: "Name",
     fieldDescription: "Description",
@@ -190,7 +194,7 @@ export const TOOLS_TEXT: Strings<ToolsText> = {
     mappingExposed: "Model name",
     mappingAdd: "Add tool",
     mappingRemove: "Remove tool",
-    discover: "Discover tools",
+    discover: "Discover",
     discovering: "Discovering…",
     discoveredCount: (n) => `${n} tool${n === 1 ? "" : "s"} discovered`,
     discoverFailed: "Discovery failed",
@@ -232,7 +236,7 @@ export const TOOLS_TEXT: Strings<ToolsText> = {
     requiredFlag: "必需",
     disabledFlag: "已停用",
 
-    test: "测试连接",
+    test: "测试",
     testing: "正在测试…",
     testPassed: "已连接；服务器的工具见下。",
     testFailed: "探测失败",
@@ -266,6 +270,8 @@ export const TOOLS_TEXT: Strings<ToolsText> = {
     save: "保存服务器",
     saving: "正在保存…",
     cancel: "取消",
+    confirmStdioRestart:
+      "stdio 服务器是独立进程，运行中的副本会保持旧配置，直到你重启它。现在保存吗？",
 
     fieldName: "名称",
     fieldDescription: "描述",
@@ -291,7 +297,7 @@ export const TOOLS_TEXT: Strings<ToolsText> = {
     mappingExposed: "同伴名称",
     mappingAdd: "添加工具",
     mappingRemove: "移除工具",
-    discover: "发现工具",
+    discover: "发现",
     discovering: "正在发现…",
     discoveredCount: (n) => `已发现 ${n} 个工具`,
     discoverFailed: "发现失败",

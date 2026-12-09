@@ -105,6 +105,37 @@ function placeholderFor(spec: unknown): unknown {
   }
 }
 
+/**
+ * sameServer reports whether two form inputs describe the same server. The maps
+ * a form builds — the tool mapping and the headers — carry whatever order their
+ * rows had, so the comparison is canonical (object keys sorted) rather than
+ * string equality on the built value.
+ */
+export function sameServer(a: ServerInput, b: ServerInput): boolean {
+  return canonical(a) === canonical(b);
+}
+
+/**
+ * needsStdioWarning reports whether saving an edit would leave a child process
+ * on the old configuration: the server was, or becomes, a stdio server, and the
+ * form says something different from what is stored.
+ */
+export function needsStdioWarning(stored: ServerInput, next: ServerInput): boolean {
+  if (sameServer(stored, next)) return false;
+  return (stored.transport || "streamable") === "stdio" || next.transport === "stdio";
+}
+
+function canonical(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
+  if (value && typeof value === "object") {
+    const entries = Object.entries(value as Record<string, unknown>)
+      .filter(([, item]) => item !== undefined)
+      .sort(([left], [right]) => left.localeCompare(right));
+    return `{${entries.map(([key, item]) => `${JSON.stringify(key)}:${canonical(item)}`).join(",")}}`;
+  }
+  return JSON.stringify(value ?? null);
+}
+
 /** The editor's own starting point for a new server. */
 export function blankServer(): ServerInput {
   return {
