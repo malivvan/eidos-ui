@@ -123,7 +123,7 @@ export const TOOLS_TEXT: Strings<ToolsText> = {
     restartRequired: "Restart required — the running process still has the old configuration",
     restartHint:
       "The model's tool catalog is read when eidos starts, so a new or renamed tool reaches it after a restart of the server process. A stdio restart applies the connection now.",
-    mappingTitle: "Tool mapping",
+    mappingTitle: "Mapping",
     mappingHelp: "The server's own tool names on the left, the names the model calls on the right.",
     mappingEmpty: "No tool is mapped yet. Discover the server and name its tools.",
     discovered: "Advertised",
@@ -227,7 +227,7 @@ export const TOOLS_TEXT: Strings<ToolsText> = {
     restartRequired: "需要重启——运行中的进程仍是旧配置",
     restartHint:
       "同伴的工具目录在 eidos 启动时读取，因此新增或改名的工具要等服务器进程重启后才会到达它。stdio 重启会立即应用连接配置。",
-    mappingTitle: "工具映射",
+    mappingTitle: "映射",
     mappingHelp: "左边是服务器自己的工具名，右边是同伴调用时使用的名字。",
     mappingEmpty: "尚未映射任何工具。先发现服务器的工具，再为它们命名。",
     discovered: "已公布",
