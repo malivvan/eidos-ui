@@ -27,7 +27,6 @@ import { BarList, ChartCard, ChartEmpty, Stat, type Bar } from "./parts";
 import { ChartLegend, TimeChart, type TimeSeries } from "./TimeChart";
 
 /** The slot each write kind and scope keeps, whatever else a range holds. */
-const KIND_SLOTS = { memory: 0, knowledge: 1, node: 2, edge: 3, triple: 4, ontology_schema: 5 };
 const SCOPE_SLOTS = { global: 0, user: 1, session: 2 };
 
 export function RangeControl({ value, onChange, t }: { value: RangeDays; onChange: (next: RangeDays) => void; t: AnalysisText }) {
@@ -334,19 +333,6 @@ export function Overview({ overview, t, lang }: { overview: AnalysisOverview; t:
           lang={lang}
         />
         <RecallCharts overview={overview} t={t} lang={lang} />
-        <CountChart
-          title={t.writesTitle}
-          emptyText={t.writesEmpty}
-          data={overview.writes}
-          overview={overview}
-          nameOf={(k) => t.writeKinds[k] ?? k}
-          slots={KIND_SLOTS}
-          className="lg:col-span-2"
-          // The feed keeps about a week: a longer range would be mostly a bare axis before it.
-          fromData
-          t={t}
-          lang={lang}
-        />
         <GraphCard g={g} t={t} lang={lang} />
       </div>
     </div>

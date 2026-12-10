@@ -45,8 +45,6 @@ export interface AnalysisText {
   recallsEmpty: string;
   recallsOffTitle: string;
   latencyTitle: string;
-  writesTitle: string;
-  writesEmpty: string;
   graphTitle: string;
   graphEmpty: string;
   nodeTypes: string;
@@ -63,7 +61,6 @@ export interface AnalysisText {
   other: string;
   otherOf: (n: number) => string;
   total: string;
-  writeKinds: Record<string, string>;
   scopes: Record<string, string>;
 
   /** A scan that stopped at its cap: the chart is complete from this date on. */
@@ -160,8 +157,6 @@ export const ANALYSIS_TEXT: Strings<AnalysisText> = {
     recallsEmpty: "No recall was logged in this range.",
     recallsOffTitle: "The recall log is off on this brain",
     latencyTitle: "Recall latency",
-    writesTitle: "Writes by kind",
-    writesEmpty: "The change feed holds no write in this range.",
     graphTitle: "Graph by type",
     graphEmpty: "The graph holds no entity yet.",
     nodeTypes: "Nodes",
@@ -177,7 +172,6 @@ export const ANALYSIS_TEXT: Strings<AnalysisText> = {
     other: "Other",
     otherOf: (n) => `Other (${n})`,
     total: "Total",
-    writeKinds: { node: "Node", edge: "Edge", triple: "Triple", memory: "Memory", knowledge: "Document", ontology_schema: "Ontology" },
     scopes: { global: "Global", user: "User", session: "Session" },
 
     coveredSince: (when) => `Counted from ${when}; the brain holds more before that than one read covers.`,
@@ -268,8 +262,6 @@ export const ANALYSIS_TEXT: Strings<AnalysisText> = {
     recallsEmpty: "这个范围内没有记录到召回。",
     recallsOffTitle: "这个大脑没有开召回日志",
     latencyTitle: "召回延迟",
-    writesTitle: "各类写入",
-    writesEmpty: "变更日志在这个范围内没有写入。",
     graphTitle: "图谱按类型",
     graphEmpty: "图谱里还没有实体。",
     nodeTypes: "节点",
@@ -285,7 +277,6 @@ export const ANALYSIS_TEXT: Strings<AnalysisText> = {
     other: "其他",
     otherOf: (n) => `其他（${n} 个）`,
     total: "合计",
-    writeKinds: { node: "节点", edge: "边", triple: "三元组", memory: "记忆", knowledge: "文档", ontology_schema: "本体" },
     scopes: { global: "全局", user: "用户", session: "会话" },
 
     coveredSince: (when) => `从 ${when} 起统计；更早的数据超出了一次读取的范围。`,

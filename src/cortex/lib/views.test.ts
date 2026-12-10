@@ -6,7 +6,6 @@ describe("the brain's views", () => {
   it("lists the graph first, then the readings of it", () => {
     expect(appViews(parseHiddenPages("")).map((v) => v.key)).toEqual([
       "graph",
-      "changes",
       "activity",
       "recalls",
       "ontology",
@@ -22,7 +21,6 @@ describe("the brain's views", () => {
   it("names the view an address is on", () => {
     const views = appViews(parseHiddenPages(""));
     expect(activeView("/", views)).toBe("graph");
-    expect(activeView("/changes", views)).toBe("changes");
     expect(activeView("/recalls", views)).toBe("recalls");
     expect(activeView("/ontology", views)).toBe("ontology");
     // A query of a view's own panes does not change which view it is.
@@ -34,15 +32,14 @@ describe("the brain's views", () => {
   });
 
   it("leaves a view out when the host hid its page", () => {
-    const views = appViews(parseHiddenPages("changes"));
-    expect(views.map((v) => v.key)).not.toContain("changes");
-    expect(activeView("/changes", views)).toBe("graph");
+    const views = appViews(parseHiddenPages("recalls"));
+    expect(views.map((v) => v.key)).not.toContain("recalls");
+    expect(activeView("/recalls", views)).toBe("graph");
   });
 
   it("draws the bar on the views only", () => {
     expect(isViewPath("/")).toBe(true);
     expect(isViewPath("/entity")).toBe(true);
-    expect(isViewPath("/changes")).toBe(true);
     expect(isViewPath("/settings")).toBe(false);
     expect(isViewPath("/nope")).toBe(false);
   });

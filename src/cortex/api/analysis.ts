@@ -87,7 +87,6 @@ export interface AnalysisOverview {
   memories: AnalysisSeries;
   documents: AnalysisSeries;
   recalls: AnalysisRecalls;
-  writes: AnalysisSeries;
   graph: AnalysisGraph;
   at: number;
 }

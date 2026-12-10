@@ -4,7 +4,6 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import { routerBasename } from "@cortex/api";
 import { AppShell } from "@cortex/components/shell/AppShell";
 import { ActivityPage } from "@cortex/pages/ActivityPage";
-import { ChangesPage } from "@cortex/pages/ChangesPage";
 import { EntityPage } from "@cortex/pages/EntityPage";
 import { GraphPage } from "@cortex/pages/GraphPage";
 import { NotFoundPage } from "@cortex/pages/NotFoundPage";
@@ -54,7 +53,6 @@ export function App() {
       <Routes>
         <Route element={<AppShell />}>
           <Route index element={<GraphPage />} />
-          {shown("/changes") && <Route path="changes" element={<ChangesPage />} />}
           <Route path="entity" element={<EntityPage />} />
           {shown("/activity") && <Route path="activity" element={<ActivityPage />} />}
           {shown("/recalls") && <Route path="recalls" element={<Loading><RecallsPage /></Loading>} />}

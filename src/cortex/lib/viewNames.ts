@@ -13,7 +13,6 @@ export type ViewNames = Record<ViewKey, string>;
 export const VIEW_NAMES: Strings<ViewNames> = {
   en: {
     graph: GRAPH_TEXT.en.modeGraph,
-    changes: "Changes",
     activity: "Activity",
     recalls: "Recalls",
     ontology: "Ontology",
@@ -21,7 +20,6 @@ export const VIEW_NAMES: Strings<ViewNames> = {
   },
   zh: {
     graph: GRAPH_TEXT.zh.modeGraph,
-    changes: "变更",
     activity: "活动",
     recalls: "召回",
     ontology: "本体",

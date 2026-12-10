@@ -44,16 +44,8 @@ export interface FeedText {
   op: string;
   producer: string;
   entity: string;
-  filterKinds: string;
-  filterOps: string;
-  producerName: string;
-  searchEntities: string;
-  typeToSearch: string;
-  nothingToPick: string;
   /** Before the typed value, which is shown in code type. */
   use: string;
-  clearFilters: string;
-  removeFilter: (what: string) => string;
 
   // ---- relation cards ---------------------------------------------------
   incomingOf: (predicate: string) => string;
@@ -70,23 +62,13 @@ export interface FeedText {
   underSchema: (schema: string) => string;
 
   // ---- Changes page -----------------------------------------------------
-  changesTitle: string;
-  loadingChanges: string;
-  noFeedTitle: string;
-  readErrorTitle: string;
   tryAgain: string;
-  noMatchTitle: string;
-  clearThemAll: string;
-  noChangesTitle: string;
   loadingOlder: string;
   loadOlder: string;
   resumeLive: string;
   pauseLive: string;
   rebuilt: string;
   dismiss: string;
-  pausedNew: (n: number) => string;
-  pausedResume: string;
-  newChanges: (n: number) => string;
 
   // ---- Activity page ----------------------------------------------------
   activityTitle: string;
@@ -198,15 +180,7 @@ export const FEED_TEXT: Strings<FeedText> = {
     op: "Op",
     producer: "Producer",
     entity: "Entity",
-    filterKinds: "Filter kinds",
-    filterOps: "Filter ops",
-    producerName: "Producer name",
-    searchEntities: "Search entities",
-    typeToSearch: "Type to search.",
-    nothingToPick: "Nothing to pick.",
     use: "Use",
-    clearFilters: "Clear filters",
-    removeFilter: (what) => `Remove ${what.toLowerCase()} filter`,
 
     incomingOf: (p) => `${p}, incoming`,
     outgoingOf: (p) => `${p}, outgoing`,
@@ -220,23 +194,13 @@ export const FEED_TEXT: Strings<FeedText> = {
     byLead: "By",
     underSchema: (schema) => `Under schema ${schema}.`,
 
-    changesTitle: "Changes",
-    loadingChanges: "Loading changes",
-    noFeedTitle: "This source has no change feed",
-    readErrorTitle: "The changes could not be read",
     tryAgain: "Try again",
-    noMatchTitle: "No changes match these filters",
-    clearThemAll: "clear them all",
-    noChangesTitle: "No changes yet",
     loadingOlder: "Loading older changes",
     loadOlder: "Load older changes",
     resumeLive: "Resume live",
     pauseLive: "Pause live",
     rebuilt: "The change history moved past where this page was reading, so the list was rebuilt from the newest changes.",
     dismiss: "Dismiss",
-    pausedNew: (n) => `Paused, ${n} new ${s(n, "change", "changes")}. Resume`,
-    pausedResume: "Paused. Resume",
-    newChanges: (n) => `${n} new ${s(n, "change", "changes")}`,
 
     activityTitle: "Activity",
     connecting: "Connecting",
@@ -340,15 +304,7 @@ export const FEED_TEXT: Strings<FeedText> = {
     op: "操作",
     producer: "写入方",
     entity: "实体",
-    filterKinds: "筛选类别",
-    filterOps: "筛选操作",
-    producerName: "写入方名称",
-    searchEntities: "搜索实体",
-    typeToSearch: "输入以搜索。",
-    nothingToPick: "没有可选项。",
     use: "使用",
-    clearFilters: "清除筛选",
-    removeFilter: (what) => `移除${what}筛选`,
 
     incomingOf: (p) => `${p}，入向`,
     outgoingOf: (p) => `${p}，出向`,
@@ -362,23 +318,13 @@ export const FEED_TEXT: Strings<FeedText> = {
     byLead: "写入方",
     underSchema: (schema) => `依据模式 ${schema}。`,
 
-    changesTitle: "变更",
-    loadingChanges: "正在加载变更",
-    noFeedTitle: "这个数据源没有变更流",
-    readErrorTitle: "无法读取变更",
     tryAgain: "重试",
-    noMatchTitle: "没有符合这些筛选条件的变更",
-    clearThemAll: "全部清除",
-    noChangesTitle: "还没有变更",
     loadingOlder: "正在加载更早的变更",
     loadOlder: "加载更早的变更",
     resumeLive: "恢复实时",
     pauseLive: "暂停实时",
     rebuilt: "变更历史已越过本页正在读取的位置，所以列表已从最新的变更重新构建。",
     dismiss: "关闭",
-    pausedNew: (n) => `已暂停，${n} 条新变更。恢复`,
-    pausedResume: "已暂停。恢复",
-    newChanges: (n) => `${n} 条新变更`,
 
     activityTitle: "活动",
     connecting: "连接中",

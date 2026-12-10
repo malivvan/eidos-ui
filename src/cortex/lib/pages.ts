@@ -9,7 +9,7 @@
 // graph and the entity page cannot be left out.
 
 /** The pages a host can leave out, by their path under the view's root. */
-export type OptionalPage = "changes" | "activity" | "recalls" | "ontology" | "ontology-history" | "analysis";
+export type OptionalPage = "activity" | "recalls" | "ontology" | "ontology-history" | "analysis";
 
 const META = 'meta[name="cortex-hidden-pages"]';
 

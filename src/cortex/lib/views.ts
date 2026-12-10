@@ -7,7 +7,7 @@
 
 import { routeShown } from "@cortex/lib/pages";
 
-export type ViewKey = "graph" | "changes" | "activity" | "recalls" | "ontology" | "analysis";
+export type ViewKey = "graph" | "activity" | "recalls" | "ontology" | "analysis";
 
 export interface View {
   key: ViewKey;
@@ -20,7 +20,6 @@ export interface View {
 /** The views in the order the bar shows them: the brain drawn, then the readings of it. */
 const VIEWS: readonly View[] = [
   { key: "graph", to: "/" },
-  { key: "changes", to: "/changes", page: "changes" },
   { key: "activity", to: "/activity", page: "activity" },
   { key: "recalls", to: "/recalls", page: "recalls" },
   { key: "ontology", to: "/ontology", page: "ontology" },
