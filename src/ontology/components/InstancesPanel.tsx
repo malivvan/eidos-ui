@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowRight, ExternalLink, Search } from "lucide-react";
 import { useSearchParams } from "react-router";
 import { Markdown } from "@/components/ai/markdown";
+import { MetaChip } from "@/components/chips";
 import { Empty, Page, PageHeader } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -131,8 +132,8 @@ function InstanceDetailView({
         <div className="min-w-0">
           <h3 className="text-base font-semibold [overflow-wrap:anywhere]">{node.label || node.id}</h3>
           <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-            <span className="rounded-full border px-2 py-0.5">{node.type || t.instancesTitle}</span>
-            {node.grade && <span className="rounded-full border px-2 py-0.5">{node.grade}</span>}
+            <MetaChip>{node.type || t.instancesTitle}</MetaChip>
+            {node.grade && <MetaChip>{node.grade}</MetaChip>}
             <span className="font-mono [overflow-wrap:anywhere]">{node.id}</span>
           </p>
         </div>
@@ -249,7 +250,7 @@ export function InstancesPanel({ tabs }: { tabs?: ReactNode }) {
       <div className="grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
         <aside className="rounded-xl border bg-card p-2">
           <p className="px-2 py-1 text-xs font-medium text-muted-foreground">{t.types}</p>
-          <div className="flex flex-wrap gap-1 lg:flex-col">
+          <div role="group" aria-label={t.types} className="flex flex-wrap gap-1 lg:flex-col">
             {filtered.map((group) => (
               <button
                 key={group.type}
@@ -287,7 +288,7 @@ export function InstancesPanel({ tabs }: { tabs?: ReactNode }) {
             {instances.length === 0 ? (
               <div className="p-3"><Empty title={t.noMatch} /></div>
             ) : (
-              <ul className="max-h-[24rem] divide-y overflow-auto">
+              <ul aria-label={t.instancesTitle} className="max-h-[24rem] divide-y overflow-auto">
                 {instances.slice(0, 200).map((node) => (
                   <li key={node.id}>
                     <button
@@ -301,7 +302,7 @@ export function InstancesPanel({ tabs }: { tabs?: ReactNode }) {
                     >
                       <ArrowRight aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
                       <span className="min-w-0 flex-1 truncate">{node.label || node.id}</span>
-                      {node.grade && <span className="rounded-full border px-1.5 text-[0.62rem] text-muted-foreground">{node.grade}</span>}
+                      {node.grade && <MetaChip>{node.grade}</MetaChip>}
                       <span className="max-w-[40%] truncate font-mono text-[0.64rem] text-muted-foreground">{node.id}</span>
                     </button>
                   </li>

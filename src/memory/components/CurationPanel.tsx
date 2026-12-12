@@ -45,7 +45,7 @@ function PendingList({ rows, t, lang }: { rows: MemoryRecord[]; t: MemoryText; l
     <div>
       <h4 className="text-xs font-medium text-muted-foreground">{t.curationPendingTitle}</h4>
       <p className="mt-0.5 text-xs text-muted-foreground">{t.curationPendingDescription}</p>
-      <ul className="mt-2 space-y-1.5">
+      <ul aria-label={t.curationPendingTitle} className="mt-2 space-y-1.5">
         {shown.map((row) => (
           <li key={row.id} className="rounded-lg border bg-muted/20 px-2 py-1.5">
             <div className="flex items-center gap-2 text-[0.66rem] text-muted-foreground">

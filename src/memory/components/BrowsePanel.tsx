@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
-import { ConfidentialityChip } from "@/components/chips";
+import { ConfidentialityChip, MetaChip } from "@/components/chips";
 import { Empty } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,11 +14,8 @@ import {
   memoryValues,
   type MemoryHit,
 } from "@/lib/memory";
-import { cn } from "@/lib/utils";
 import { MEMORY_TEXT, memoryImportanceName, memoryTierName, memoryTypeName } from "@memory/lib/strings";
 import type { MemoryData } from "@memory/lib/useMemoryData";
-
-const chip = "rounded-full border border-border bg-muted/40 px-2 py-0.5 text-[0.66rem] text-muted-foreground";
 
 function startOf(day: string): number | undefined {
   if (!day) return undefined;
@@ -44,12 +41,12 @@ function MemoryRow({ memory, onOpen }: { memory: MemoryHit; onOpen: (id: string)
         className="w-full rounded-xl border bg-card p-4 text-left outline-none transition-colors hover:border-primary/40 hover:bg-muted/20 focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-          <span className={chip}>{memoryTypeName(t, memory.type)}</span>
-          <span className={chip}>{memoryTierName(t, memory.tier)}</span>
-          <span className={chip}>{memoryImportanceName(t, memory.importance)}</span>
-          <span className={cn(chip, "border-authority-operator/25 bg-authority-operator-soft text-authority-operator-ink")}>
+          <MetaChip>{memoryTypeName(t, memory.type)}</MetaChip>
+          <MetaChip>{memoryTierName(t, memory.tier)}</MetaChip>
+          <MetaChip>{memoryImportanceName(t, memory.importance)}</MetaChip>
+          <MetaChip className="border-authority-operator/25 bg-authority-operator-soft text-authority-operator-ink">
             {t.sources[memory.source]}
-          </span>
+          </MetaChip>
           <ConfidentialityChip
             value={memory.confidentiality}
             explicitConsentRequired={memory.explicitConsentRequired}
@@ -153,7 +150,7 @@ export function BrowsePanel({
     body = <Empty title={t.browseNoMatch}>{t.browseNoMatchHint}</Empty>;
   } else {
     body = (
-      <ul className="mt-3 space-y-2">
+      <ul aria-label={t.browseTitle} className="mt-3 space-y-2">
         {rows.map((memory) => (
           <MemoryRow key={memory.id} memory={memory} onOpen={onOpen} />
         ))}
@@ -264,9 +261,9 @@ export function BrowsePanel({
 
       {subject && (
         <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <span className={chip}>
+          <MetaChip>
             {t.browseSubject}: <span className="font-mono text-foreground">{subject}</span>
-          </span>
+          </MetaChip>
           <Button type="button" variant="ghost" size="xs" onClick={onClearSubject}>
             <X aria-hidden />
             {t.browseClearSubject}

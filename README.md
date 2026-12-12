@@ -1,6 +1,6 @@
 # eidos-ui
 
-The web interface of [eidos](https://github.com/malivvan/eidos): five
+The web interface of [eidos](https://github.com/malivvan/eidos): seven
 single-page apps in one Vite + React + TypeScript + Tailwind 4 + shadcn/ui
 project, built into one self-contained bundle and shipped as one release zip.
 
@@ -11,24 +11,46 @@ repository root, which is where they move when it becomes one. The Go host has
 no copy of this source: it embeds the release zip, in
 `internal/ui/eidos-ui.zip`.
 
-## The five pages
+## The seven pages
 
 | Entry | App (`src/…`) | Mounted at | What it is |
 |---|---|---|---|
 | `index.html` | `chat` | `/` | the conversation with the companion: AG-UI streaming over `/agui`, the name from `/api/info`, the Markdown transcript export, image input when the model accepts it, and the proactive-message badge |
-| `cortex.html` | `cortex` | `/cortex/` | the cortex view: the brain's graph, changes, activity, recalls, ontology and analysis behind one centred view bar; it reads and writes nothing |
+| `cortex.html` | `cortex` | `/cortex/` | the cortex view: the brain's graph, changes, activity, recalls and analysis behind one centred view bar; the graph defaults to linked nodes only and keeps unstored data untouched |
+| `memory.html` | `memory` | `/memory/` | the memory page: the exposed review/pending queues, a full memory detail, compose and classify, the cortex ask search, and the memory/knowledge/conflict/state curation operations in one place |
 | `people.html` | `people` | `/people/` | the people view: the roster of people the graph knows, their interpersonal trust edges, consent records, the sharing policy and the memories that mention them; a person's page is `?id=<node or profile key>` |
+| `ontology.html` | `ontology` | `/ontology/` | the ontology page: the declared model and its versions, plus the graph's instances grouped by type; the old entity view lives here and each instance links into the Cortex inspector |
 | `tools.html` | `tools` | `/tools/` | the tools page: the agent's builtin tool catalog, every configured MCP server with its running state, and Add / Remove / Test connection |
-| `settings.html` | `settings` | `/settings/` | the settings console: the host's operations in four sections (Identity, Sharing & Consent, Memory, Appearance), plus the classification review queue; interpersonal operations live in People |
+| `settings.html` | `settings` | `/settings/` | the settings console: the host's operations in three sections (Identity, Sharing & Consent, Appearance), plus the classification review queue; interpersonal operations live in People and memory operations live in Memory |
 
-The cortex view's six readings are Graph (the default), Changes, Activity,
-Recalls, Ontology (with its versions tab) and Analysis. The settings console
-adds one view that is not a host group: **Classification** (`?tab=classification`)
-reads `confidentiality.review` and classifies one memory per card through
-`confidentiality.classify`. The top bar names the pages in one order — Chat,
-Cortex, People, Tools, Settings — and links between them with paths relative to
-each page's mount; the chat draws no bar itself. Below 1280px the cortex view's
-view bar collapses into the top bar's menu.
+The cortex view's five readings are Graph (the default), Changes, Activity,
+Recalls and Analysis; the ontology and entity views are a top-level page now.
+The memory page has Browse, Search, Write and Curation; the ontology page has
+Model, Instances and Versions, with a plain-language guide above them. The
+settings console adds one view that is not a host group: **Classification**
+(`?tab=classification`) reads `confidentiality.review` and classifies one memory
+per card through `confidentiality.classify`. The top bar names the pages in one
+order — Chat, Cortex, Memory, People, Ontology, Tools, Settings — and links
+between them with paths relative to each page's mount; the chat draws no bar
+itself. Below 1280px the cortex view's view bar collapses into the top bar's menu.
+
+## Moved operations
+
+The console is a configuration surface. The operations that are inherently
+interpersonal or memory-shaped live in their feature homes:
+
+| Item | Old Settings location | New home |
+|---|---|---|
+| `rel.*` relationship and trust-edge operations | Relationships | People |
+| `consent.list` / `consent.grant` / `consent.revoke` | Confidentiality | People consent panel |
+| `settings.save.sharing` (auto-accept) | Sharing | People sharing policy |
+| `memory.*` | Memory | Memory → Browse / Write / Curation |
+| `episode.*`, `knowledge.learn`, `opinion.opine`, `behavior.*` | Memory | Memory → Curation by intent |
+| `conflict.*`, `embed.backfill` | Memory / Embeddings | Memory → Conflicts / Curate |
+| `reflect.run`, `cache.reset`, `lifeboat.*`, `wm.*`, `action.log`, `proactive.*` | Memory | Memory → Curation / State |
+
+Old Settings tabs for these groups render a short moved card that links to the
+new page; surviving section, group and classification links still resolve.
 
 ## The artifact
 
@@ -42,7 +64,8 @@ release/eidos-ui_v<version>.zip.sha256   its checksum (sha256sum format)
 Inside the zip:
 
 ```
-index.html      cortex.html      people.html      settings.html      tools.html
+index.html      cortex.html      memory.html      ontology.html
+people.html     settings.html   tools.html
 assets/         the hashed JS, CSS, fonts and language chunks
 manifest.json   name, version, commit, builtAt, entries, mounts
 ```
@@ -55,11 +78,11 @@ entries expect to be mounted:
 ```json
 {
   "name": "eidos-ui",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "commit": "…",
   "builtAt": "…",
-  "entries": ["index.html", "cortex.html", "people.html", "settings.html", "tools.html"],
-  "mounts": { "chat": "/", "cortex": "/cortex/", "people": "/people/", "settings": "/settings/", "tools": "/tools/" }
+  "entries": ["index.html", "cortex.html", "memory.html", "ontology.html", "people.html", "settings.html", "tools.html"],
+  "mounts": { "chat": "/", "cortex": "/cortex/", "memory": "/memory/", "ontology": "/ontology/", "people": "/people/", "settings": "/settings/", "tools": "/tools/" }
 }
 ```
 
@@ -84,7 +107,9 @@ base as a directory, so `api/manage` cannot fall out of `/settings/`.
 |---|---|---|
 | `/` (and the router's NotFound fallback) | `server/chat` | `index.html` |
 | `/cortex/*` (prefix stripped, `<base>` rewritten) | `server/cortex` | `cortex.html` |
+| `/memory/*` | `server/memory` (host follow-up) | `memory.html` |
 | `/people/*` | `server/people` (added in the host for v0.3.0) | `people.html` |
+| `/ontology/*` | `server/ontology` (host follow-up) | `ontology.html` |
 | `/settings/*` | `server/settings` | `settings.html` |
 | `/tools/*` | `server/tools` | `tools.html` |
 
@@ -108,15 +133,19 @@ open, which is why the host binds to loopback by default.
 src/
 ├── chat/          the conversation page
 ├── cortex/        the cortex view (api/, components/, connection/, lib/, pages/)
+├── memory/        the memory page (components/, lib/, pages/)
+├── ontology/      the ontology page (api/, components/, lib/, pages/)
 ├── people/        the people view (components/, lib/, pages/)
 ├── settings/      the console (lib/, pages/)
 ├── tools/         the tools page (lib/, pages/)
 ├── components/
 │   ├── ui/        shadcn/ui primitives
 │   ├── ai-elements/  chat building blocks (message, reasoning, tool, …)
+│   ├── ai/        the shared markdown and code-block renderer
 │   ├── shell/     the frame: FrameBar, wordmark, theme and language toggles
+│   ├── manage/    the generic operation form
 │   └── page.tsx   the padded content column
-├── lib/           the shared layer: client, i18n, theme, frame, viewText, confidentiality, classification, manage, people, peopleText, cortex-types, utils
+├── lib/           the shared layer: client, i18n, theme, frame, viewText, confidentiality, classification, manage, memory, people, peopleText, cortex-types, time, useNow, useIsNarrow, utils
 ├── assets/        the shared favicon every entry links to
 └── index.css      the whole design system
 ```
@@ -130,6 +159,9 @@ half an import belongs to:
 | `@` | `src` — `components/ui`, `components/ai-elements`, `lib` |
 | `@chat` | `src/chat` |
 | `@cortex` | `src/cortex` |
+| `@memory` | `src/memory` |
+| `@ontology` | `src/ontology` |
+| `@people` | `src/people` |
 | `@settings` | `src/settings` |
 | `@tools` | `src/tools` |
 
@@ -159,16 +191,16 @@ binary for bundling (present on GitHub's ubuntu runners and most machines).
 npm ci
 npm run dev         # http://localhost:46379 — every entry, by its path
 npm run typecheck   # tsc -b --noEmit
-npm test            # vitest run (42 test files, node environment)
+npm test            # vitest run (44 test files, node environment)
 npm run build       # tsc -b + vite build + the self-containment check -> dist/
 npm run bundle      # build + manifest + release/eidos-ui_v<version>.zip + sha256
 ```
 
 The dev server proxies per path: `/agui`, `/api/info`, `/api/conversations`,
-`/cortex`, `/people`, `/settings` and `/tools` go to a running `eidos serve`
+`/cortex`, `/memory`, `/people`, `/ontology`, `/settings` and `/tools` go to a running `eidos serve`
 (`EIDOS_PORT`, default 8080); the rest of `/api` goes to the cortex API's own
 dev server (`CORTEX_VIEW_PORT`, default 46377). `eidos serve` is the integration
-path: it mounts all five pages at their real URLs.
+path: it mounts all seven pages at their real URLs.
 
 Vitest runs in a Node environment over `src/**/*.test.ts`, so the tests are pure
 logic — parsing, URL options, wire-shape mapping, formatting, state transitions —

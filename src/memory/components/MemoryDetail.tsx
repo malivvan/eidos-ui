@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { OperationForm } from "@/components/manage/OperationForm";
-import { ConfidentialityChip } from "@/components/chips";
+import { ConfidentialityChip, MetaChip } from "@/components/chips";
 import { Empty } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { formatTimestamp, shortId } from "@/lib/classification";
@@ -43,22 +43,16 @@ export function MemoryDetail({ memory, data, onBack }: { memory: MemoryHit; data
 
       <header className="mt-2 flex flex-wrap items-center gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">{t.detailTitle}</h1>
-        <span className="rounded-full border bg-muted/40 px-2 py-0.5 text-[0.68rem] text-muted-foreground">
-          {memoryTypeName(t, memory.type)}
-        </span>
-        <span className="rounded-full border bg-muted/40 px-2 py-0.5 text-[0.68rem] text-muted-foreground">
-          {memoryTierName(t, memory.tier)}
-        </span>
-        <span className="rounded-full border bg-muted/40 px-2 py-0.5 text-[0.68rem] text-muted-foreground">
-          {memoryImportanceName(t, memory.importance)}
-        </span>
+        <MetaChip>{memoryTypeName(t, memory.type)}</MetaChip>
+        <MetaChip>{memoryTierName(t, memory.tier)}</MetaChip>
+        <MetaChip>{memoryImportanceName(t, memory.importance)}</MetaChip>
         <ConfidentialityChip
           value={memory.confidentiality}
           explicitConsentRequired={memory.explicitConsentRequired}
         />
-        <span className="rounded-full border border-authority-operator/25 bg-authority-operator-soft px-2 py-0.5 text-[0.68rem] text-authority-operator-ink">
+        <MetaChip className="border-authority-operator/25 bg-authority-operator-soft text-authority-operator-ink">
           {t.sources[memory.source]}
-        </span>
+        </MetaChip>
       </header>
 
       <section className="mt-4 rounded-xl border bg-card p-4">

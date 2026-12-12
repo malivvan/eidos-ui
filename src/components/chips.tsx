@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { HelpCircle, Lock, ShieldAlert, ShieldCheck, ShieldX, Sparkles, UserCheck } from "lucide-react";
 import { confidentialityLevel, confidentialityName } from "@/lib/confidentiality";
 import { useLang } from "@/lib/i18n";
@@ -76,6 +77,13 @@ export function TypeChip({ type, className }: { type: string; className?: string
   const lang = useLang();
   return (
     <span className={cn(BASE, "border-border text-muted-foreground", className)}>{personTypeName(lang, type)}</span>
+  );
+}
+
+/** A neutral metadata chip: a memory type/tier/importance, an instance type, a grade. */
+export function MetaChip({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <span className={cn(BASE, "border-border bg-muted/40 text-muted-foreground", className)}>{children}</span>
   );
 }
 
