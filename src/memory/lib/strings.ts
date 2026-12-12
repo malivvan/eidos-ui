@@ -1,25 +1,402 @@
 import type { Strings } from "@/lib/i18n";
+import type { MemoryCurationGroup, MemorySource } from "@/lib/memory";
+
+export type MemoryTab = "browse" | "search" | "write" | "curation";
 
 export interface MemoryText {
   title: string;
   description: string;
-  placeholderTitle: string;
-  placeholderBody: string;
+  loading: string;
+  loadError: string;
+  retry: string;
+  tabs: Record<MemoryTab, string>;
+
+  browseTitle: string;
+  browseDescription: string;
+  browseSourceNote: string;
+  browseEmpty: string;
+  browseEmptyHint: string;
+  browseNoMatch: string;
+  browseNoMatchHint: string;
+  browseSearchPlaceholder: string;
+  browseType: string;
+  browseAllTypes: string;
+  browseTier: string;
+  browseAllTiers: string;
+  browseImportance: string;
+  browseAllImportance: string;
+  browseTag: string;
+  browseAllTags: string;
+  browseConfidentiality: string;
+  browseAllConfidentiality: string;
+  browseFrom: string;
+  browseTo: string;
+  browseClear: string;
+  browseSubject: string;
+  browseClearSubject: string;
+  browseOpen: string;
+  browseColWhen: string;
+  browseColType: string;
+
+  detailBack: string;
+  detailTitle: string;
+  detailContent: string;
+  detailProvenance: string;
+  detailType: string;
+  detailTier: string;
+  detailImportance: string;
+  detailSalience: string;
+  detailEmotional: string;
+  detailSubjects: string;
+  detailTags: string;
+  detailTimestamp: string;
+  detailSource: string;
+  detailConfidentiality: string;
+  detailExplicitConsent: string;
+  detailGrade: string;
+  detailAuthor: string;
+  detailId: string;
+  yes: string;
+  no: string;
+  detailEditTitle: string;
+  detailEditDescription: string;
+  detailDeleteTitle: string;
+  detailDeleteDescription: string;
+  detailClassifyTitle: string;
+  detailClassifyDescription: string;
+  detailActionsUnavailable: string;
+  detailNotFound: string;
+  detailSaved: string;
+
+  writeTitle: string;
+  writeDescription: string;
+  writeUnavailable: string;
+  writeRememberTitle: string;
+  writeRememberDescription: string;
+  writeClassifyTitle: string;
+  writeClassifyDescription: string;
+  writeClassifyUnavailable: string;
+  writeSaved: (id: string) => string;
+
+  searchTitle: string;
+  searchDescription: string;
+  searchPlaceholder: string;
+  searchButton: string;
+  searching: string;
+  searchEmpty: string;
+  searchError: string;
+  searchUnavailable: string;
+  searchNote: string;
+  searchMemories: string;
+  searchPassages: string;
+  searchFacts: string;
+  searchScore: string;
+  searchOpen: string;
+  searchFullUnavailable: string;
+
+  curationTitle: string;
+  curationDescription: string;
+  curationUnavailable: string;
+  curationGroups: Record<MemoryCurationGroup, { title: string; description: string }>;
+  curationConflictsNote: string;
+  curationNoOperations: string;
+
+  types: Record<string, string>;
+  tiers: Record<string, string>;
+  importance: Record<string, string>;
+  sources: Record<MemorySource, string>;
+
+  run: string;
+  running: string;
+  result: string;
+  error: string;
+  stringsHint: string;
+  secretStored: string;
+  secretMissing: string;
+  confirmDefault: string;
 }
 
-export const MEMORY_TEXT: Strings<MemoryText> = {
-  en: {
-    title: "Memory",
-    description:
-      "Browse the memories the host exposes, write new ones, search what the brain knows, and curate the memory systems.",
-    placeholderTitle: "Reading the memory surfaces…",
-    placeholderBody:
-      "This page reads the host's existing memory and classification operations; a general memory listing is not exposed yet.",
+const en: MemoryText = {
+  title: "Memory",
+  description:
+    "Browse what the host exposes, write and classify new memories, search what the brain knows, and curate the memory systems.",
+  loading: "Reading the memory surfaces…",
+  loadError: "The memory surfaces could not be read",
+  retry: "Try again",
+  tabs: { browse: "Browse", search: "Search", write: "Write", curation: "Curation" },
+
+  browseTitle: "Browse memories",
+  browseDescription: "The rows the host exposes, newest first.",
+  browseSourceNote:
+    "The host has no general memory listing yet. This browser shows the classification review queue and pending extraction candidates; a full memory index read is a Go-side follow-up.",
+  browseEmpty: "No memories in the exposed queues.",
+  browseEmptyHint:
+    "The review queue is for memories awaiting classification; pending extractions appear when memory extraction is enabled. A full memory index is not exposed.",
+  browseNoMatch: "No memory matches these filters.",
+  browseNoMatchHint: "Clear the search or choose another type, tier, tag or confidentiality level.",
+  browseSearchPlaceholder: "Search content, tags, subject ids or memory id",
+  browseType: "Type",
+  browseAllTypes: "Any type",
+  browseTier: "Tier",
+  browseAllTiers: "Any tier",
+  browseImportance: "Importance",
+  browseAllImportance: "Any importance",
+  browseTag: "Tag",
+  browseAllTags: "Any tag",
+  browseConfidentiality: "Confidentiality",
+  browseAllConfidentiality: "Any level",
+  browseFrom: "From",
+  browseTo: "To",
+  browseClear: "Clear filters",
+  browseSubject: "About",
+  browseClearSubject: "Clear subject",
+  browseOpen: "Open memory",
+  browseColWhen: "When",
+  browseColType: "Type",
+
+  detailBack: "All memories",
+  detailTitle: "Memory",
+  detailContent: "Content",
+  detailProvenance: "Provenance",
+  detailType: "Type",
+  detailTier: "Tier",
+  detailImportance: "Importance",
+  detailSalience: "Salience",
+  detailEmotional: "Emotional weight",
+  detailSubjects: "People this is about",
+  detailTags: "Tags",
+  detailTimestamp: "Recorded",
+  detailSource: "Read from",
+  detailConfidentiality: "Confidentiality",
+  detailExplicitConsent: "Requires explicit consent",
+  detailGrade: "Grade",
+  detailAuthor: "Author",
+  detailId: "Memory id",
+  yes: "Yes",
+  no: "No",
+  detailEditTitle: "Edit this memory",
+  detailEditDescription: "Replace its content and tags. It keeps its id, scores and history.",
+  detailDeleteTitle: "Delete this memory",
+  detailDeleteDescription: "This removes it from the index; the host asks for confirmation before it runs.",
+  detailClassifyTitle: "Classify this memory",
+  detailClassifyDescription:
+    "Set its confidentiality, the people it is about, and whether it needs explicit consent. Classifying clears the review marker.",
+  detailActionsUnavailable:
+    "The host did not offer update, delete or classify for this memory; the detail stays read-only.",
+  detailNotFound: "No exposed memory has this id.",
+  detailSaved: "Saved; the list was re-read.",
+
+  writeTitle: "Write a memory",
+  writeDescription:
+    "The host's remember operation stores content, type, importance, tags and emotional weight. Classification is a second explicit step because remember does not take confidentiality.",
+  writeUnavailable: "The host did not offer the remember operation.",
+  writeRememberTitle: "Remember",
+  writeRememberDescription: "Store one memory. Salience and decay are computed from its type, importance and emotional weight.",
+  writeClassifyTitle: "Classify the new memory",
+  writeClassifyDescription:
+    "The new memory's id is filled in. Set its confidentiality, subject references and consent floor, then save.",
+  writeClassifyUnavailable: "The host did not offer classification, so the new memory stays unclassified.",
+  writeSaved: (id) => `Saved memory ${id}.`,
+
+  searchTitle: "Search the brain",
+  searchDescription:
+    "The cortex ask surface returns memories, passages and facts for a question. It is the same read the graph's Ask uses.",
+  searchPlaceholder: "What does the brain know?",
+  searchButton: "Search",
+  searching: "Searching…",
+  searchEmpty: "No results.",
+  searchError: "The search failed",
+  searchUnavailable: "This host does not expose the cortex ask surface.",
+  searchNote:
+    "The separate recall and knowledge_search tool endpoints are not exposed to this console; this search uses /cortex/api/ask. A dedicated memory search read is a follow-up.",
+  searchMemories: "Memories",
+  searchPassages: "Passages",
+  searchFacts: "Facts",
+  searchScore: "score",
+  searchOpen: "Open in the browser",
+  searchFullUnavailable: "This result is not in the listable queues, so its full memory record is not readable here.",
+
+  curationTitle: "Curation",
+  curationDescription:
+    "The memory, episode, knowledge, conflict and companion-state operations that used to sit in Settings, grouped by intent. Every form keeps the host's own fields and confirmation.",
+  curationUnavailable: "The host did not offer these operations.",
+  curationGroups: {
+    review: { title: "Review & promote", description: "Accept or reject extracted facts, and record a distilled insight." },
+    curate: { title: "Curate & retain", description: "Distill, prune, clear, record or archive episodes, and backfill embeddings." },
+    knowledge: { title: "Knowledge", description: "Record a distilled lesson under a topic." },
+    conflicts: { title: "Conflicts", description: "Detect, propose and resolve contradictions." },
+    behavior: { title: "Behavior & opinions", description: "Stances, decisions, evidence, hypotheses and parameters." },
+    maintenance: { title: "State & maintenance", description: "Reflection, cache, lifeboat, working memory, action log and proactive state." },
   },
-  zh: {
-    title: "记忆",
-    description: "浏览宿主暴露的记忆、写入新记忆、搜索大脑所知，并管理记忆系统。",
-    placeholderTitle: "正在读取记忆界面…",
-    placeholderBody: "此页面读取宿主现有的记忆与分类操作；宿主尚未提供完整的记忆列表。",
+  curationConflictsNote:
+    "The host exposes conflict actions but not a conflict list. Detect or propose first, then resolve by id; a conflict browser needs a list read on the Go side.",
+  curationNoOperations: "No operations in this group on this host.",
+
+  types: {
+    event: "Event",
+    conversation: "Conversation",
+    decision: "Decision",
+    insight: "Insight",
+    lesson: "Lesson",
+    emotional: "Emotional",
   },
+  tiers: { hot: "Hot", warm: "Warm", cold: "Cold", archived: "Archived" },
+  importance: { low: "Low", medium: "Medium", high: "High", critical: "Critical" },
+  sources: { review: "Review queue", pending: "Pending extraction" },
+
+  run: "Run",
+  running: "Running…",
+  result: "Result",
+  error: "That operation was refused",
+  stringsHint: "comma separated",
+  secretStored: "a value is stored",
+  secretMissing: "nothing stored yet",
+  confirmDefault: "Run this operation?",
 };
+
+const zh: MemoryText = {
+  title: "记忆",
+  description: "浏览宿主暴露的记忆、写入并分类新记忆、搜索大脑所知，并管理记忆系统。",
+  loading: "正在读取记忆界面…",
+  loadError: "无法读取记忆界面",
+  retry: "重试",
+  tabs: { browse: "浏览", search: "搜索", write: "写入", curation: "管理" },
+
+  browseTitle: "浏览记忆",
+  browseDescription: "宿主暴露的记忆行，最新的在前。",
+  browseSourceNote:
+    "宿主尚未提供完整的记忆列表。此浏览器显示待分类队列和待处理的抽取候选；完整的记忆索引读取是 Go 侧的后续工作。",
+  browseEmpty: "暴露的队列中没有记忆。",
+  browseEmptyHint: "待分类队列用于等待分类的记忆；启用记忆抽取后会出现待处理候选。完整记忆索引尚未暴露。",
+  browseNoMatch: "没有符合筛选条件的记忆。",
+  browseNoMatchHint: "清除搜索，或换一个类型、层级、标签或保密等级。",
+  browseSearchPlaceholder: "搜索内容、标签、对象 ID 或记忆 ID",
+  browseType: "类型",
+  browseAllTypes: "任何类型",
+  browseTier: "层级",
+  browseAllTiers: "任何层级",
+  browseImportance: "重要性",
+  browseAllImportance: "任何重要性",
+  browseTag: "标签",
+  browseAllTags: "任何标签",
+  browseConfidentiality: "保密等级",
+  browseAllConfidentiality: "任何等级",
+  browseFrom: "从",
+  browseTo: "到",
+  browseClear: "清除筛选",
+  browseSubject: "关于",
+  browseClearSubject: "清除对象",
+  browseOpen: "打开记忆",
+  browseColWhen: "时间",
+  browseColType: "类型",
+
+  detailBack: "所有记忆",
+  detailTitle: "记忆",
+  detailContent: "内容",
+  detailProvenance: "来源",
+  detailType: "类型",
+  detailTier: "层级",
+  detailImportance: "重要性",
+  detailSalience: "显著度",
+  detailEmotional: "情绪权重",
+  detailSubjects: "相关的联系人",
+  detailTags: "标签",
+  detailTimestamp: "记录时间",
+  detailSource: "读取自",
+  detailConfidentiality: "保密等级",
+  detailExplicitConsent: "需要明确同意",
+  detailGrade: "等级",
+  detailAuthor: "作者",
+  detailId: "记忆 ID",
+  yes: "是",
+  no: "否",
+  detailEditTitle: "编辑此记忆",
+  detailEditDescription: "替换内容和标签。ID、分数和历史保持不变。",
+  detailDeleteTitle: "删除此记忆",
+  detailDeleteDescription: "这会从索引中移除它；宿主会在执行前请求确认。",
+  detailClassifyTitle: "分类此记忆",
+  detailClassifyDescription: "设置保密等级、相关联系人以及是否需要明确同意。分类会清除待分类标记。",
+  detailActionsUnavailable: "宿主没有为此记忆提供更新、删除或分类操作；详情保持只读。",
+  detailNotFound: "暴露的记忆中没有这个 ID。",
+  detailSaved: "已保存；列表已重新读取。",
+
+  writeTitle: "写入记忆",
+  writeDescription:
+    "宿主的 remember 操作保存内容、类型、重要性、标签和情绪权重。分类是第二个明确步骤，因为 remember 不接受保密参数。",
+  writeUnavailable: "宿主没有提供 remember 操作。",
+  writeRememberTitle: "记住",
+  writeRememberDescription: "保存一条记忆。显著度和衰减由类型、重要性和情绪权重计算。",
+  writeClassifyTitle: "分类新记忆",
+  writeClassifyDescription: "新记忆的 ID 已填入。设置保密等级、相关联系人和同意下限，然后保存。",
+  writeClassifyUnavailable: "宿主没有提供分类操作，新记忆将保持未分类。",
+  writeSaved: (id) => `已保存记忆 ${id}。`,
+
+  searchTitle: "搜索大脑",
+  searchDescription: "cortex 的 ask 界面会针对问题返回记忆、段落和事实。它与图谱的 Ask 使用同一个读取。",
+  searchPlaceholder: "大脑知道什么？",
+  searchButton: "搜索",
+  searching: "正在搜索…",
+  searchEmpty: "没有结果。",
+  searchError: "搜索失败",
+  searchUnavailable: "此宿主没有暴露 cortex ask 界面。",
+  searchNote:
+    "独立的 recall 与 knowledge_search 工具端点没有暴露给此控制台；这里使用 /cortex/api/ask。专门的记忆搜索读取是后续工作。",
+  searchMemories: "记忆",
+  searchPassages: "段落",
+  searchFacts: "事实",
+  searchScore: "分数",
+  searchOpen: "在浏览器中打开",
+  searchFullUnavailable: "此结果不在可列出的队列中，因此这里无法读取完整记忆记录。",
+
+  curationTitle: "管理",
+  curationDescription:
+    "原先位于设置中的记忆、经历、知识、冲突和同伴状态操作，按意图分组。每个表单保留宿主自己的字段和确认。",
+  curationUnavailable: "宿主没有提供这些操作。",
+  curationGroups: {
+    review: { title: "审查与提升", description: "接受或拒绝抽取的事实，并记录提炼的洞见。" },
+    curate: { title: "整理与保留", description: "提炼、裁剪、清空、记录或归档经历，并回填向量。" },
+    knowledge: { title: "知识", description: "在某个主题下记录提炼的教训。" },
+    conflicts: { title: "冲突", description: "检测、提议并解决矛盾。" },
+    behavior: { title: "行为与观点", description: "立场、决定、证据、假设和参数。" },
+    maintenance: { title: "状态与维护", description: "反思、缓存、救生艇、工作记忆、操作日志和主动状态。" },
+  },
+  curationConflictsNote:
+    "宿主提供冲突操作，但不提供冲突列表。先检测或提议，再按 ID 解决；冲突浏览器需要 Go 侧提供列表读取。",
+  curationNoOperations: "此宿主在此分组没有操作。",
+
+  types: {
+    event: "事件",
+    conversation: "对话",
+    decision: "决定",
+    insight: "洞见",
+    lesson: "教训",
+    emotional: "情绪",
+  },
+  tiers: { hot: "热", warm: "温", cold: "冷", archived: "已归档" },
+  importance: { low: "低", medium: "中", high: "高", critical: "关键" },
+  sources: { review: "待分类队列", pending: "待处理抽取" },
+
+  run: "运行",
+  running: "正在运行…",
+  result: "结果",
+  error: "该操作被拒绝",
+  stringsHint: "逗号分隔",
+  secretStored: "已保存一个值",
+  secretMissing: "尚未保存",
+  confirmDefault: "运行此操作？",
+};
+
+export const MEMORY_TEXT: Strings<MemoryText> = { en, zh };
+
+/** A memory type in the page's language; an unknown type keeps the host's word. */
+export function memoryTypeName(t: MemoryText, type: string): string {
+  return t.types[type] ?? (type || "—");
+}
+
+export function memoryTierName(t: MemoryText, tier: string): string {
+  return t.tiers[tier] ?? (tier || "—");
+}
+
+export function memoryImportanceName(t: MemoryText, importance: string): string {
+  return t.importance[importance] ?? (importance || "—");
+}

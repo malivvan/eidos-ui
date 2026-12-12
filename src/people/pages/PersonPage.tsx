@@ -643,6 +643,16 @@ export function PersonPage({ id, data }: { id: string; data: PeopleData }) {
       <section className="mt-6">
         <h2 className="text-sm font-semibold">{t.memoriesTitle}</h2>
         <p className="mt-1 max-w-prose text-xs text-muted-foreground">{t.memoriesDescription}</p>
+        {(row.profileId || row.nodeId) && (
+          <p className="mt-2 text-sm">
+            <a
+              href={`../memory/?subject=${encodeURIComponent(row.profileId ?? row.nodeId ?? "")}`}
+              className="text-primary underline decoration-primary/30 underline-offset-2 hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            >
+              {t.openMemory}
+            </a>
+          </p>
+        )}
         {data.errors.memories && (
           <Note tone="bad">
             {t.memoriesUnavailable}: {data.errors.memories}

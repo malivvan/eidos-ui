@@ -122,6 +122,7 @@ export interface PeopleText {
   /** Memories from the review queue. */
   memoriesTitle: string;
   memoriesDescription: string;
+  openMemory: string;
   memoriesUnavailable: string;
   noMemories: string;
   noMemoriesHint: string;
@@ -299,6 +300,7 @@ export const PEOPLE_TEXT: Strings<PeopleText> = {
     consentFieldsRequired: "A subject, a listener and a scope are required.",
 
     memoriesTitle: "Memories that mention this person",
+    openMemory: "Open the Memory page for this person",
     memoriesDescription:
       "From the classification review queue, which is the only memory read the console exposes. Classifying a memory takes it out of the queue.",
     memoriesUnavailable: "The review queue could not be read",
@@ -468,6 +470,7 @@ export const PEOPLE_TEXT: Strings<PeopleText> = {
     consentFieldsRequired: "主体、听取者和范围都是必填的。",
 
     memoriesTitle: "提到此人的记忆",
+    openMemory: "在记忆页面中查看此人",
     memoriesDescription: "来自待分类队列，这是控制台唯一暴露的记忆读取。分类后记忆会离开队列。",
     memoriesUnavailable: "无法读取待分类队列",
     noMemories: "没有等待分类的记忆提到此人。",

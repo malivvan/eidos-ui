@@ -49,10 +49,22 @@ export interface OperationFormProps {
    */
   outcome?: Outcome;
   onOutcome?: (next: Outcome) => void;
+  /** Values a form starts with, keyed by field name. */
+  defaults?: Record<string, string | boolean>;
+  /** Told what the host answered, for a page that needs the new record's id. */
+  onResult?: (result: unknown) => void;
 }
 
-export function OperationForm({ operation, runner, t, outcome, onOutcome }: OperationFormProps) {
-  const [values, setValues] = useState<Values>(() => initialValues(operation));
+export function OperationForm({
+  operation,
+  runner,
+  t,
+  outcome,
+  onOutcome,
+  defaults,
+  onResult,
+}: OperationFormProps) {
+  const [values, setValues] = useState<Values>(() => initialValues(operation, defaults));
   const [ownOutcome, setOwnOutcome] = useState<Outcome | undefined>(undefined);
   const current = outcome ?? ownOutcome;
   const setCurrent: (next: Outcome) => void = onOutcome ?? setOwnOutcome;
@@ -64,7 +76,11 @@ export function OperationForm({ operation, runner, t, outcome, onOutcome }: Oper
     if (operation.confirm && !window.confirm(operation.confirm || t.confirmDefault)) return;
     setCurrent({ running: true });
     runner(operation.id, encode(operation, values))
-      .then((answer) => setCurrent({ running: false, result: answer.result ?? answer }))
+      .then((answer) => {
+        const result = answer.result ?? answer;
+        setCurrent({ running: false, result });
+        onResult?.(result);
+      })
       .catch((err: unknown) => {
         const message = err instanceof Error ? err.message : String(err);
         setCurrent({ running: false, error: message.slice(0, 2000) });
@@ -243,10 +259,15 @@ function secretFlags(result: unknown): Record<string, boolean> | undefined {
 }
 
 /** The form's starting values: a declared default, or empty. */
-function initialValues(operation: ConsoleOperation): Values {
+function initialValues(operation: ConsoleOperation, defaults: Record<string, string | boolean> = {}): Values {
   const values: Values = {};
   for (const field of operation.fields ?? []) {
-    values[field.name] = field.type === "bool" ? field.default === "true" : (field.default ?? "");
+    const preset = defaults[field.name];
+    if (field.type === "bool") {
+      values[field.name] = typeof preset === "boolean" ? preset : preset === "true" || (preset === undefined && field.default === "true");
+    } else {
+      values[field.name] = typeof preset === "string" ? preset : (field.default ?? "");
+    }
   }
   return values;
 }

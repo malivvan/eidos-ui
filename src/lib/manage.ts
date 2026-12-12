@@ -58,7 +58,7 @@ export interface ConsoleResult {
 export type ManageOptions = { signal?: AbortSignal };
 
 /** The page an operation is run from: settings itself, or one of its siblings. */
-export type ManageOrigin = "settings" | "people" | "cortex";
+export type ManageOrigin = "settings" | "memory" | "people" | "cortex";
 
 /** The operation endpoint relative to the page that is asking. */
 export function managePath(origin: ManageOrigin): string {
