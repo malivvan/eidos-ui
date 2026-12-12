@@ -36,6 +36,7 @@ import {
 } from "@settings/lib/sections";
 import { groupLabel, SETTINGS_TEXT } from "@settings/lib/strings";
 import { ClassificationPage } from "@settings/pages/ClassificationPage";
+import { DestructivePage } from "@settings/pages/DestructivePage";
 
 export function ConsolePage() {
   const t = useText(SETTINGS_TEXT);
@@ -101,6 +102,9 @@ export function ConsolePage() {
     body = <Empty title={t.loading}>{t.readOnlyHint}</Empty>;
   } else if (!schema.available) {
     body = <Empty title={t.unavailable}>{schema.reason}</Empty>;
+  } else if (section === "destructive") {
+    // The section owns its controls; the generic form never draws one of these.
+    body = <DestructivePage schema={schema} runner={consoleApi.run} />;
   } else if (schema.operations.length === 0) {
     body = <Empty title={t.noOperations} />;
   } else if (sections[section].length === 0) {

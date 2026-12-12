@@ -11,10 +11,46 @@ export interface DestructiveText {
   policyTitle: string;
   policyBody: string;
   tiersTitle: string;
+  tierConfirmName: string;
+  tierChallengeName: string;
   tierConfirm: string;
   tierChallenge: string;
   none: string;
   policyNote: string;
+
+  /** Deleting one memory: the form, the lookup, the challenge and its outcome. */
+  deleteTitle: string;
+  deleteBody: string;
+  deleteIdLabel: string;
+  deleteIdPlaceholder: string;
+  deleteIdHelp: string;
+  deleteIdEmpty: string;
+  deleteIdFormat: string;
+  deleteReview: string;
+  deleteReviewing: string;
+  deletePopupTitle: string;
+  deletePopupBody: string;
+  deletePreviewTitle: string;
+  deleteChallengePrefix: string;
+  deleteChallengeWhole: string;
+  deleteChallengeId: string;
+  deleteHintPrefix: string;
+  deleteHintWhole: string;
+  deleteHintId: string;
+  deleteAction: string;
+  deleteDeleting: string;
+  deleteType: string;
+  deleteImportance: string;
+  deleteTags: string;
+  deleteContentEmpty: string;
+  deleteContentOnly: string;
+  deleteDone: (id: string) => string;
+  deleteRefused: string;
+  lookupTitle: string;
+  lookupBody: (id: string) => string;
+  lookupUnavailable: string;
+  close: string;
+  cancel: string;
 }
 
 export interface SettingsText {
@@ -139,6 +175,8 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
       policyBody:
         "Anything that removes data, or overwrites it so the earlier version is gone, is run from this section only. Reads and ordinary writes stay on the page they belong to, and nothing here is a second copy of a control that lives elsewhere.",
       tiersTitle: "Two levels of friction",
+      tierConfirmName: "Yes-popup",
+      tierChallengeName: "Typed challenge",
       tierConfirm:
         "A plain yes-popup. The blast radius is small or the data can be rebuilt, so one deliberate confirmation is the whole cost.",
       tierChallenge:
@@ -146,6 +184,43 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
       none: "This host offers no destructive operation.",
       policyNote:
         "The host still owns every rule, cap and confirmation. This section chooses only where the control is drawn and how much friction it asks for before running.",
+      deleteTitle: "Delete a single memory",
+      deleteBody:
+        "Paste one memory's UUID. The page reads that memory first and shows you exactly what would be destroyed; nothing is deleted until you have reproduced a phrase from its own content.",
+      deleteIdLabel: "Memory UUID",
+      deleteIdPlaceholder: "4f2b7c1e-9a3d-4c8b-8f10-2d6a5e7b9c01",
+      deleteIdHelp: "The id on a memory's detail page, or from its Copy UUID button.",
+      deleteIdEmpty: "Paste a memory id first.",
+      deleteIdFormat: "That is not a UUID. Check the id and try again; nothing was sent to the host.",
+      deleteReview: "Review this memory",
+      deleteReviewing: "Reading the memory…",
+      deletePopupTitle: "Delete this memory permanently?",
+      deletePopupBody:
+        "This removes the memory from the index. There is no undo and no archive: the content below is the only copy this page can show you.",
+      deletePreviewTitle: "What would be destroyed",
+      deleteChallengePrefix: "Type the first five words of the content above to arm the delete.",
+      deleteChallengeWhole: "This memory is shorter than five words. Type all of its content to arm the delete.",
+      deleteChallengeId: "This memory has no readable content. Type its full UUID to arm the delete.",
+      deleteHintPrefix: "Word for word, from the start. Case and spacing do not matter.",
+      deleteHintWhole: "The whole text, word for word. Case and spacing do not matter.",
+      deleteHintId: "The full id, not a prefix.",
+      deleteAction: "PERMANENTLY DELETE",
+      deleteDeleting: "Deleting…",
+      deleteType: "Type",
+      deleteImportance: "Importance",
+      deleteTags: "Tags",
+      deleteContentEmpty: "(this memory has no content)",
+      deleteContentOnly:
+        "The ask surface answered with this content but not the record's type, importance, tags or classification, so those fields are not shown.",
+      deleteDone: (id) => `Deleted ${id}. The host confirmed the removal.`,
+      deleteRefused: "Nothing was deleted: the host refused the operation.",
+      lookupTitle: "Nothing was deleted",
+      lookupBody: (id) =>
+        `The page could not read a memory with the id ${id}. It asked the review queue, the pending queue and the ask surface; none of them returned that record.`,
+      lookupUnavailable:
+        "This host exposes no memory read-by-id route, and neither queue lists that id. The page will not delete a memory it cannot show you, so this form is unavailable until that read exists.",
+      close: "Close",
+      cancel: "Cancel",
     },
     appearanceTitle: "Appearance",
     appearanceDescription: "The same theme and language choices as the top bar, saved for every page.",
@@ -247,10 +322,48 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
       policyBody:
         "任何会移除数据、或覆盖到旧版本不复存在的操作，都只在这个分区运行。读取和普通写入留在各自所属的页面；这里不会重复别处已有的控件。",
       tiersTitle: "两级阻力",
+      tierConfirmName: "确认弹窗",
+      tierChallengeName: "输入式挑战",
       tierConfirm: "普通的确认弹窗。影响范围小，或数据可以重建，因此一次明确的确认就是全部代价。",
       tierChallenge: "输入式挑战。影响范围大或不可预知，因此必须照抄它要求的短语，操作才会解锁。",
       none: "此宿主没有提供破坏性操作。",
       policyNote: "规则、上限与确认始终由宿主掌握。这个分区只决定控件画在哪里，以及运行前要求多少阻力。",
+      deleteTitle: "删除单条记忆",
+      deleteBody:
+        "粘贴一条记忆的 UUID。页面会先读取这条记忆，把将被销毁的内容原样展示给你；只有照抄它内容中的短语之后，删除才会解锁。",
+      deleteIdLabel: "记忆 UUID",
+      deleteIdPlaceholder: "4f2b7c1e-9a3d-4c8b-8f10-2d6a5e7b9c01",
+      deleteIdHelp: "记忆详情页上的 ID，或来自它的“复制 UUID”按钮。",
+      deleteIdEmpty: "请先粘贴记忆 ID。",
+      deleteIdFormat: "这不是 UUID。请核对后重试；没有任何内容发送给宿主。",
+      deleteReview: "查看此记忆",
+      deleteReviewing: "正在读取记忆…",
+      deletePopupTitle: "永久删除这条记忆？",
+      deletePopupBody:
+        "这会把它从索引中移除。没有撤销，也没有归档：下面的内容是这个页面唯一还能展示的副本。",
+      deletePreviewTitle: "将被销毁的内容",
+      deleteChallengePrefix: "输入上方内容的前五个词，以解锁删除。",
+      deleteChallengeWhole: "这条记忆不足五个词，请完整输入它的全部内容以解锁删除。",
+      deleteChallengeId: "这条记忆没有可读内容，请输入它的完整 UUID 以解锁删除。",
+      deleteHintPrefix: "从开头逐字输入。大小写与空格不影响判断。",
+      deleteHintWhole: "完整文本，逐字输入。大小写与空格不影响判断。",
+      deleteHintId: "完整的 ID，不是前缀。",
+      deleteAction: "永久删除",
+      deleteDeleting: "正在删除…",
+      deleteType: "类型",
+      deleteImportance: "重要性",
+      deleteTags: "标签",
+      deleteContentEmpty: "（这条记忆没有内容）",
+      deleteContentOnly: "提问接口只返回了这段内容，没有返回类型、重要性、标签或保密等级，因此这些字段不予展示。",
+      deleteDone: (id) => `已删除 ${id}。宿主确认了这次移除。`,
+      deleteRefused: "没有删除任何内容：宿主拒绝了该操作。",
+      lookupTitle: "没有删除任何内容",
+      lookupBody: (id) =>
+        `页面无法读取 ID 为 ${id} 的记忆。它依次询问了待分类队列、待处理抽取队列和提问接口，都没有返回这条记录。`,
+      lookupUnavailable:
+        "此宿主没有提供按 ID 读取记忆的接口，两个队列也都没有列出这个 ID。页面不会删除自己无法展示的记忆，因此在具备该读取能力之前，此表单不可用。",
+      close: "关闭",
+      cancel: "取消",
     },
     appearanceTitle: "外观",
     appearanceDescription: "与顶栏相同的主题和语言选择，对所有页面生效。",

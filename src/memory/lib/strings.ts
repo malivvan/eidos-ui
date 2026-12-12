@@ -60,8 +60,8 @@ export interface MemoryText {
   no: string;
   detailEditTitle: string;
   detailEditDescription: string;
-  detailDeleteTitle: string;
-  detailDeleteDescription: string;
+  detailCopyUuid: string;
+  detailDeleteMoved: string;
   detailClassifyTitle: string;
   detailClassifyDescription: string;
   detailActionsUnavailable: string;
@@ -182,13 +182,14 @@ const en: MemoryText = {
   no: "No",
   detailEditTitle: "Edit this memory",
   detailEditDescription: "Replace its content and tags. It keeps its id, scores and history.",
-  detailDeleteTitle: "Delete this memory",
-  detailDeleteDescription: "This removes it from the index; the host asks for confirmation before it runs.",
+  detailCopyUuid: "Copy UUID",
+  detailDeleteMoved:
+    "Deletion is not done here. It lives in Settings → Destructive Actions, where the page shows the record and asks you to reproduce part of it before anything is removed.",
   detailClassifyTitle: "Classify this memory",
   detailClassifyDescription:
     "Set its confidentiality, the people it is about, and whether it needs explicit consent. Classifying clears the review marker.",
   detailActionsUnavailable:
-    "The host did not offer update, delete or classify for this memory; the detail stays read-only.",
+    "The host did not offer update or classify for this memory; the detail stays read-only.",
   detailNotFound: "No exposed memory has this id.",
   detailSaved: "Saved; the list was re-read.",
 
@@ -325,11 +326,12 @@ const zh: MemoryText = {
   no: "否",
   detailEditTitle: "编辑此记忆",
   detailEditDescription: "替换内容和标签。ID、分数和历史保持不变。",
-  detailDeleteTitle: "删除此记忆",
-  detailDeleteDescription: "这会从索引中移除它；宿主会在执行前请求确认。",
+  detailCopyUuid: "复制 UUID",
+  detailDeleteMoved:
+    "删除不在这里进行。它位于设置 → 破坏性操作：那里会先展示这条记录，并要求你照抄其中一部分内容，之后才会移除任何东西。",
   detailClassifyTitle: "分类此记忆",
   detailClassifyDescription: "设置保密等级、相关联系人以及是否需要明确同意。分类会清除待分类标记。",
-  detailActionsUnavailable: "宿主没有为此记忆提供更新、删除或分类操作；详情保持只读。",
+  detailActionsUnavailable: "宿主没有为此记忆提供更新或分类操作；详情保持只读。",
   detailNotFound: "暴露的记忆中没有这个 ID。",
   detailSaved: "已保存；列表已重新读取。",
 

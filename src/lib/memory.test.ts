@@ -142,6 +142,10 @@ describe("the operation map", () => {
     expect(isMemoryOperation({ id: "proactive.schedule" })).toBe(true);
     expect(isMemoryOperation({ id: "confidentiality.classify" })).toBe(false);
     expect(isMemoryOperation({ id: "settings.save.memory" })).toBe(false);
+    // A removal is not this page's operation: Settings → Destructive Actions
+    // owns every control that destroys data.
+    expect(isMemoryOperation({ id: "memory.delete" })).toBe(false);
+    expect(MEMORY_OPERATION_IDS.has("memory.delete")).toBe(false);
     expect(MEMORY_OPERATION_IDS.has("settings.save.memory")).toBe(false);
   });
 
@@ -170,7 +174,6 @@ describe("the operation map", () => {
     const groups = memoryCurationOperations([
       { id: "memory.remember", group: "memory", label: "Remember" },
       { id: "memory.update", group: "memory", label: "Update" },
-      { id: "memory.delete", group: "memory", label: "Delete" },
       { id: "memory.pending", group: "memory", label: "Pending" },
       { id: "memory.accept", group: "memory", label: "Accept" },
       { id: "conflict.resolve", group: "conflicts", label: "Resolve" },

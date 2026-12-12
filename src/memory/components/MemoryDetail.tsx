@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { ArrowLeft, Trash2 } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { ArrowLeft, Check, Copy } from "lucide-react";
 import { OperationForm } from "@/components/manage/OperationForm";
 import { ConfidentialityChip, MetaChip } from "@/components/chips";
 import { Empty } from "@/components/page";
@@ -25,9 +25,18 @@ export function MemoryDetail({ memory, data, onBack }: { memory: MemoryHit; data
   const t = useText(MEMORY_TEXT);
   const lang = useLang();
   const update = data.operations.find((operation) => operation.id === "memory.update") ?? null;
-  const remove = data.operations.find((operation) => operation.id === "memory.delete") ?? null;
   const classify = data.classify;
-  const hasActions = !!update || !!remove || !!classify;
+  const hasActions = !!update || !!classify;
+  const [copied, setCopied] = useState(false);
+  const copyId = () => {
+    navigator.clipboard?.writeText(memory.id).then(
+      () => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      },
+      () => undefined,
+    );
+  };
 
   return (
     <section>
@@ -150,25 +159,19 @@ export function MemoryDetail({ memory, data, onBack }: { memory: MemoryHit; data
             </div>
           </section>
         )}
-        {remove && (
-          <details className="rounded-xl border border-destructive/30 bg-card p-4">
-            <summary className="flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-destructive outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
-              <Trash2 aria-hidden className="size-3.5" />
-              {t.detailDeleteTitle}
-            </summary>
-            <p className="mt-1 text-xs text-muted-foreground">{t.detailDeleteDescription}</p>
-            <div className="mt-3">
-              <OperationForm
-                key={`delete-${memory.id}`}
-                operation={remove}
-                runner={data.runner}
-                t={t}
-                defaults={{ id: memory.id }}
-                onResult={() => data.reload()}
-              />
-            </div>
-          </details>
-        )}
+        <section className="rounded-xl border bg-card p-4">
+          <h2 className="text-sm font-semibold">{t.detailCopyUuid}</h2>
+          <p className="mt-1 max-w-prose text-xs text-muted-foreground">{t.detailDeleteMoved}</p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={copyId}>
+              {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+              {copied ? t.copied : t.detailCopyUuid}
+            </Button>
+            <span aria-live="polite" className="text-xs text-muted-foreground">
+              {copied ? t.copied : ""}
+            </span>
+          </div>
+        </section>
       </div>
     </section>
   );

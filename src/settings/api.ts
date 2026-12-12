@@ -8,7 +8,20 @@
 // person panel call the same operations. This file stays as the console's own
 // entry point for them.
 
+import { postJSON } from "@/lib/client";
+import type { AskAnswer } from "@/lib/cortex-types";
+
 export { consoleApi } from "@/lib/manage";
+
+/**
+ * The one read the Destructive Actions delete form needs and the console does
+ * not otherwise call: the cortex ask surface. It is a sibling of this mount
+ * (/settings/ → ../cortex/api/ask), so the URL stays inside a host's prefix.
+ */
+export const dangerApi = {
+  ask: (q: string, signal?: AbortSignal): Promise<AskAnswer> =>
+    postJSON<AskAnswer>("../cortex/api/ask", { q }, signal),
+};
 export type {
   ConsoleField,
   ConsoleOperation,

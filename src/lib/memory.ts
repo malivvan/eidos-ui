@@ -5,7 +5,8 @@
 // review queue (`confidentiality.review`) and the pending extraction queue
 // (`memory.pending`); both answer with `memory.Memory` rows. This module parses
 // those rows, merges them without inventing data, and keeps the operation ids
-// that moved out of Settings in one place.
+// this page owns in one place. `memory.delete` is deliberately absent: a
+// removal is drawn only by Settings → Destructive Actions (lib/destructive).
 
 import { confidentialityNumber } from "@/lib/confidentiality";
 import type { ConsoleOperation } from "@/lib/manage";
@@ -184,7 +185,6 @@ export function memoryTags(rows: readonly MemoryRecord[]): string[] {
 export const MEMORY_OPERATION_IDS: ReadonlySet<string> = new Set([
   "memory.remember",
   "memory.update",
-  "memory.delete",
   "memory.clear",
   "memory.curate",
   "memory.prune",
@@ -279,9 +279,10 @@ export function curationGroupOf(id: string): MemoryCurationGroup {
 
 /**
  * The curation forms, grouped by intent. The write compose (`memory.remember`)
- * and the selected-memory actions (`memory.update` / `memory.delete`) are drawn
- * on their own surfaces, and `memory.pending` is the list the review section
- * already shows, so none of those become a second generic form here.
+ * and the selected-memory edit (`memory.update`) are drawn on their own
+ * surfaces, and `memory.pending` is the list the review section already shows,
+ * so none of those become a second generic form here. `memory.delete` is not
+ * this page's operation at all: it lives in Settings → Destructive Actions.
  */
 export function memoryCurationOperations(
   operations: readonly ConsoleOperation[],
@@ -298,7 +299,6 @@ export function memoryCurationOperations(
     if (
       operation.id === "memory.remember" ||
       operation.id === "memory.update" ||
-      operation.id === "memory.delete" ||
       operation.id === "memory.pending"
     ) {
       continue;
