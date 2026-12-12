@@ -179,7 +179,12 @@ function MemoryDeletePanel({ schema, runner }: { schema: ConsoleSchema; runner: 
   const [preview, setPreview] = useState<Preview | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
-  const [notice, setNotice] = useState<{ id: string; reason: string; unavailable: boolean } | null>(null);
+  const [notice, setNotice] = useState<{
+    id: string;
+    reason: string;
+    unavailable: boolean;
+    missing: boolean;
+  } | null>(null);
 
   const review = async (id: string) => {
     setBusy(true);
@@ -199,7 +204,8 @@ function MemoryDeletePanel({ schema, runner }: { schema: ConsoleSchema; runner: 
         setNotice({
           id,
           reason: found.reason ?? "",
-          unavailable: !offers.review && !offers.pending,
+          unavailable: !offers.get && !offers.review && !offers.pending,
+          missing: found.notFound === true,
         });
       }
     } finally {
@@ -302,7 +308,13 @@ function MemoryDeletePanel({ schema, runner }: { schema: ConsoleSchema; runner: 
       >
         {notice && (
           <>
-            <p>{notice.unavailable ? t.lookupUnavailable : t.lookupBody(notice.id)}</p>
+            <p>
+              {notice.missing
+                ? t.lookupMissing(notice.id)
+                : notice.unavailable
+                  ? t.lookupUnavailable
+                  : t.lookupBody(notice.id)}
+            </p>
             {notice.reason && <p className="font-mono text-[0.7rem]">{notice.reason}</p>}
           </>
         )}

@@ -3,8 +3,10 @@
 // The host's memory operations are the only memory surface: there is no
 // general "list memories" route. What the page can list is the classification
 // review queue (`confidentiality.review`) and the pending extraction queue
-// (`memory.pending`); both answer with `memory.Memory` rows. This module parses
-// those rows, merges them without inventing data, and keeps the operation ids
+// (`memory.pending`); both answer with `memory.Memory` rows. One memory can be
+// read by id with `memory.get`, whose answer is a single bare `memory.Memory`
+// (read-only; an unknown id is a rejected lookup). This module parses both
+// shapes, merges the queues without inventing data, and keeps the operation ids
 // this page owns in one place. `memory.delete` is deliberately absent: a
 // removal is drawn only by Settings → Destructive Actions (lib/destructive).
 
@@ -55,36 +57,45 @@ function bool(value: unknown): boolean {
 }
 
 /**
+ * One memory row, normalized. A value that is not an object, or carries no id,
+ * is not a record: it yields null rather than a row that could blank the page.
+ */
+export function asMemoryRecord(row: unknown): MemoryRecord | null {
+  if (!row || typeof row !== "object") return null;
+  const value = row as Record<string, unknown>;
+  const id = text(value.id).trim();
+  if (!id) return null;
+  return {
+    id,
+    content: text(value.content),
+    type: text(value.type),
+    importance: text(value.importance),
+    tier: text(value.tier),
+    tags: strings(value.tags),
+    timestamp: text(value.timestamp),
+    salienceScore: finite(value.salienceScore) ?? 0,
+    emotionalWeight: finite(value.emotionalWeight) ?? 0,
+    confidentiality: finite(value.confidentiality) ?? -1,
+    subjectRefs: strings(value.subjectRefs),
+    explicitConsentRequired: bool(value.explicitConsentRequired),
+    grade: text(value.grade) || undefined,
+    gradeWhy: text(value.gradeWhy) || undefined,
+    authorId: text(value.authorId) || undefined,
+  };
+}
+
+/**
  * The rows of a memory list. A missing result is an empty list; anything that
- * is not a list is a contract break. A row without an id is skipped rather than
- * allowed to blank the page.
+ * is not a list is a contract break. A row that `asMemoryRecord` rejects is
+ * skipped rather than allowed to blank the page.
  */
 export function asMemoryRecords(result: unknown): MemoryRecord[] {
   if (result === null || result === undefined) return [];
   if (!Array.isArray(result)) throw new Error("the host returned no list of memories");
   const out: MemoryRecord[] = [];
   for (const row of result) {
-    if (!row || typeof row !== "object") continue;
-    const value = row as Record<string, unknown>;
-    const id = text(value.id).trim();
-    if (!id) continue;
-    out.push({
-      id,
-      content: text(value.content),
-      type: text(value.type),
-      importance: text(value.importance),
-      tier: text(value.tier),
-      tags: strings(value.tags),
-      timestamp: text(value.timestamp),
-      salienceScore: finite(value.salienceScore) ?? 0,
-      emotionalWeight: finite(value.emotionalWeight) ?? 0,
-      confidentiality: finite(value.confidentiality) ?? -1,
-      subjectRefs: strings(value.subjectRefs),
-      explicitConsentRequired: bool(value.explicitConsentRequired),
-      grade: text(value.grade) || undefined,
-      gradeWhy: text(value.gradeWhy) || undefined,
-      authorId: text(value.authorId) || undefined,
-    });
+    const record = asMemoryRecord(row);
+    if (record) out.push(record);
   }
   return out;
 }

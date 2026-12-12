@@ -92,8 +92,10 @@ place, and the friction it asks for is scaled to what it destroys.
   the apply disarmed.
 - **The page never guesses a record.** The delete flow reads the memory before
   it shows anything, and an id that no readable surface resolves deletes
-  nothing. There is no memory read-by-id route on the host yet, so this is a
-  Go-side follow-up (see the release notes).
+  nothing. It prefers the host's read-only `memory.get {id}` operation, whose
+  rejected lookup (HTTP 400) is shown as a distinct "no memory with this id"
+  notice; the review queue, the pending queue and the cortex ask surface remain
+  the fallback for a host that does not declare that operation.
 - **Nothing is stubbed.** An operation that moved is gone from its old surface,
   not copied there; an operation this release does not offer (`memory.clear`,
   `memory.prune`) is drawn nowhere at all.

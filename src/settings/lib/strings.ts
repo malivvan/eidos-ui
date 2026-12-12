@@ -48,6 +48,8 @@ export interface DestructiveText {
   deleteRefused: string;
   lookupTitle: string;
   lookupBody: (id: string) => string;
+  /** The host's read-by-id operation answered that the id is not a memory. */
+  lookupMissing: (id: string) => string;
   lookupUnavailable: string;
   close: string;
   cancel: string;
@@ -272,9 +274,11 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
       deleteRefused: "Nothing was deleted: the host refused the operation.",
       lookupTitle: "Nothing was deleted",
       lookupBody: (id) =>
-        `The page could not read a memory with the id ${id}. It asked the review queue, the pending queue and the ask surface; none of them returned that record.`,
+        `The page could not read a memory with the id ${id}. It asked the read-by-id operation, the review queue, the pending queue and the ask surface; none of them returned that record.`,
+      lookupMissing: (id) =>
+        `The host answered the read-by-id operation: it has no memory with the id ${id}. Nothing was deleted.`,
       lookupUnavailable:
-        "This host exposes no memory read-by-id route, and neither queue lists that id. The page will not delete a memory it cannot show you, so this form is unavailable until that read exists.",
+        "This host exposes no memory read-by-id operation and none of the listable queue reads. The page will not delete a memory it cannot show you, so this form is unavailable until one of those reads exists.",
       close: "Close",
       cancel: "Cancel",
       fieldsRequired: "Fill in the key first: the challenge is drawn from what you type here.",
@@ -487,9 +491,10 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
       deleteRefused: "没有删除任何内容：宿主拒绝了该操作。",
       lookupTitle: "没有删除任何内容",
       lookupBody: (id) =>
-        `页面无法读取 ID 为 ${id} 的记忆。它依次询问了待分类队列、待处理抽取队列和提问接口，都没有返回这条记录。`,
+        `页面无法读取 ID 为 ${id} 的记忆。它依次询问了按 ID 读取操作、待分类队列、待处理抽取队列和提问接口，都没有返回这条记录。`,
+      lookupMissing: (id) => `宿主回复了按 ID 读取操作：没有 ID 为 ${id} 的记忆。没有删除任何内容。`,
       lookupUnavailable:
-        "此宿主没有提供按 ID 读取记忆的接口，两个队列也都没有列出这个 ID。页面不会删除自己无法展示的记忆，因此在具备该读取能力之前，此表单不可用。",
+        "此宿主没有提供按 ID 读取记忆的操作，也没有任何可列出的队列读取。页面不会删除自己无法展示的记忆，因此在具备其中一种读取能力之前，此表单不可用。",
       close: "关闭",
       cancel: "取消",
       fieldsRequired: "请先填写键名：挑战内容来自你在这里输入的值。",

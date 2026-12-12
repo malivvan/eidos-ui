@@ -249,8 +249,9 @@ decision may supersede one, but only by saying so and editing the entry.
     phrase only the record or the form itself can supply
     (`ChallengePopup`), and the phrase rules are pure functions pinned by tests.
     The single-memory delete is the strictest flow: the page reads the memory
-    first — the review queue, the pending queue, then the cortex ask surface,
-    because no memory-get route exists — shows the record verbatim, and asks for
+    first — through the host's read-only `memory.get {id}` operation, with the
+    review queue, the pending queue and the cortex ask surface as the fallback
+    for a host that does not declare it — shows the record verbatim, and asks for
     the first five words of its content (the whole text under five words; the id
     when there is no content). A lookup that resolves nothing deletes nothing,
     and the form never deletes blind. Reads and ordinary writes stay where they
