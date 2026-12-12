@@ -258,6 +258,29 @@ export function curationGroupForHostGroup(group: string): MemoryCurationGroup {
   return "maintenance";
 }
 
+/**
+ * The curation group a destructive control used to sit in. The Memory page
+ * draws no control for any of these ids any more (lib/destructive owns them);
+ * the group uses this map to point at Settings → Destructive Actions instead of
+ * pretending the operation never existed.
+ *
+ * memory.delete is deliberately absent: it was a memory's own action, not a
+ * curation group's, so nothing in the curation view has to explain its move.
+ */
+const MOVED_DESTRUCTIVE_GROUPS: Record<string, MemoryCurationGroup> = {
+  "memory.curate": "curate",
+  "behavior.remove": "behavior",
+  "behavior.remove-param": "behavior",
+  "wm.clear": "maintenance",
+  "lifeboat.flush": "maintenance",
+  "proactive.discard_message": "maintenance",
+};
+
+/** The curation group a control moved out of, or null when it never lived here. */
+export function movedDestructiveGroup(id: string): MemoryCurationGroup | null {
+  return MOVED_DESTRUCTIVE_GROUPS[id] ?? null;
+}
+
 /** Which human-intent group a curation operation belongs to. */
 export function curationGroupOf(id: string): MemoryCurationGroup {
   if (id === "memory.accept" || id === "memory.reject") return "review";

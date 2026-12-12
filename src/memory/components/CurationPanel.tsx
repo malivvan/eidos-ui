@@ -9,6 +9,7 @@ import {
   curationGroupForHostGroup,
   MEMORY_CURATION_GROUPS,
   memoryCurationOperations,
+  movedDestructiveGroup,
   type MemoryCurationGroup,
   type MemoryRecord,
 } from "@/lib/memory";
@@ -67,14 +68,34 @@ function PendingList({ rows, t, lang }: { rows: MemoryRecord[]; t: MemoryText; l
   );
 }
 
+/** The operations that left this group for Settings → Destructive Actions. */
+function MovedControls({ ids, t }: { ids: readonly string[]; t: MemoryText }) {
+  if (ids.length === 0) return null;
+  return (
+    <div className="rounded-lg border border-dashed bg-muted/20 p-3">
+      <p className="text-xs font-medium">{t.curationMovedTitle}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{t.curationMovedBody}</p>
+      <p className="mt-1 font-mono text-[0.66rem] text-muted-foreground/80">{ids.join(" · ")}</p>
+      <div className="mt-2">
+        <Button asChild size="sm" variant="outline">
+          <a href="../settings/?tab=destructive">{t.curationMovedOpen}</a>
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 function CurationGroup({
   group,
   operations,
+  moved,
   data,
   initialOpen,
 }: {
   group: MemoryCurationGroup;
   operations: MemoryData["operations"];
+  /** Destructive controls that used to live in this group. */
+  moved: readonly string[];
   data: MemoryData;
   initialOpen: boolean;
 }) {
@@ -83,6 +104,7 @@ function CurationGroup({
   const [open, setOpen] = useState(initialOpen);
   const meta = t.curationGroups[group];
   const pending = group === "review" ? data.pending : [];
+  // The count is what the group can run; a moved card is a pointer, not a form.
   const count = operations.length + pending.length;
 
   return (
@@ -111,6 +133,7 @@ function CurationGroup({
             </>
           )}
           {group === "conflicts" && <p className="text-xs text-muted-foreground">{t.curationConflictsNote}</p>}
+          <MovedControls ids={moved} t={t} />
           {operations.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t.curationNoOperations}</p>
           ) : (
@@ -134,10 +157,28 @@ export function CurationPanel({ data, group }: { data: MemoryData; group: string
   const t = useText(MEMORY_TEXT);
   const groups = useMemo(() => memoryCurationOperations(data.operations), [data.operations]);
   const initial = group ? curationGroupForHostGroup(group) : null;
-  const total = MEMORY_CURATION_GROUPS.reduce((sum, key) => sum + groups[key].length, 0);
+
+  // The destructive controls that left these groups, per group, from the host's
+  // own schema: the Memory page never draws one, so the group points at where
+  // it lives instead of pretending it was never there.
+  const movedByGroup = useMemo(() => {
+    const out: Partial<Record<MemoryCurationGroup, string[]>> = {};
+    for (const operation of data.schema?.operations ?? []) {
+      const moved = movedDestructiveGroup(operation.id);
+      if (!moved) continue;
+      (out[moved] ??= []).push(operation.id);
+    }
+    return out;
+  }, [data.schema]);
+
+  const total = MEMORY_CURATION_GROUPS.reduce(
+    (sum, key) => sum + groups[key].length + (movedByGroup[key]?.length ?? 0),
+    0,
+  );
   const shown = MEMORY_CURATION_GROUPS.filter((key) => {
     const pending = key === "review" ? data.pending.length : 0;
-    return groups[key].length > 0 || pending > 0;
+    const moved = movedByGroup[key]?.length ?? 0;
+    return groups[key].length > 0 || pending > 0 || moved > 0;
   });
 
   if (data.loading && !data.schema) return <Empty title={t.loading} />;
@@ -162,6 +203,7 @@ export function CurationPanel({ data, group }: { data: MemoryData; group: string
             key={key}
             group={key}
             operations={groups[key]}
+            moved={movedByGroup[key] ?? []}
             data={data}
             initialOpen={initial === key}
           />

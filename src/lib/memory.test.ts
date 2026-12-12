@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { destructiveTier } from "./destructive";
 import {
   asMemoryRecords,
   curationGroupForHostGroup,
@@ -12,6 +13,7 @@ import {
   memoryTags,
   memoryValues,
   mergeMemorySources,
+  movedDestructiveGroup,
   type MemoryHit,
 } from "./memory";
 
@@ -195,6 +197,33 @@ describe("the operation map", () => {
     expect(groups.review.map((operation) => operation.id)).toEqual(["memory.accept"]);
     expect(groups.conflicts.map((operation) => operation.id)).toEqual(["conflict.resolve"]);
     expect(groups.curate).toEqual([]);
+  });
+});
+
+describe("controls that left curation for Destructive Actions", () => {
+  it("maps each moved control to the group it used to sit in", () => {
+    expect(movedDestructiveGroup("memory.curate")).toBe("curate");
+    expect(movedDestructiveGroup("behavior.remove")).toBe("behavior");
+    expect(movedDestructiveGroup("behavior.remove-param")).toBe("behavior");
+    expect(movedDestructiveGroup("wm.clear")).toBe("maintenance");
+    expect(movedDestructiveGroup("lifeboat.flush")).toBe("maintenance");
+    expect(movedDestructiveGroup("proactive.discard_message")).toBe("maintenance");
+    // memory.delete was a memory's own action, not a group's; nothing in the
+    // curation view has to explain it.
+    expect(movedDestructiveGroup("memory.delete")).toBeNull();
+    expect(movedDestructiveGroup("behavior.decide")).toBeNull();
+  });
+
+  it("keeps conflict decisions as ordinary explicit-submit writes", () => {
+    const groups = memoryCurationOperations([
+      { id: "conflict.accept", group: "conflicts", label: "Accept" },
+      { id: "conflict.reject", group: "conflicts", label: "Reject" },
+    ]);
+    expect(groups.conflicts.map((operation) => operation.id)).toEqual(["conflict.accept", "conflict.reject"]);
+    // Demotion pin: a recorded decision is auditable through history, so it is
+    // an ordinary write, not a destructive one.
+    expect(destructiveTier("conflict.accept")).toBeNull();
+    expect(destructiveTier("conflict.reject")).toBeNull();
   });
 });
 

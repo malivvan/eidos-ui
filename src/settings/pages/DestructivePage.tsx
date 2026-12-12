@@ -459,7 +459,7 @@ function CuratePanel({ operation, runner }: PanelProps) {
           phrase={CURATE_PHRASE}
           challengeLabel={copy.challengeLabel}
           challengeHint={copy.challengeHint}
-          actionLabel={applying ? copy.dryRunRunning : copy.action}
+          actionLabel={applying ? copy.applying : copy.action}
           cancelLabel={t.destructive.cancel}
           busy={applying}
           onCancel={() => setPreflight({ state: "idle" })}

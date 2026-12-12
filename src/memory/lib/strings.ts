@@ -104,6 +104,10 @@ export interface MemoryText {
   curationPendingDescription: string;
   curationNoPending: string;
   curationNoOperations: string;
+  /** The moved card for controls that now live in Settings → Destructive Actions. */
+  curationMovedTitle: string;
+  curationMovedBody: string;
+  curationMovedOpen: string;
   copyId: string;
   copied: string;
 
@@ -243,6 +247,10 @@ const en: MemoryText = {
   curationPendingDescription: "These queued facts are the ids the accept and reject forms take.",
   curationNoPending: "No pending extractions.",
   curationNoOperations: "No operations in this group on this host.",
+  curationMovedTitle: "Removal moved to Settings",
+  curationMovedBody:
+    "The controls that remove or overwrite data now live in Settings → Destructive Actions, each behind a confirmation or a typed challenge. The forms below only add or classify.",
+  curationMovedOpen: "Open Destructive Actions",
   copyId: "Copy id",
   copied: "Copied",
 
@@ -382,6 +390,10 @@ const zh: MemoryText = {
   curationPendingDescription: "这些待处理的事实就是接受和拒绝表单所需的 ID。",
   curationNoPending: "没有待处理抽取。",
   curationNoOperations: "此宿主在此分组没有操作。",
+  curationMovedTitle: "移除操作已移到设置",
+  curationMovedBody:
+    "会移除或覆盖数据的控件现在位于设置 → 破坏性操作，分别需要确认或输入挑战短语。下面的表单只做新增或分类。",
+  curationMovedOpen: "打开破坏性操作",
   copyId: "复制 ID",
   copied: "已复制",
 

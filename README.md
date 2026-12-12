@@ -47,13 +47,30 @@ interpersonal or memory-shaped live in their feature homes:
 | `rel.*` relationship and trust-edge operations | Relationships | People |
 | `consent.list` / `consent.grant` / `consent.revoke` | Confidentiality | People consent panel |
 | `settings.save.sharing` (auto-accept) | Sharing | People sharing policy |
-| `memory.*` | Memory | Memory → Browse / Write / Curation |
-| `episode.*`, `knowledge.learn`, `opinion.opine`, `behavior.*` | Memory | Memory → Curation by intent |
+| `memory.*` (except its removals) | Memory | Memory → Browse / Write / Curation |
+| `episode.*`, `knowledge.learn`, `opinion.opine`, `behavior.*` (except its removals) | Memory | Memory → Curation by intent |
 | `conflict.*`, `embed.backfill` | Memory / Embeddings | Memory → Conflicts / Curate |
-| `reflect.run`, `cache.reset`, `lifeboat.*`, `wm.*`, `action.log`, `proactive.*` | Memory | Memory → Curation / State |
+| `reflect.run`, `cache.reset`, `lifeboat.*` (except flush), `wm.*` (except clear), `action.log`, `proactive.*` (except discard) | Memory | Memory → Curation / State |
+| `memory.delete`, `memory.curate`, `behavior.remove`, `behavior.remove-param`, `wm.clear`, `lifeboat.flush`, `proactive.discard_message` | Memory → Curation / memory detail | **Settings → Destructive Actions** |
 
 Old Settings tabs for these groups render a short moved card that links to the
-new page; surviving section, group and classification links still resolve.
+new page; surviving section, group and classification links still resolve. The
+Memory page's curation groups keep a card that points at Destructive Actions for
+the removal controls that left them.
+
+### Removed operations
+
+Two operations keep their host wiring and are deliberately offered **nowhere** in
+the UI:
+
+| Operation | What it does | Why it has no control |
+|---|---|---|
+| `memory.clear` | clears every memory | the blast radius is the whole memory store, which no page-level confirmation can scope |
+| `memory.prune` | prunes memories by age or byte budget | the selection is blind until it has run, and the result cannot be reviewed before the delete |
+
+They are not moved to Destructive Actions and not stubbed anywhere; the command
+line still has them. This is a deliberate policy removal, recorded in
+`src/lib/destructive.ts` (`REMOVED_OPERATION_IDS`) and pinned by tests.
 
 ## The artifact
 

@@ -89,6 +89,7 @@ export interface CurateText {
   challengeLabel: string;
   challengeHint: string;
   action: string;
+  applying: string;
   done: string;
 }
 
@@ -295,6 +296,7 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
         challengeLabel: "Type CURATE to arm the apply.",
         challengeHint: "The whole word, in any case.",
         action: "APPLY CURATION",
+        applying: "Applying…",
         done: "Curation applied; the host's answer is shown below.",
       },
       behavior: {
@@ -508,6 +510,7 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
         challengeLabel: "输入 CURATE 以解锁应用。",
         challengeHint: "完整输入该词，大小写不限。",
         action: "应用整理",
+        applying: "正在应用…",
         done: "整理已应用；宿主的回答显示在下方。",
       },
       behavior: {
