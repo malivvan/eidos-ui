@@ -62,6 +62,9 @@ export function PopupFrame({
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50 motion-reduce:transition-none" />
         <DialogPrimitive.Content
+          // A dialog that asks before an irreversible action is an alert
+          // dialog: assistive technology announces it as one.
+          role="alertdialog"
           aria-describedby={describedBy}
           className="fixed top-1/2 left-1/2 z-50 w-[min(34rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-xl border bg-card p-5 shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-ring/50 motion-reduce:transition-none"
           onCloseAutoFocus={(event) => {

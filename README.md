@@ -72,6 +72,32 @@ They are not moved to Destructive Actions and not stubbed anywhere; the command
 line still has them. This is a deliberate policy removal, recorded in
 `src/lib/destructive.ts` (`REMOVED_OPERATION_IDS`) and pinned by tests.
 
+## Destructive actions
+
+One policy, stated once: a control that removes data exists in exactly one
+place, and the friction it asks for is scaled to what it destroys.
+
+- **Reads and ordinary writes stay on their feature home.** Observability reads
+  run freely on the page cadences that already exist; classify, edit, accept,
+  reject, remember and the conflict decisions are explicit-submit forms where
+  they always were.
+- **Every destructive write is in Settings → Destructive Actions.** Seven
+  operations: delete one memory, curate-apply, remove a behavior, remove a
+  behavior parameter, clear working memory, flush the lifeboat checkpoint, and
+  discard a queued proactive message.
+- **Two frictions.** A plain yes-popup when the blast radius is small or the
+  data can be rebuilt; a typed challenge when it is large or blind. The curate
+  apply is the only two-step one: a `dry_run: true` call reports "N memories
+  match" before the word CURATE arms the real call, and a failed dry run leaves
+  the apply disarmed.
+- **The page never guesses a record.** The delete flow reads the memory before
+  it shows anything, and an id that no readable surface resolves deletes
+  nothing. There is no memory read-by-id route on the host yet, so this is a
+  Go-side follow-up (see the release notes).
+- **Nothing is stubbed.** An operation that moved is gone from its old surface,
+  not copied there; an operation this release does not offer (`memory.clear`,
+  `memory.prune`) is drawn nowhere at all.
+
 ## The artifact
 
 `npm run bundle` produces the release output:

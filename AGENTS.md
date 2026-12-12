@@ -50,8 +50,8 @@ tools.html    -> src/tools      the tool catalog + MCP servers   served at /tool
   `useNow.ts`, `useIsNarrow.ts`, `utils.ts`, `ai-types.ts`.
 - `src/components` is shared too: `ui/` (shadcn primitives), `ai-elements/`
   (chat building blocks), `shell/` (the top bar, wordmark, toggles), `manage/`
-  (the generic operation form), `ai/` (the shared markdown renderer) and
-  `page.tsx`. `src/assets` holds the shared
+  (the generic operation form), `danger/` (the two destructive popups),
+  `ai/` (the shared markdown renderer) and `page.tsx`. `src/assets` holds the shared
   favicon every entry links to.
 - `src/index.css` is the entire design system. The chat's `index.css` bends the
   shared palette for the conversation page; the other apps' are empty hooks for
@@ -233,11 +233,31 @@ decision may supersede one, but only by saying so and editing the entry.
     second explicit step, because remember takes no confidentiality arguments.
     The memory, episode, knowledge, opinion, behavior, conflict, embedding,
     reflection, cache, lifeboat, recovery, action-log and proactive operations
-    live there, grouped by intent; Settings keeps only configuration and the
-    classification queue. The ontology page is a reader of the ontology and
+    live there, grouped by intent; Settings keeps configuration, the
+    classification queue and the Destructive Actions controls. The ontology page is a reader of the ontology and
     graph APIs: the model and versions moved out of Cortex, the instances browser
     replaces `/cortex/entity`, and old Cortex routes redirect to the sibling
     mount. Neither page writes to the graph.
+
+19. **Destructive actions live in one place, behind one of two frictions.**
+    An operation whose effect removes data, or overwrites it beyond recovery, is
+    drawn only in Settings → Destructive Actions: never by the generic operation
+    form, and never on a feature home. `src/lib/destructive.ts` is the one list
+    of those operations and their tier, and the section collects them wherever
+    the host grouped them. A small or rebuildable blast radius asks a plain
+    yes-popup (`components/danger/YesPopup`); a large or blind one asks for a
+    phrase only the record or the form itself can supply
+    (`ChallengePopup`), and the phrase rules are pure functions pinned by tests.
+    The single-memory delete is the strictest flow: the page reads the memory
+    first — the review queue, the pending queue, then the cortex ask surface,
+    because no memory-get route exists — shows the record verbatim, and asks for
+    the first five words of its content (the whole text under five words; the id
+    when there is no content). A lookup that resolves nothing deletes nothing,
+    and the form never deletes blind. Reads and ordinary writes stay where they
+    are; a conflict decision stays an ordinary explicit-submit write because
+    history makes it auditable. `memory.clear` and `memory.prune` are
+    deliberately offered nowhere: their blast radius is the whole memory store,
+    not a record, and no page-level confirmation can scope it.
 
 ## Inherited product decisions
 
