@@ -5,12 +5,12 @@
 // with the self-containment check), then this script:
 //
 //   - writes dist/manifest.json — the artifact describing itself (name,
-//     version, commit, build time, the four entries and where a host mounts
+//     version, commit, build time, the five entries and where a host mounts
 //     them), so a release zip carries its own provenance;
 //   - packs the *contents* of dist/ at the archive root (index.html,
-//     cortex.html, settings.html, tools.html, assets/, manifest.json), which is
-//     the shape an `//go:embed` + `archive/zip` host expects — no wrapper
-//     directory to strip;
+//     cortex.html, people.html, settings.html, tools.html, assets/,
+//     manifest.json), which is the shape an `//go:embed` + `archive/zip` host
+//     expects — no wrapper directory to strip;
 //   - writes the same archive's sha256 beside it;
 //   - prints what it produced.
 //
@@ -48,10 +48,11 @@ if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version)) {
   fail(`package.json version ${JSON.stringify(version)} is not MAJOR.MINOR.PATCH`);
 }
 
-const entries = ["index.html", "cortex.html", "settings.html", "tools.html"];
+const entries = ["index.html", "cortex.html", "people.html", "settings.html", "tools.html"];
 const mounts = {
   chat: "/",
   cortex: "/cortex/",
+  people: "/people/",
   settings: "/settings/",
   tools: "/tools/",
 };

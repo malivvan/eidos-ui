@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Brain, Menu, SlidersHorizontal, Wrench, type LucideIcon } from "lucide-react";
+import { Brain, Menu, MessageCircle, SlidersHorizontal, Users, Wrench, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { frameDestinations, type FramePage } from "@/lib/frame";
@@ -67,7 +67,9 @@ const rowCurrent = "bg-accent text-accent-foreground";
 
 /** The mark each page carries in the menu. */
 const ICONS: Record<FramePage, LucideIcon> = {
+  chat: MessageCircle,
   cortex: Brain,
+  people: Users,
   settings: SlidersHorizontal,
   tools: Wrench,
 };

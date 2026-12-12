@@ -8,7 +8,7 @@
 // serving the pages under a prefix gets the same bar working unchanged.
 
 /** Which of the frame's pages a bar belongs to. */
-export type FramePage = "cortex" | "settings" | "tools";
+export type FramePage = "chat" | "cortex" | "people" | "tools" | "settings";
 
 export interface FrameDestination {
   /** The page, also the key its label is kept under (lib/viewText). */
@@ -19,14 +19,32 @@ export interface FrameDestination {
   current: boolean;
 }
 
-/** The frame's pages, in the bar's order: the brain, its console, its tools. */
-const PAGES: readonly FramePage[] = ["cortex", "settings", "tools"];
+/**
+ * The frame's pages, in the bar's order: the conversation, the brain, the people
+ * it knows, its tools, its console. The chat draws no bar of its own, but every
+ * framed page names it first so the conversation is always one step away.
+ */
+const PAGES: readonly FramePage[] = ["chat", "cortex", "people", "tools", "settings"];
+
+/**
+ * Where a destination sits relative to the page drawing it.
+ *
+ * A sibling is `../<page>/`. The chat is the one exception: by contract it is
+ * served at the site root, not as a sibling mount (Decision 3), so a framed page
+ * reaches it with two levels up — `/cortex/` and `/prod/cortex/` both land on
+ * `/`. Its own link is `./`, the page it is already on.
+ */
+function destinationHref(page: FramePage, target: FramePage): string {
+  if (target === page) return "./";
+  if (target === "chat") return "../../";
+  return `../${target}/`;
+}
 
 /** The frame's destinations, as the page `page` draws them. */
 export function frameDestinations(page: FramePage): FrameDestination[] {
   return PAGES.map((target) => ({
     key: target,
-    href: target === page ? "./" : `../${target}/`,
+    href: destinationHref(page, target),
     current: target === page,
   }));
 }

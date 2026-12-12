@@ -1,0 +1,9 @@
+/*
+ * The people view's stylesheet.
+ *
+ * The theme is the shared one (../index.css): the same palette, type and radii
+ * as the chat, the cortex view, the settings console and the tools page. This
+ * file exists for anything the people view needs that the other pages must not
+ * have; right now there is nothing.
+ */
+@import "../index.css";

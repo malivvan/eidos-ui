@@ -3,14 +3,15 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vitest/config";
 
-// One package, four entries. The chat (`index.html`) is the companion's
+// One package, five entries. The chat (`index.html`) is the companion's
 // conversation page, served at `/`; the cortex view (`cortex.html`) is the graph
 // console, served under `/cortex/` with the `<base data-cortex-base>` tag its
-// host rewrites; the settings console (`settings.html`) is the operator's page
-// of forms, served under `/settings/`; the tools page (`tools.html`) is the tool
-// catalog and the MCP server list, served under `/tools/`. All four are built
-// into ./dist, which `npm run bundle` packs into the release zip the eidos host
-// embeds (`internal/ui` in that repository).
+// host rewrites; the people view (`people.html`) is the roster and a person's
+// page, served under `/people/`; the settings console (`settings.html`) is the
+// operator's page of forms, served under `/settings/`; the tools page
+// (`tools.html`) is the tool catalog and the MCP server list, served under
+// `/tools/`. All five are built into ./dist, which `npm run bundle` packs into
+// the release zip the eidos host embeds (`internal/ui` in that repository).
 //
 // The dev server proxies to whichever backend owns a path. The two differ: a
 // chat turn and `/api/info` belong to a running `eidos serve`, while the cortex
@@ -34,6 +35,7 @@ export default defineConfig({
       "@": path.resolve(import.meta.dirname, "src"),
       "@chat": path.resolve(import.meta.dirname, "src/chat"),
       "@cortex": path.resolve(import.meta.dirname, "src/cortex"),
+      "@people": path.resolve(import.meta.dirname, "src/people"),
       "@settings": path.resolve(import.meta.dirname, "src/settings"),
       "@tools": path.resolve(import.meta.dirname, "src/tools"),
     },
@@ -47,6 +49,7 @@ export default defineConfig({
       "/api/conversations": { target: eidos, changeOrigin: false },
       "/api": { target: cortex, changeOrigin: false },
       "/cortex": { target: eidos, changeOrigin: false },
+      "/people": { target: eidos, changeOrigin: false },
       "/settings": { target: eidos, changeOrigin: false },
       "/tools": { target: eidos, changeOrigin: false },
     },
@@ -60,6 +63,7 @@ export default defineConfig({
       input: {
         chat: path.resolve(import.meta.dirname, "index.html"),
         cortex: path.resolve(import.meta.dirname, "cortex.html"),
+        people: path.resolve(import.meta.dirname, "people.html"),
         settings: path.resolve(import.meta.dirname, "settings.html"),
         tools: path.resolve(import.meta.dirname, "tools.html"),
       },

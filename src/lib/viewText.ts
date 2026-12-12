@@ -11,7 +11,9 @@ import type { Lang, Strings } from "@/lib/i18n";
 
 export interface ViewText {
   /** The points of the frame (lib/frame), named as the bar shows them. */
+  chat: string;
   cortex: string;
+  people: string;
   settings: string;
   tools: string;
 
@@ -34,7 +36,9 @@ export interface ViewText {
 
 export const VIEW_TEXT: Strings<ViewText> = {
   en: {
+    chat: "Chat",
     cortex: "Cortex",
+    people: "People",
     settings: "Settings",
     tools: "Tools",
 
@@ -51,7 +55,9 @@ export const VIEW_TEXT: Strings<ViewText> = {
     langName: { en: "English", zh: "中文" },
   },
   zh: {
+    chat: "对话",
     cortex: "图谱",
+    people: "人物",
     settings: "设置",
     tools: "工具",
 

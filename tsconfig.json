@@ -6,6 +6,7 @@
       "@/*": ["./src/*"],
       "@chat/*": ["./src/chat/*"],
       "@cortex/*": ["./src/cortex/*"],
+      "@people/*": ["./src/people/*"],
       "@settings/*": ["./src/settings/*"],
       "@tools/*": ["./src/tools/*"]
     }

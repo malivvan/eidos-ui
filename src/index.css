@@ -113,6 +113,22 @@
   --grade-untagged: oklch(0.9163 0.0162 286.0759);
   --grade-unknown: #e11d48;
 
+  /* Who decided a relationship or a name: the companion may propose, the
+   * operator declares. One vocabulary for the People view and the graph's
+   * person panel, so an origin chip reads the same on both. */
+  --authority-operator: var(--primary);
+  --authority-companion: #0f766e;
+  --authority-pending: #b45309;
+  --authority-none: oklch(0.5052 0.0379 284.9640);
+
+  /* The confidentiality scale (lib/confidentiality), lowest first. */
+  --confidential-public: #15803d;
+  --confidential-friends: #0e7490;
+  --confidential-close: #2563eb;
+  --confidential-private: #b45309;
+  --confidential-intimate: #b42318;
+  --confidential-unset: var(--muted-foreground);
+
   /* Connection states */
   --link-live: #15803d;
   --link-wait: #b45309;
@@ -212,6 +228,20 @@
   --grade-refused: #f87171;
   --grade-untagged: oklch(0.2897 0.0199 285.0881);
   --grade-unknown: #fb7185;
+
+  /* The lifted authority and confidentiality palette, matching the grade hues
+   * beside them so the same meaning is the same colour in both themes. */
+  --authority-operator: var(--primary);
+  --authority-companion: #2dd4bf;
+  --authority-pending: #fbbf24;
+  --authority-none: oklch(0.7155 0.0288 285.6486);
+
+  --confidential-public: #4ade80;
+  --confidential-friends: #38bdf8;
+  --confidential-close: #60a5fa;
+  --confidential-private: #fbbf24;
+  --confidential-intimate: #f87171;
+  --confidential-unset: var(--muted-foreground);
 
   /* Connection states */
   --link-live: #4ade80;
@@ -340,6 +370,41 @@
   --color-grade-unknown: var(--grade-unknown);
   --color-grade-unknown-soft: color-mix(in oklab, var(--grade-unknown) 13%, var(--card));
   --color-grade-unknown-ink: color-mix(in oklab, var(--grade-unknown) 78%, var(--foreground));
+
+  /* Authority: operator-declared, companion-inferred, awaiting the operator,
+   * or no edge at all. */
+  --color-authority-operator: var(--authority-operator);
+  --color-authority-operator-soft: color-mix(in oklab, var(--authority-operator) 13%, var(--card));
+  --color-authority-operator-ink: color-mix(in oklab, var(--authority-operator) 78%, var(--foreground));
+  --color-authority-companion: var(--authority-companion);
+  --color-authority-companion-soft: color-mix(in oklab, var(--authority-companion) 13%, var(--card));
+  --color-authority-companion-ink: color-mix(in oklab, var(--authority-companion) 78%, var(--foreground));
+  --color-authority-pending: var(--authority-pending);
+  --color-authority-pending-soft: color-mix(in oklab, var(--authority-pending) 13%, var(--card));
+  --color-authority-pending-ink: color-mix(in oklab, var(--authority-pending) 78%, var(--foreground));
+  --color-authority-none: var(--authority-none);
+  --color-authority-none-soft: color-mix(in oklab, var(--authority-none) 10%, var(--card));
+  --color-authority-none-ink: var(--muted-foreground);
+
+  /* The five confidentiality levels plus the unset marker. */
+  --color-confidential-public: var(--confidential-public);
+  --color-confidential-public-soft: color-mix(in oklab, var(--confidential-public) 13%, var(--card));
+  --color-confidential-public-ink: color-mix(in oklab, var(--confidential-public) 78%, var(--foreground));
+  --color-confidential-friends: var(--confidential-friends);
+  --color-confidential-friends-soft: color-mix(in oklab, var(--confidential-friends) 13%, var(--card));
+  --color-confidential-friends-ink: color-mix(in oklab, var(--confidential-friends) 78%, var(--foreground));
+  --color-confidential-close: var(--confidential-close);
+  --color-confidential-close-soft: color-mix(in oklab, var(--confidential-close) 13%, var(--card));
+  --color-confidential-close-ink: color-mix(in oklab, var(--confidential-close) 78%, var(--foreground));
+  --color-confidential-private: var(--confidential-private);
+  --color-confidential-private-soft: color-mix(in oklab, var(--confidential-private) 13%, var(--card));
+  --color-confidential-private-ink: color-mix(in oklab, var(--confidential-private) 78%, var(--foreground));
+  --color-confidential-intimate: var(--confidential-intimate);
+  --color-confidential-intimate-soft: color-mix(in oklab, var(--confidential-intimate) 13%, var(--card));
+  --color-confidential-intimate-ink: color-mix(in oklab, var(--confidential-intimate) 78%, var(--foreground));
+  --color-confidential-unset: var(--confidential-unset);
+  --color-confidential-unset-soft: color-mix(in oklab, var(--confidential-unset) 10%, var(--card));
+  --color-confidential-unset-ink: var(--muted-foreground);
 
   --color-link-live: var(--link-live);
   --color-link-wait: var(--link-wait);
