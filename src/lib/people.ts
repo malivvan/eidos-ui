@@ -12,7 +12,7 @@
 
 import type { ReviewMemory } from "./classification";
 import type { Node } from "./cortex-types";
-import { resultOf, type ManageOptions, type OperationRunner } from "./manage";
+import { resultOf, type ConsoleOperation, type ManageOptions, type OperationRunner } from "./manage";
 
 // ---- the interpersonal edge (profile.Interpersonal on the host) ----------
 
@@ -229,6 +229,23 @@ export function asSharingView(result: unknown): SharingView {
 }
 
 // ---- operations ----------------------------------------------------------
+
+/**
+ * The profile operations that moved out of the Settings console. The
+ * interpersonal edge operations are handled by the dedicated edge editors; these
+ * four have no custom editor and are drawn with the shared generic form.
+ */
+export const PROFILE_OPERATION_IDS: ReadonlySet<string> = new Set([
+  "rel.meet",
+  "rel.interact",
+  "rel.note",
+  "rel.forget",
+]);
+
+/** The moved profile operations a host's schema still declares, in its order. */
+export function peopleOperations(operations: readonly ConsoleOperation[]): ConsoleOperation[] {
+  return operations.filter((operation) => PROFILE_OPERATION_IDS.has(operation.id));
+}
 
 function result(answer: Awaited<ReturnType<OperationRunner>>): unknown {
   return resultOf(answer);

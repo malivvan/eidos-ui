@@ -1,0 +1,294 @@
+// One operation's generic form.
+//
+// The console, the people view and any other feature home that still renders a
+// host-declared operation use this one component: the same field types, the
+// same value encoding, the same confirm question and the same result rendering.
+// The operation's id and field names are the host's wire contract and are never
+// renamed here; only the page around the form differs.
+
+import { useState } from "react";
+import { Loader2, Play } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import type { ConsoleField, ConsoleOperation, OperationRunner } from "@/lib/manage";
+import { cn } from "@/lib/utils";
+
+/** The words a generic form needs; each page supplies its own table. */
+export interface ManageText {
+  run: string;
+  running: string;
+  result: string;
+  error: string;
+  stringsHint: string;
+  secretStored: string;
+  secretMissing: string;
+  confirmDefault: string;
+}
+
+/** A form's values, keyed by field name. Strings everywhere: the host decodes. */
+type Values = Record<string, string | boolean>;
+
+/** One operation's outcome, kept beside its form. */
+export interface Outcome {
+  running: boolean;
+  result?: unknown;
+  error?: string;
+}
+
+export interface OperationFormProps {
+  operation: ConsoleOperation;
+  /** The runner bound to the page's mount (lib/manage.makeRunner). */
+  runner: OperationRunner;
+  t: ManageText;
+  /**
+   * An outcome held by the page, so a result survives a section switch. A form
+   * without one keeps its own; a page that does not care can omit both.
+   */
+  outcome?: Outcome;
+  onOutcome?: (next: Outcome) => void;
+}
+
+export function OperationForm({ operation, runner, t, outcome, onOutcome }: OperationFormProps) {
+  const [values, setValues] = useState<Values>(() => initialValues(operation));
+  const [ownOutcome, setOwnOutcome] = useState<Outcome | undefined>(undefined);
+  const current = outcome ?? ownOutcome;
+  const setCurrent: (next: Outcome) => void = onOutcome ?? setOwnOutcome;
+  // A settings read reports which secrets are stored without sending them, so a
+  // secret box can say whether there is anything to keep.
+  const storedSecrets = secretFlags(current?.result);
+
+  const run = () => {
+    if (operation.confirm && !window.confirm(operation.confirm || t.confirmDefault)) return;
+    setCurrent({ running: true });
+    runner(operation.id, encode(operation, values))
+      .then((answer) => setCurrent({ running: false, result: answer.result ?? answer }))
+      .catch((err: unknown) => {
+        const message = err instanceof Error ? err.message : String(err);
+        setCurrent({ running: false, error: message.slice(0, 2000) });
+      });
+  };
+
+  return (
+    <section className="rounded-xl border bg-card p-4">
+      <header className="mb-3">
+        <h2 className="text-sm font-semibold">{operation.label}</h2>
+        {operation.help && (
+          <p className="mt-1 max-w-prose text-xs text-muted-foreground">{operation.help}</p>
+        )}
+        <p className="mt-1 font-mono text-[0.68rem] text-muted-foreground/70">{operation.id}</p>
+      </header>
+      {(operation.fields ?? []).length > 0 && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {(operation.fields ?? []).map((field) => (
+            <FieldControl
+              key={field.name}
+              field={field}
+              value={values[field.name]}
+              stored={storedSecrets?.[field.name]}
+              t={t}
+              onChange={(next) => setValues((currentValues) => ({ ...currentValues, [field.name]: next }))}
+            />
+          ))}
+        </div>
+      )}
+      <div className="mt-3 flex items-center gap-2">
+        <Button size="sm" onClick={run} disabled={current?.running}>
+          {current?.running ? <Loader2 aria-hidden className="animate-spin" /> : <Play aria-hidden />}
+          {current?.running ? t.running : t.run}
+        </Button>
+      </div>
+      {current?.error && (
+        <p className="mt-3 rounded-lg border border-destructive/40 bg-destructive/5 p-2.5 text-xs text-destructive">
+          {t.error}: {current.error}
+        </p>
+      )}
+      {current?.result !== undefined && (
+        <div className="mt-3">
+          <p className="mb-1 text-xs font-medium text-muted-foreground">{t.result}</p>
+          <pre className="max-h-72 overflow-auto rounded-lg border bg-muted/40 p-2.5 text-[0.72rem] leading-relaxed whitespace-pre-wrap">
+            {formatResult(current.result)}
+          </pre>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function FieldControl({
+  field,
+  value,
+  stored,
+  t,
+  onChange,
+}: {
+  field: ConsoleField;
+  value: string | boolean | undefined;
+  /** For a secret: whether the host reports a value stored. Absent until one is read. */
+  stored?: boolean;
+  t: ManageText;
+  onChange: (next: string | boolean) => void;
+}) {
+  const hint = field.help || (field.type === "strings" ? t.stringsHint : undefined);
+  const label = (
+    <span className="mb-1 block text-xs font-medium text-muted-foreground">
+      {field.label}
+      {field.required && <span className="ml-1 text-destructive">*</span>}
+      {hint && <span className="ml-1 font-normal text-muted-foreground/70">— {hint}</span>}
+    </span>
+  );
+
+  switch (field.type) {
+    case "bool":
+      return (
+        <div className={cn("flex items-center gap-2 self-end pb-1")}>
+          <Switch
+            checked={value === true}
+            onCheckedChange={(next: boolean) => onChange(next)}
+            aria-label={field.label}
+          />
+          <span className="text-xs text-muted-foreground">{field.label}</span>
+        </div>
+      );
+    case "select": {
+      const options = field.options ?? [];
+      return (
+        <label className="block min-w-0">
+          {label}
+          <Select value={String(value ?? "")} onValueChange={(next) => onChange(next)}>
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder={field.placeholder ?? ""} />
+            </SelectTrigger>
+            <SelectContent>
+              {options.map((option) => (
+                <SelectItem key={option} value={option}>
+                  {option}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </label>
+      );
+    }
+    case "textarea":
+      return (
+        <label className="block min-w-0 sm:col-span-2">
+          {label}
+          <Textarea
+            className="min-h-20"
+            value={String(value ?? "")}
+            placeholder={field.placeholder ?? ""}
+            onChange={(event) => onChange(event.target.value)}
+          />
+        </label>
+      );
+    case "number":
+      return (
+        <label className="block min-w-0">
+          {label}
+          <Input
+            type="number"
+            step="any"
+            value={String(value ?? "")}
+            placeholder={field.placeholder ?? ""}
+            onChange={(event) => onChange(event.target.value)}
+          />
+        </label>
+      );
+    default:
+      if (field.secret) {
+        return (
+          <label className="block min-w-0">
+            {label}
+            <Input
+              type="password"
+              autoComplete="new-password"
+              value={String(value ?? "")}
+              placeholder={field.placeholder ?? "leave empty to keep"}
+              onChange={(event) => onChange(event.target.value)}
+            />
+            {stored !== undefined && (
+              <span className="mt-1 block text-[0.68rem] text-muted-foreground/70">
+                {stored ? t.secretStored : t.secretMissing}
+              </span>
+            )}
+          </label>
+        );
+      }
+      return (
+        <label className="block min-w-0">
+          {label}
+          <Input
+            value={String(value ?? "")}
+            placeholder={field.placeholder ?? (field.type === "strings" ? "a, b, c" : "")}
+            onChange={(event) => onChange(event.target.value)}
+          />
+        </label>
+      );
+  }
+}
+
+/**
+ * The secret flags a result carries, if it is a settings view. The host sends
+ * `hasSecret` per knob and never the value itself, which is what lets the form
+ * say "a value is stored" without ever holding it.
+ */
+function secretFlags(result: unknown): Record<string, boolean> | undefined {
+  if (!result || typeof result !== "object") return undefined;
+  const flags = (result as { hasSecret?: unknown }).hasSecret;
+  if (!flags || typeof flags !== "object") return undefined;
+  return flags as Record<string, boolean>;
+}
+
+/** The form's starting values: a declared default, or empty. */
+function initialValues(operation: ConsoleOperation): Values {
+  const values: Values = {};
+  for (const field of operation.fields ?? []) {
+    values[field.name] = field.type === "bool" ? field.default === "true" : (field.default ?? "");
+  }
+  return values;
+}
+
+/**
+ * The form's values as the host expects them: a checkbox as a boolean, a list
+ * as an array, a number as a number, and everything else as the text typed.
+ * An empty value is left out, which is the host's rule for "leave it alone".
+ */
+function encode(operation: ConsoleOperation, values: Values): Record<string, unknown> {
+  const args: Record<string, unknown> = {};
+  for (const field of operation.fields ?? []) {
+    const value = values[field.name];
+    if (typeof value === "boolean") {
+      args[field.name] = value;
+      continue;
+    }
+    const text = (value ?? "").trim();
+    if (text === "") continue;
+    switch (field.type) {
+      case "strings":
+        args[field.name] = text
+          .split(",")
+          .map((part) => part.trim())
+          .filter(Boolean);
+        break;
+      case "number":
+        args[field.name] = Number(text);
+        break;
+      default:
+        args[field.name] = text;
+    }
+  }
+  return args;
+}
+
+/** What an operation answered, as readable text. */
+function formatResult(result: unknown): string {
+  if (typeof result === "string") return result;
+  try {
+    return JSON.stringify(result, null, 2);
+  } catch {
+    return String(result);
+  }
+}

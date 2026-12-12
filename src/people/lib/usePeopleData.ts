@@ -10,7 +10,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { reviewQueue, type ReviewMemory } from "@/lib/classification";
 import { getJSON } from "@/lib/client";
 import type { Payload } from "@/lib/cortex-types";
-import { makeRunner, type OperationRunner } from "@/lib/manage";
+import { consoleApi, makeRunner, type ConsoleSchema, type OperationRunner } from "@/lib/manage";
 import {
   buildRoster,
   listConsents,
@@ -26,6 +26,7 @@ import {
 /** Which reads failed, so the page can say what it is missing and why. */
 export interface PeopleSources {
   graph?: string;
+  schema?: string;
   interpersonal?: string;
   consents?: string;
   memories?: string;
@@ -36,6 +37,8 @@ export interface PeopleData {
   loading: boolean;
   rows: PersonRow[];
   graph: Payload | null;
+  /** The console schema the moved profile operations are read from. */
+  schema: ConsoleSchema | null;
   interpersonal: InterpersonalEdge[];
   consents: ConsentRecord[];
   memories: ReviewMemory[];
@@ -70,6 +73,7 @@ export function usePeopleData(): PeopleData {
   const [state, setState] = useState<{
     loading: boolean;
     graph: Payload | null;
+    schema: ConsoleSchema | null;
     interpersonal: InterpersonalEdge[];
     consents: ConsentRecord[];
     memories: ReviewMemory[];
@@ -78,6 +82,7 @@ export function usePeopleData(): PeopleData {
   }>({
     loading: true,
     graph: null,
+    schema: null,
     interpersonal: [],
     consents: [],
     memories: [],
@@ -95,13 +100,15 @@ export function usePeopleData(): PeopleData {
     const graph = getJSON<Payload>("../cortex/api/graph", undefined, signal);
     void Promise.allSettled([
       graph,
+      consoleApi.operations({ signal }, "people"),
       listInterpersonal(runner, { signal }),
       listConsents(runner, { signal }),
       reviewQueue({ signal }, runner),
       readSharing(runner, { signal }),
-    ]).then(([graphResult, interpersonalResult, consentsResult, memoriesResult, sharingResult]) => {
+    ]).then(([graphResult, schemaResult, interpersonalResult, consentsResult, memoriesResult, sharingResult]) => {
       if (signal.aborted) return;
       const g = settled(graphResult);
+      const sc = settled(schemaResult);
       const i = settled(interpersonalResult);
       const c = settled(consentsResult);
       const m = settled(memoriesResult);
@@ -109,12 +116,14 @@ export function usePeopleData(): PeopleData {
       setState({
         loading: false,
         graph: g.value ?? null,
+        schema: sc.value ?? null,
         interpersonal: i.value ?? [],
         consents: c.value ?? [],
         memories: m.value ?? [],
         sharing: s.value ?? null,
         errors: {
           graph: g.error,
+          schema: sc.error,
           interpersonal: i.error,
           consents: c.error,
           memories: m.error,

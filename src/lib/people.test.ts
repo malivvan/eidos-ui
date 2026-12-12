@@ -15,6 +15,7 @@ import {
   isProposedName,
   memoriesFor,
   operatorGated,
+  peopleOperations,
   parseConsentContent,
   personNodes,
   profileIdOfNode,
@@ -263,5 +264,25 @@ describe("memories that mention one person", () => {
     expect(memoriesFor(memories, "leo")).toHaveLength(2);
     expect(memoriesFor(memories, "mia")).toHaveLength(0);
     expect(memoriesFor(memories, null)).toHaveLength(0);
+  });
+});
+
+describe("the moved profile operations", () => {
+  it("selects the four profile operations from a host schema", () => {
+    const operations = [
+      { id: "rel.meet", group: "relationships", label: "Meet someone" },
+      { id: "rel.interpersonal.set", group: "relationships", label: "Declare a relationship" },
+      { id: "consent.grant", group: "confidentiality", label: "Record consent" },
+      { id: "rel.note", group: "relationships", label: "Add a note" },
+      { id: "rel.forget", group: "relationships", label: "Forget someone" },
+      { id: "rel.interact", group: "relationships", label: "Record an interaction" },
+      { id: "memory.remember", group: "memory", label: "Remember" },
+    ];
+    expect(peopleOperations(operations).map((operation) => operation.id)).toEqual([
+      "rel.meet",
+      "rel.note",
+      "rel.forget",
+      "rel.interact",
+    ]);
   });
 });

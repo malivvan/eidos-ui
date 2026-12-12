@@ -138,9 +138,39 @@ export interface PeopleText {
   sourceConsents: string;
   sourceMemories: string;
   sourceSharing: string;
+  sourceSchema: string;
 
   /** The empty state's pointer to the queue that gives memories a subject. */
   classificationLink: string;
+
+  /** The shared generic operation form's words. */
+  run: string;
+  running: string;
+  result: string;
+  error: string;
+  stringsHint: string;
+  secretStored: string;
+  secretMissing: string;
+  confirmDefault: string;
+
+  /** The sharing policy card that moved out of Settings. */
+  sharingTitle: string;
+  sharingDescription: string;
+  sharingKnob: string;
+  sharingOn: string;
+  sharingOff: string;
+  sharingSave: string;
+  sharingSaving: string;
+  sharingSaved: string;
+  sharingUnavailable: string;
+  sharingAskDefault: string;
+  sharingGatedNote: string;
+  sharingRestartNote: string;
+
+  /** The profile operations that moved out of Settings. */
+  peopleOpsTitle: string;
+  peopleOpsDescription: string;
+  peopleOpsUnavailable: string;
 }
 
 export const PEOPLE_TEXT: Strings<PeopleText> = {
@@ -281,8 +311,37 @@ export const PEOPLE_TEXT: Strings<PeopleText> = {
     sourceConsents: "Consent records",
     sourceMemories: "Review queue",
     sourceSharing: "Sharing policy",
+    sourceSchema: "Operation schema",
 
     classificationLink: "Open the classification queue",
+
+    run: "Run",
+    running: "Running…",
+    result: "Result",
+    error: "That operation was refused",
+    stringsHint: "comma separated",
+    secretStored: "a value is stored",
+    secretMissing: "nothing stored yet",
+    confirmDefault: "Run this operation?",
+
+    sharingTitle: "Sharing policy",
+    sharingDescription:
+      "The one interpersonal knob: whether a low-stakes companion inference may take effect without the operator.",
+    sharingKnob: "Auto-accept low-risk relationships",
+    sharingOn: "On: a low-stakes inferred edge may take effect without the operator.",
+    sharingOff: "Off: the companion asks before accepting a proposed relationship.",
+    sharingSave: "Save policy",
+    sharingSaving: "Saving…",
+    sharingSaved: "Saved; the host applies it at its next start.",
+    sharingUnavailable: "The host does not expose this policy to this page.",
+    sharingAskDefault: "Off by default. Turning it on is an explicit operator decision, never a silent change.",
+    sharingGatedNote: "Partner, family and trust above 0.50 always wait for the operator.",
+    sharingRestartNote: "A change is applied at the host's next start.",
+
+    peopleOpsTitle: "People operations",
+    peopleOpsDescription:
+      "The profile operations that used to sit in Settings: meet someone, record an interaction, add a note, or forget a person.",
+    peopleOpsUnavailable: "The host did not offer these operations.",
   },
   zh: {
     title: "人物",
@@ -415,7 +474,34 @@ export const PEOPLE_TEXT: Strings<PeopleText> = {
     sourceConsents: "同意记录",
     sourceMemories: "待分类队列",
     sourceSharing: "分享策略",
+    sourceSchema: "操作架构",
 
     classificationLink: "打开分类队列",
+
+    run: "运行",
+    running: "正在运行…",
+    result: "结果",
+    error: "该操作被拒绝",
+    stringsHint: "逗号分隔",
+    secretStored: "已保存一个值",
+    secretMissing: "尚未保存",
+    confirmDefault: "运行此操作？",
+
+    sharingTitle: "分享策略",
+    sharingDescription: "唯一的人际开关：低风险的同伴推断是否可以在没有操作者的情况下生效。",
+    sharingKnob: "自动接受低风险关系",
+    sharingOn: "开启：低风险的推断关系可以不经操作者直接生效。",
+    sharingOff: "关闭：同伴在接受提议的关系前会先询问。",
+    sharingSave: "保存策略",
+    sharingSaving: "正在保存…",
+    sharingSaved: "已保存；宿主会在下次启动时应用。",
+    sharingUnavailable: "宿主没有向此页面提供该策略。",
+    sharingAskDefault: "默认关闭。开启是操作者的明确决定，绝不会静默改变。",
+    sharingGatedNote: "伴侣、家人以及高于 0.50 的信任始终等待操作者。",
+    sharingRestartNote: "更改会在宿主下次启动时应用。",
+
+    peopleOpsTitle: "人物操作",
+    peopleOpsDescription: "原先位于设置中的联系人操作：认识某人、记录互动、添加备注或忘记某人。",
+    peopleOpsUnavailable: "宿主没有提供这些操作。",
   },
 };

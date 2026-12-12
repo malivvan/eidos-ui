@@ -20,6 +20,8 @@ import {
 import { AUTHORITY_TEXT, kindName } from "@/lib/peopleText";
 import { cn } from "@/lib/utils";
 import { ConsentPanel } from "@people/components/ConsentPanel";
+import { PeopleOperations } from "@people/components/PeopleOperations";
+import { SharingPolicy } from "@people/components/SharingPolicy";
 import { usePeopleData, type PeopleData, type PeopleSources } from "@people/lib/usePeopleData";
 import { PersonPage } from "@people/pages/PersonPage";
 import { PEOPLE_TEXT, type PeopleText } from "@people/lib/strings";
@@ -28,6 +30,7 @@ import { PEOPLE_TEXT, type PeopleText } from "@people/lib/strings";
 function sourceLabels(t: PeopleText): Record<keyof PeopleSources, string> {
   return {
     graph: t.sourceGraph,
+    schema: t.sourceSchema,
     interpersonal: t.sourceInterpersonal,
     consents: t.sourceConsents,
     memories: t.sourceMemories,
@@ -280,7 +283,9 @@ function PeopleRoster({ data }: { data: PeopleData }) {
 
       {body}
 
+      <SharingPolicy data={data} />
       <ConsentPanel data={data} />
+      <PeopleOperations data={data} />
     </Page>
   );
 }

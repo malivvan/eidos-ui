@@ -1,4 +1,5 @@
 import type { Strings } from "@/lib/i18n";
+import type { SettingsSection } from "./sections";
 
 // The settings console's copy. The page is generated from the host's schema, so
 // the only words it brings are its own furniture: the tabs' names are the host's
@@ -25,6 +26,19 @@ export interface SettingsText {
   confirm: string;
   cancel: string;
   readOnlyHint: string;
+
+  /** The four section rail's labels and blurbs. */
+  sections: Record<SettingsSection, string>;
+  sectionDescriptions: Record<SettingsSection, string>;
+  sectionsNav: string;
+  noOperationsInSection: string;
+
+  /** The Appearance section, which is page-owned rather than a host group. */
+  appearanceTitle: string;
+  appearanceDescription: string;
+  appearanceNote: string;
+  themeChoice: string;
+  languageChoice: string;
   /** The tab names when a host's group name is not one of the known ones. */
   groups: Record<string, string>;
 
@@ -78,6 +92,25 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
     confirm: "Run it",
     cancel: "Cancel",
     readOnlyHint: "A rejected input is shown here, with the reason the host gave.",
+    sections: {
+      identity: "Identity",
+      sharing: "Sharing & Consent",
+      memory: "Memory",
+      appearance: "Appearance",
+    },
+    sectionDescriptions: {
+      identity: "Who the companion is and what it talks to.",
+      sharing: "What a memory is worth and when explicit consent is required.",
+      memory: "What it remembers, how it behaves, and the passes that keep it current.",
+      appearance: "How the pages look and which language they speak.",
+    },
+    sectionsNav: "Settings sections",
+    noOperationsInSection: "This section has no operations on this host.",
+    appearanceTitle: "Appearance",
+    appearanceDescription: "The same theme and language choices as the top bar, saved for every page.",
+    appearanceNote: "Choosing here is the same choice as the top bar; it is kept under the shared keys and applied before the next page paints.",
+    themeChoice: "Theme",
+    languageChoice: "Language",
     classificationTitle: "Review queue",
     classificationDescription:
       "Every memory the host tagged needs-classification. Each card shows what the memory says and the level it carries now; setting a level takes it out of the queue.",
@@ -102,6 +135,13 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
     classifiedNotice: (name, value) => `Classified as ${name} · ${value}.`,
     groups: {
       identity: "Identity",
+      confidentiality: "Confidentiality",
+      models: "Models",
+      server: "Server",
+      "memory & sessions": "Memory & sessions",
+      summaries: "Summaries",
+      rhythms: "Rhythms",
+      system: "System",
       memory: "Memory",
       opinion: "Opinions",
       episode: "Episodes",
@@ -140,6 +180,25 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
     confirm: "运行",
     cancel: "取消",
     readOnlyHint: "被拒绝的输入会显示在这里，并附上宿主给出的原因。",
+    sections: {
+      identity: "身份",
+      sharing: "分享与同意",
+      memory: "记忆",
+      appearance: "外观",
+    },
+    sectionDescriptions: {
+      identity: "同伴是谁，以及它在和什么对话。",
+      sharing: "记忆值多少，以及何时需要明确同意。",
+      memory: "它记得什么、如何行动，以及维持这些内容的周期性任务。",
+      appearance: "页面的外观和语言。",
+    },
+    sectionsNav: "设置分区",
+    noOperationsInSection: "此宿主在此分区没有操作。",
+    appearanceTitle: "外观",
+    appearanceDescription: "与顶栏相同的主题和语言选择，对所有页面生效。",
+    appearanceNote: "在这里选择与顶栏是同一个选择；它保存在共享键中，并在下一个页面绘制前应用。",
+    themeChoice: "主题",
+    languageChoice: "语言",
     classificationTitle: "待分类队列",
     classificationDescription:
       "宿主标记为 needs-classification 的所有记忆。每张卡片显示记忆内容及其当前等级；设定等级后它就会离开队列。",
@@ -164,6 +223,13 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
     classifiedNotice: (name, value) => `已分类为 ${name} · ${value}。`,
     groups: {
       identity: "身份",
+      confidentiality: "保密",
+      models: "模型",
+      server: "服务器",
+      "memory & sessions": "记忆与会话",
+      summaries: "摘要",
+      rhythms: "节奏",
+      system: "系统",
       memory: "记忆",
       opinion: "观点",
       episode: "经历",
@@ -187,5 +253,5 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
 
 /** The group's tab label: the host's own word when it is not one this page knows. */
 export function groupLabel(t: SettingsText, group: string): string {
-  return t.groups[group] ?? group;
+  return t.groups[group] ?? t.groups[group.trim().toLowerCase()] ?? group;
 }
