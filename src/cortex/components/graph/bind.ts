@@ -148,6 +148,7 @@ export function bindScene(scene: GraphScene): () => void {
     focusQueued = false;
     const ui = useGraphUI.getState();
     const g = mergedGraph();
+    const linked = (id: string) => (g.adj.degree.get(id) ?? 0) > 0;
     scene.setFilters(ui.filters);
     scene.setFocus(
       computeFocus({
@@ -159,7 +160,7 @@ export function bindScene(scene: GraphScene): () => void {
         hovered: ui.hovered,
         highlight: ui.highlight,
         query: ui.query,
-        edgeShown: (e) => edgeShown(ui.filters, e, g.nodes),
+        edgeShown: (e) => edgeShown(ui.filters, e, g.nodes, linked),
       }),
     );
   };

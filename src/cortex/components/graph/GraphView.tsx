@@ -23,6 +23,7 @@ import { setScene, getScene } from "./controller";
 import { ContractContent } from "./Contract";
 import { ControlsContent } from "./Controls";
 import { ExploreBar, ResultsContent } from "./Explore";
+import { FilterBar } from "./FilterBar";
 import { HoverTip } from "./HoverTip";
 import { EdgeInspector, NodeInspector, NodeTitle } from "./Inspector";
 import { LegendContent } from "./Legend";
@@ -202,6 +203,11 @@ export default function GraphView() {
         <div ref={labels} className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden />
         <HoverTip stage={stage} />
         <Status ready={ready} />
+        {OPTS.panels && (
+          <div className={cn("pointer-events-none absolute inset-x-0 z-20 flex justify-center px-3", narrow ? "top-16" : "top-12")}>
+            <FilterBar />
+          </div>
+        )}
         {OPTS.panels && (narrow ? <MobileChrome /> : <DesktopChrome />)}
         <PathChip narrow={narrow} />
         <Toast narrow={narrow} />

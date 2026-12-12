@@ -4,7 +4,7 @@
 
 import { create } from "zustand";
 import type { AskAnswer, CypherAnswer, Edge, FindResult, Node } from "@cortex/api";
-import { NO_FILTERS, type Filters } from "@cortex/lib/graph/model";
+import { NO_FILTERS, type Filters, type GraphGroup } from "@cortex/lib/graph/model";
 import type { ColorMode } from "@cortex/lib/graph/scene";
 import type { Targets } from "@cortex/lib/graph/rail";
 import type { PathNote } from "@cortex/lib/graphStrings";
@@ -49,6 +49,34 @@ function readStored(): Stored {
     return raw ? (JSON.parse(raw) as Stored) : {};
   } catch {
     return {};
+  }
+}
+
+/** The filter posture, kept under its own key so the panel/flow record is untouched. */
+const FILTERS_KEY = "cortex.view.graph.filters.v1";
+
+interface StoredFilters {
+  linkedOnly?: boolean;
+  hiddenGroups?: GraphGroup[];
+}
+
+function readStoredFilters(): StoredFilters {
+  try {
+    const raw = localStorage.getItem(FILTERS_KEY);
+    return raw ? (JSON.parse(raw) as StoredFilters) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function persistFilters(s: GraphUI): void {
+  try {
+    localStorage.setItem(
+      FILTERS_KEY,
+      JSON.stringify({ linkedOnly: s.filters.linkedOnly, hiddenGroups: [...s.filters.hiddenGroups] }),
+    );
+  } catch {
+    // not remembered; the page still works
   }
 }
 
@@ -126,11 +154,14 @@ export interface GraphUI {
   setPanel: (name: keyof Panels, open: boolean) => void;
   toggleType: (type: string) => void;
   togglePredicate: (predicate: string) => void;
+  toggleGroup: (group: GraphGroup) => void;
+  setLinkedOnly: (on: boolean) => void;
   setCoOccurs: (on: boolean) => void;
   showAll: () => void;
 }
 
 const stored = readStored();
+const storedFilters = readStoredFilters();
 
 export const useGraphUI = create<GraphUI>()((set, get) => ({
   selected: null,
@@ -146,7 +177,12 @@ export const useGraphUI = create<GraphUI>()((set, get) => ({
   pathFrom: null,
   pathNote: { kind: "none" },
 
-  filters: { ...NO_FILTERS, showCoOccurs: stored.showCoOccurs ?? false },
+  filters: {
+    ...NO_FILTERS,
+    showCoOccurs: stored.showCoOccurs ?? false,
+    linkedOnly: storedFilters.linkedOnly ?? true,
+    hiddenGroups: new Set(storedFilters.hiddenGroups ?? []),
+  },
   colorMode: OPTS.color,
   flow: OPTS.flow ?? stored.flow ?? !isNarrow(),
   labels: stored.labels ?? true,
@@ -181,11 +217,34 @@ export const useGraphUI = create<GraphUI>()((set, get) => ({
     if (!hidden.delete(predicate)) hidden.add(predicate);
     set({ filters: { ...f, hiddenPredicates: hidden } });
   },
+  toggleGroup: (group) => {
+    const f = get().filters;
+    const hidden = new Set(f.hiddenGroups);
+    if (!hidden.delete(group)) hidden.add(group);
+    set({ filters: { ...f, hiddenGroups: hidden } });
+    persistFilters(get());
+  },
+  setLinkedOnly: (on) => {
+    set({ filters: { ...get().filters, linkedOnly: on } });
+    persistFilters(get());
+  },
   setCoOccurs: (on) => {
     set({ filters: { ...get().filters, showCoOccurs: on } });
     persist(get());
   },
-  showAll: () => set({ filters: { ...get().filters, hiddenTypes: new Set(), hiddenPredicates: new Set() } }),
+  showAll: () => {
+    const f = get().filters;
+    set({
+      filters: {
+        ...f,
+        hiddenTypes: new Set(),
+        hiddenPredicates: new Set(),
+        hiddenGroups: new Set(),
+        linkedOnly: false,
+      },
+    });
+    persistFilters(get());
+  },
 }));
 
 export function persist(s: GraphUI): void {
@@ -201,4 +260,7 @@ export function persist(s: GraphUI): void {
 
 useGraphUI.subscribe((s, prev) => {
   if (s.flow !== prev.flow || s.labels !== prev.labels) persist(s);
+  if (s.filters.linkedOnly !== prev.filters.linkedOnly || s.filters.hiddenGroups !== prev.filters.hiddenGroups) {
+    persistFilters(s);
+  }
 });

@@ -185,7 +185,11 @@ export function LegendContent() {
   const mode = useGraphUI((s) => s.colorMode);
   const filters = useGraphUI((s) => s.filters);
   const showAll = useGraphUI((s) => s.showAll);
-  const anyHidden = filters.hiddenTypes.size > 0 || filters.hiddenPredicates.size > 0;
+  const anyHidden =
+    filters.hiddenTypes.size > 0 ||
+    filters.hiddenPredicates.size > 0 ||
+    filters.hiddenGroups.size > 0 ||
+    filters.linkedOnly;
   const t = useText(GRAPH_TEXT);
   return (
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 py-2.5">

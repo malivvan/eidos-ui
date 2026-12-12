@@ -191,6 +191,17 @@ export interface GraphText {
   entities: string;
   relationsHeading: string;
 
+  // the filter bar
+  filters: string;
+  linkedOnly: string;
+  linkedOnlyHint: string;
+  memoryNodes: string;
+  decisionNodes: string;
+  hypothesisNodes: string;
+  entityNodes: string;
+  personNodes: string;
+  hiddenNodes: (n: number) => string;
+
   // rail
   all: string;
   changes: string;
@@ -426,6 +437,16 @@ const en: GraphText = {
   entities: "Entities",
   relationsHeading: "Relations",
 
+  filters: "Filters",
+  linkedOnly: "Linked only",
+  linkedOnlyHint: "Hide nodes with no edges; people stay",
+  memoryNodes: "Memories",
+  decisionNodes: "Decisions",
+  hypothesisNodes: "Hypotheses",
+  entityNodes: "Entities",
+  personNodes: "People",
+  hiddenNodes: (n) => `${n} hidden`,
+
   all: "All",
   changes: "Changes",
   calls: "Calls",
@@ -654,6 +675,16 @@ const zh: GraphText = {
   reachedByRecalls: "召回触达",
   entities: "实体",
   relationsHeading: "关系",
+
+  filters: "筛选",
+  linkedOnly: "仅连接",
+  linkedOnlyHint: "隐藏没有边的节点；人物保留",
+  memoryNodes: "记忆",
+  decisionNodes: "决定",
+  hypothesisNodes: "假设",
+  entityNodes: "实体",
+  personNodes: "人物",
+  hiddenNodes: (n) => `${n} 个已隐藏`,
 
   all: "全部",
   changes: "变更",

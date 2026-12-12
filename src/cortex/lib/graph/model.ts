@@ -184,21 +184,74 @@ export function computeFocus(i: FocusInput): Focus {
 
 // ---- filters ------------------------------------------------------------
 
+/** The five readings the toolbar's filter chips speak in. */
+export type GraphGroup = "memory" | "decision" | "hypothesis" | "entity" | "person";
+
+export const GRAPH_GROUPS: readonly GraphGroup[] = ["memory", "decision", "hypothesis", "entity", "person"];
+
+/**
+ * What kind of thing a node is, for the five chips. The store's raw type is
+ * still the type key; these are the page's coarser reading of it ("memory",
+ * "decision", "hypothesis", "person", and everything else as an entity).
+ */
+export function groupOf(n: Pick<Node, "type">): GraphGroup {
+  const type = n.type.trim().toLowerCase();
+  if (type.includes("memory")) return "memory";
+  if (type.includes("decision")) return "decision";
+  if (type.includes("hypothesis") || type.includes("belief")) return "hypothesis";
+  if (type === "human" || type === "agent" || type === "person" || type === "companion") return "person";
+  return "entity";
+}
+
+/** Person nodes are never hidden by the linked-only filter. */
+export function isGraphPerson(n: Pick<Node, "type">): boolean {
+  return groupOf(n) === "person";
+}
+
 export interface Filters {
   hiddenTypes: ReadonlySet<string>;
   hiddenPredicates: ReadonlySet<string>;
+  /** The five semantic groups whose chips are switched off. */
+  hiddenGroups: ReadonlySet<GraphGroup>;
+  /** Hide nodes with no edges. Person nodes are exempt. */
+  linkedOnly: boolean;
   /** `co_occurs` only means two names appeared together, so it is off until asked for. */
   showCoOccurs: boolean;
 }
 
-export const NO_FILTERS: Filters = { hiddenTypes: new Set(), hiddenPredicates: new Set(), showCoOccurs: false };
+export const NO_FILTERS: Filters = {
+  hiddenTypes: new Set(),
+  hiddenPredicates: new Set(),
+  hiddenGroups: new Set(),
+  linkedOnly: false,
+  showCoOccurs: false,
+};
 
 /** A type is keyed by its name; a node with none is "(untyped)". */
 export const UNTYPED = "(untyped)";
 export const typeKey = (n: Pick<Node, "type">) => n.type || UNTYPED;
 
-export function nodeShown(f: Filters, n: Node): boolean {
-  return !f.hiddenTypes.has(typeKey(n));
+/**
+ * Whether a node is drawn. `linked` answers whether an id has at least one
+ * edge; the linked-only rule needs it and every other rule does not.
+ */
+export function nodeShown(f: Filters, n: Node, linked?: (id: string) => boolean): boolean {
+  if (f.hiddenTypes.has(typeKey(n))) return false;
+  if (f.hiddenGroups.has(groupOf(n))) return false;
+  if (f.linkedOnly && !isGraphPerson(n) && linked && !linked(n.id)) return false;
+  return true;
+}
+
+/** How many nodes the current filters keep off the canvas. */
+export function hiddenNodeCount(
+  f: Filters,
+  nodes: NodeMap,
+  degree: ReadonlyMap<string, number>,
+): number {
+  const linked = (id: string) => (degree.get(id) ?? 0) > 0;
+  let hidden = 0;
+  for (const node of nodes.values()) if (!nodeShown(f, node, linked)) hidden++;
+  return hidden;
 }
 
 export function predicateShown(f: Filters, predicate: string): boolean {
@@ -206,11 +259,16 @@ export function predicateShown(f: Filters, predicate: string): boolean {
   return !f.hiddenPredicates.has(predicate);
 }
 
-export function edgeShown(f: Filters, e: Edge, nodes: NodeMap): boolean {
+export function edgeShown(
+  f: Filters,
+  e: Edge,
+  nodes: NodeMap,
+  linked?: (id: string) => boolean,
+): boolean {
   if (!predicateShown(f, e.label)) return false;
   const s = nodes.get(e.source);
   const t = nodes.get(e.target);
-  return !!s && !!t && nodeShown(f, s) && nodeShown(f, t);
+  return !!s && !!t && nodeShown(f, s, linked) && nodeShown(f, t, linked);
 }
 
 export interface CountRow {

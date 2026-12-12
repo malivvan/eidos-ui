@@ -9,6 +9,10 @@ import {
   edgeKey,
   edgeShown,
   findNodeByName,
+  groupOf,
+  GRAPH_GROUPS,
+  hiddenNodeCount,
+  isGraphPerson,
   matchTerms,
   mergeExplored,
   neighbourhood,
@@ -233,5 +237,56 @@ describe("what an activity event lights", () => {
   it("lights a short name only by its whole label when it comes as a term", () => {
     expect(activityTargets(nodes, adj, { terms: ["辊锻"] }).nodes).toEqual([]);
     expect(activityTargets(nodes, adj, { terms: ["辊锻机"] }).nodes).toEqual(["machine:1"]);
+  });
+});
+
+describe("semantic groups and linked-only", () => {
+  it("reads the store's raw types as five groups", () => {
+    expect(GRAPH_GROUPS).toEqual(["memory", "decision", "hypothesis", "entity", "person"]);
+    expect(groupOf(n("m", "memory"))).toBe("memory");
+    expect(groupOf(n("d", "Decision"))).toBe("decision");
+    expect(groupOf(n("h", "hypothesis"))).toBe("hypothesis");
+    expect(groupOf(n("c", "city"))).toBe("entity");
+    expect(groupOf(n("p", "person"))).toBe("person");
+    expect(groupOf(n("a", "human"))).toBe("person");
+    expect(isGraphPerson(n("p", "person"))).toBe(true);
+    expect(isGraphPerson(n("c", "city"))).toBe(false);
+  });
+
+  it("hides unlinked non-people but never a person", () => {
+    const f: Filters = { ...NO_FILTERS, linkedOnly: true };
+    const linked = (id: string) => id === "leo";
+    expect(nodeShown(f, n("mem", "memory"), linked)).toBe(false);
+    expect(nodeShown(f, n("city", "city"), linked)).toBe(false);
+    expect(nodeShown(f, n("leo", "person"), linked)).toBe(true);
+    expect(nodeShown(f, n("far", "entity"), () => true)).toBe(true);
+  });
+
+  it("respects the group chips", () => {
+    const f: Filters = { ...NO_FILTERS, hiddenGroups: new Set(["memory", "decision"]) };
+    expect(nodeShown(f, n("mem", "memory"))).toBe(false);
+    expect(nodeShown(f, n("dec", "decision"))).toBe(false);
+    expect(nodeShown(f, n("city", "city"))).toBe(true);
+  });
+
+  it("hides an edge whose end the linked-only rule hides", () => {
+    const nodes = nodeMap(n("leo", "person"), n("mem", "memory"));
+    const f: Filters = { ...NO_FILTERS, linkedOnly: true };
+    const linked = (id: string) => id === "leo";
+    expect(edgeShown(f, e("leo", "mentions", "mem"), nodes, linked)).toBe(false);
+    expect(edgeShown(f, e("leo", "knows", "mem"), nodes, (id) => id === "leo" || id === "mem")).toBe(true);
+  });
+
+  it("counts what the filters hide", () => {
+    const nodes = nodeMap(
+      n("leo", "person"),
+      n("ana", "human"),
+      n("mem", "memory"),
+      n("dec", "decision"),
+      n("city", "city"),
+    );
+    const degree = buildAdjacency([e("leo", "knows", "ana")]).degree;
+    const f: Filters = { ...NO_FILTERS, linkedOnly: true, hiddenGroups: new Set(["decision"]) };
+    expect(hiddenNodeCount(f, nodes, degree)).toBe(3);
   });
 });

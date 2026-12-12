@@ -507,8 +507,19 @@ export class GraphScene {
     const total = this.links.size;
     let arrowsChanged = false;
 
+    // A node is linked if any edge in the scene touches it; the linked-only
+    // rule reads the structural graph, not the currently shown predicates.
+    const linked = new Set<string>();
+    for (const l of this.links.values()) {
+      linked.add(l.sid);
+      linked.add(l.tid);
+    }
+    const linkedHas = (id: string) => linked.has(id);
+    const visible = new Set<string>();
     for (const n of this.nodes.values()) {
-      n.hidden = !nodeShown(this.filters, n.src);
+      const shown = nodeShown(this.filters, n.src, linkedHas);
+      n.hidden = !shown;
+      if (shown) visible.add(n.id);
       n.dim = focused && !f.nodes.has(n.id);
       this.toward(n);
       const hex = this.nodeBase(n);
@@ -519,7 +530,7 @@ export class GraphScene {
     for (const [id, n] of this.nodes) nodeView.set(id, n.src);
     const everywhere = total <= ARROWS_EVERYWHERE_UNDER;
     for (const l of this.links.values()) {
-      l.hidden = !edgeShown(this.filters, l.src, nodeView);
+      l.hidden = !edgeShown(this.filters, l.src, nodeView, linkedHas) || !visible.has(l.sid) || !visible.has(l.tid);
       l.dim = focused && !f.edges.has(l.key);
       l.lift = focused && !l.dim;
       this.toward(l);
