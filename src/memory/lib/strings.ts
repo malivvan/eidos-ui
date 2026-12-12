@@ -99,7 +99,13 @@ export interface MemoryText {
   curationUnavailable: string;
   curationGroups: Record<MemoryCurationGroup, { title: string; description: string }>;
   curationConflictsNote: string;
+  curationPromoteNote: string;
+  curationPendingTitle: string;
+  curationPendingDescription: string;
+  curationNoPending: string;
   curationNoOperations: string;
+  copyId: string;
+  copied: string;
 
   types: Record<string, string>;
   tiers: Record<string, string>;
@@ -230,7 +236,14 @@ const en: MemoryText = {
   },
   curationConflictsNote:
     "The host exposes conflict actions but not a conflict list. Detect or propose first, then resolve by id; a conflict browser needs a list read on the Go side.",
+  curationPromoteNote:
+    "There is no direct promote operation. knowledge.learn records the distilled insight; episode.lesson attaches a lesson to an episode.",
+  curationPendingTitle: "Pending extractions",
+  curationPendingDescription: "These queued facts are the ids the accept and reject forms take.",
+  curationNoPending: "No pending extractions.",
   curationNoOperations: "No operations in this group on this host.",
+  copyId: "Copy id",
+  copied: "Copied",
 
   types: {
     event: "Event",
@@ -362,7 +375,13 @@ const zh: MemoryText = {
   },
   curationConflictsNote:
     "宿主提供冲突操作，但不提供冲突列表。先检测或提议，再按 ID 解决；冲突浏览器需要 Go 侧提供列表读取。",
+  curationPromoteNote: "没有直接的提升操作。knowledge.learn 记录提炼的洞见；episode.lesson 将教训附加到经历。",
+  curationPendingTitle: "待处理抽取",
+  curationPendingDescription: "这些待处理的事实就是接受和拒绝表单所需的 ID。",
+  curationNoPending: "没有待处理抽取。",
   curationNoOperations: "此宿主在此分组没有操作。",
+  copyId: "复制 ID",
+  copied: "已复制",
 
   types: {
     event: "事件",

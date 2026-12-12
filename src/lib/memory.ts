@@ -250,6 +250,21 @@ export const MEMORY_CURATION_GROUPS: readonly MemoryCurationGroup[] = [
   "maintenance",
 ];
 
+/**
+ * The curation group an old Settings group or a deep link should open. A
+ * curation key opens itself; an operation's host group is mapped to the
+ * closest human-intent group.
+ */
+export function curationGroupForHostGroup(group: string): MemoryCurationGroup {
+  const key = group.trim().toLowerCase();
+  if ((MEMORY_CURATION_GROUPS as readonly string[]).includes(key)) return key as MemoryCurationGroup;
+  if (key === "knowledge") return "knowledge";
+  if (key === "conflicts") return "conflicts";
+  if (key === "behavior" || key === "opinion") return "behavior";
+  if (key === "episode" || key === "memory") return "curate";
+  return "maintenance";
+}
+
 /** Which human-intent group a curation operation belongs to. */
 export function curationGroupOf(id: string): MemoryCurationGroup {
   if (id === "memory.accept" || id === "memory.reject") return "review";

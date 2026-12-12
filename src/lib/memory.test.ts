@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   asMemoryRecords,
+  curationGroupForHostGroup,
   curationGroupOf,
   filterMemories,
   isMemoryOperation,
@@ -177,5 +178,18 @@ describe("the operation map", () => {
     expect(groups.review.map((operation) => operation.id)).toEqual(["memory.accept"]);
     expect(groups.conflicts.map((operation) => operation.id)).toEqual(["conflict.resolve"]);
     expect(groups.curate).toEqual([]);
+  });
+});
+
+describe("curation deep links", () => {
+  it("maps an old Settings group to the closest curation group", () => {
+    expect(curationGroupForHostGroup("review")).toBe("review");
+    expect(curationGroupForHostGroup("memory")).toBe("curate");
+    expect(curationGroupForHostGroup("episode")).toBe("curate");
+    expect(curationGroupForHostGroup("knowledge")).toBe("knowledge");
+    expect(curationGroupForHostGroup("conflicts")).toBe("conflicts");
+    expect(curationGroupForHostGroup("behavior")).toBe("behavior");
+    expect(curationGroupForHostGroup("opinion")).toBe("behavior");
+    expect(curationGroupForHostGroup("reflect")).toBe("maintenance");
   });
 });

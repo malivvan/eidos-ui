@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useText } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { BrowsePanel } from "@memory/components/BrowsePanel";
+import { CurationPanel } from "@memory/components/CurationPanel";
 import { MemoryDetail } from "@memory/components/MemoryDetail";
 import { SearchPanel } from "@memory/components/SearchPanel";
 import { WritePanel } from "@memory/components/WritePanel";
@@ -110,7 +111,7 @@ export function MemoryPage() {
       )}
       {tab === "search" && <SearchPanel data={data} onOpen={openMemory} />}
       {tab === "write" && <WritePanel data={data} />}
-      {tab === "curation" && <Empty title={t.curationTitle}>{t.curationDescription}</Empty>}
+      {tab === "curation" && <CurationPanel data={data} group={params.get("group") ?? ""} />}
     </Page>
   );
 }
