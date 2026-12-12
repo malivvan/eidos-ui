@@ -17,14 +17,16 @@ no copy of this source: it embeds the release zip, in
 |---|---|---|---|
 | `index.html` | `chat` | `/` | the conversation with the companion: AG-UI streaming over `/agui`, the name from `/api/info`, the Markdown transcript export, image input when the model accepts it, and the proactive-message badge |
 | `cortex.html` | `cortex` | `/cortex/` | the cortex view: the brain's graph, changes, activity, recalls, ontology and analysis behind one centred view bar; it reads and writes nothing |
-| `settings.html` | `settings` | `/settings/` | the settings console: every companion operation, rendered as a form from the schema the host sends, plus the Models read |
+| `settings.html` | `settings` | `/settings/` | the settings console: every companion operation, rendered as a form from the schema the host sends, plus the classification review queue |
 | `tools.html` | `tools` | `/tools/` | the tools page: the agent's builtin tool catalog, every configured MCP server with its running state, and Add / Remove / Test connection |
 
 The cortex view's six readings are Graph (the default), Changes, Activity,
-Recalls, Ontology (with its versions tab) and Analysis. The top bar names the
-three framed pages — Cortex, Settings and Tools — and links between them with
-paths relative to each page's mount. Below 1280px the view bar collapses into the
-top bar's menu.
+Recalls, Ontology (with its versions tab) and Analysis. The settings console
+adds one view that is not a host group: **Classification** (`?tab=classification`)
+reads `confidentiality.review` and classifies one memory per card through
+`confidentiality.classify`. The top bar names the three framed pages — Cortex,
+Settings and Tools — and links between them with paths relative to each page's
+mount. Below 1280px the view bar collapses into the top bar's menu.
 
 ## The artifact
 
@@ -110,7 +112,7 @@ src/
 │   ├── ai-elements/  chat building blocks (message, reasoning, tool, …)
 │   ├── shell/     the frame: FrameBar, wordmark, theme and language toggles
 │   └── page.tsx   the padded content column
-├── lib/           the shared layer: client, i18n, theme, frame, viewText, utils
+├── lib/           the shared layer: client, i18n, theme, frame, viewText, confidentiality, utils
 ├── assets/        the shared favicon every entry links to
 └── index.css      the whole design system
 ```
@@ -153,7 +155,7 @@ binary for bundling (present on GitHub's ubuntu runners and most machines).
 npm ci
 npm run dev         # http://localhost:46379 — every entry, by its path
 npm run typecheck   # tsc -b --noEmit
-npm test            # vitest run (36 test files, node environment)
+npm test            # vitest run (40 test files, node environment)
 npm run build       # tsc -b + vite build + the self-containment check -> dist/
 npm run bundle      # build + manifest + release/eidos-ui_v<version>.zip + sha256
 ```
