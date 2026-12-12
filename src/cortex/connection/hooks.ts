@@ -4,7 +4,7 @@ import type { Touch } from "./reducer";
 import type { LinkKind } from "@cortex/lib/semantics";
 import { useLang } from "@/lib/i18n";
 import { SHELL_TEXT } from "@cortex/lib/shellStrings";
-import { formatClock } from "@cortex/lib/time";
+import { formatClock } from "@/lib/time";
 
 export { useLive } from "./store";
 

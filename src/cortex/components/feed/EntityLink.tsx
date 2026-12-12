@@ -1,15 +1,14 @@
-import { Link } from "react-router";
 import { cn } from "@/lib/utils";
 
 export function entityPath(id: string): string {
-  return `/entity?id=${encodeURIComponent(id)}`;
+  return `../ontology/?tab=instances&id=${encodeURIComponent(id)}`;
 }
 
 /** A link to an entity's page; the text is its label, or the id when nothing is known. */
 export function EntityLink({ id, label, type, className }: { id: string; label?: string; type?: string; className?: string }) {
   return (
-    <Link
-      to={entityPath(id)}
+    <a
+      href={entityPath(id)}
       onClick={(e) => e.stopPropagation()}
       title={type ? `${label || id} (${type})` : id}
       className={cn(
@@ -19,7 +18,7 @@ export function EntityLink({ id, label, type, className }: { id: string; label?:
       )}
     >
       {label || id}
-    </Link>
+    </a>
   );
 }
 

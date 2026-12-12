@@ -6,7 +6,7 @@ import { GRADES, grade } from "@cortex/lib/semantics";
 import { useLive } from "@cortex/connection";
 import { GRAPH_TEXT } from "@cortex/lib/graphStrings";
 import { useLang, useText } from "@/lib/i18n";
-import { formatNumber } from "@cortex/lib/time";
+import { formatNumber } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { Hint, SectionTitle } from "./primitives";
 import { selectNode } from "./actions";

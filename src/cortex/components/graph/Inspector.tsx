@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowDownLeft, ArrowUpRight, Expand, History, Link2, Maximize } from "lucide-react";
-import { Link } from "react-router";
 import { api, isAbort, type ChangeItem, type Edge } from "@cortex/api";
 import { OpChip, GradeChip } from "@cortex/components/semantic";
 import { Button } from "@/components/ui/button";
@@ -11,8 +10,8 @@ import { GRAPH_TEXT } from "@cortex/lib/graphStrings";
 import { useLang, useText } from "@/lib/i18n";
 import { isPersonNode } from "@/lib/people";
 import { useRecentChanges } from "@cortex/lib/useEntityData";
-import { formatRelative } from "@cortex/lib/time";
-import { useNow } from "@cortex/lib/useNow";
+import { formatRelative } from "@/lib/time";
+import { useNow } from "@/lib/useNow";
 import { cn } from "@/lib/utils";
 import { expandNode, selectNode, setHighlight, shareLink, toast } from "./actions";
 import { getScene } from "./controller";
@@ -176,9 +175,9 @@ function Actions({ id }: { id: string }) {
   return (
     <div className="flex flex-wrap gap-1.5">
       <Button asChild variant="secondary" size="sm" className="h-8 gap-1.5">
-        <Link to={{ pathname: "/entity", search: `?id=${encodeURIComponent(id)}` }}>
+        <a href={`../ontology/?tab=instances&id=${encodeURIComponent(id)}`}>
           <History className="size-3.5" />{t.history}
-        </Link>
+        </a>
       </Button>
       {caps.explore && (
         <Button

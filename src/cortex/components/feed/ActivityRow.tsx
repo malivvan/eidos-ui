@@ -3,7 +3,7 @@ import { KindChip } from "@cortex/components/semantic";
 import { FEED_TEXT } from "@cortex/lib/feedStrings";
 import { useLang } from "@/lib/i18n";
 import { activityTone, semLabel, semMeans } from "@cortex/lib/semantics";
-import { formatClock, formatRelative } from "@cortex/lib/time";
+import { formatClock, formatRelative } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
 /** One tool call: what kind, which tool, what it said, which terms it named. */

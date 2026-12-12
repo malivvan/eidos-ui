@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useLive } from "@cortex/connection";
 import { GRAPH_TEXT } from "@cortex/lib/graphStrings";
 import { useLang } from "@/lib/i18n";
-import { formatClock } from "@cortex/lib/time";
+import { formatClock } from "@/lib/time";
 
 /**
  * Said before anything else on the page: a graph quietly showing last week is

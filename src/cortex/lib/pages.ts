@@ -6,10 +6,10 @@
 // ontology">, so they are known before the first paint and fixed for the life
 // of the page. A page left out is absent rather than empty: not in the view bar
 // or the menu, not in the router, and no page that stays draws a link to it. The
-// graph and the entity page cannot be left out.
+// graph cannot be left out.
 
 /** The pages a host can leave out, by their path under the view's root. */
-export type OptionalPage = "activity" | "recalls" | "ontology" | "ontology-history" | "analysis";
+export type OptionalPage = "activity" | "recalls" | "analysis";
 
 const META = 'meta[name="cortex-hidden-pages"]';
 
@@ -38,17 +38,7 @@ export function pageShown(path: string, hidden: ReadonlySet<string> = hiddenPage
   return !hidden.has(pageOf(path));
 }
 
-/**
- * Pages drawn as tabs of another page's route: the versions page is a tab of
- * /ontology, and its own path only redirects there. A route is shown while any
- * page drawn on it is.
- */
-const ROUTE_PAGES: Readonly<Record<string, readonly string[]>> = {
-  ontology: ["ontology", "ontology-history"],
-};
-
-/** Whether the app route at this path is part of this view: the router and the navigation ask this, the pages' links ask pageShown. */
+/** Whether the app route at this path is part of this view. */
 export function routeShown(path: string, hidden: ReadonlySet<string> = hiddenPages()): boolean {
-  const pages = ROUTE_PAGES[pageOf(path)];
-  return pages ? pages.some((p) => !hidden.has(p)) : pageShown(path, hidden);
+  return pageShown(path, hidden);
 }

@@ -4,7 +4,7 @@ import { useCounts, useLinkView } from "@cortex/connection";
 import { useLang, useText } from "@/lib/i18n";
 import { VIEW_NAMES } from "@cortex/lib/viewNames";
 import { SHELL_TEXT } from "@cortex/lib/shellStrings";
-import { formatNumber } from "@cortex/lib/time";
+import { formatNumber } from "@/lib/time";
 import { activeView, appViews } from "@cortex/lib/views";
 import { cn } from "@/lib/utils";
 import { VIEW_ICONS } from "./viewIcons";

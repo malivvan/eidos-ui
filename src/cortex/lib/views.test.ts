@@ -8,7 +8,6 @@ describe("the brain's views", () => {
       "graph",
       "activity",
       "recalls",
-      "ontology",
       "analysis",
     ]);
   });
@@ -22,12 +21,11 @@ describe("the brain's views", () => {
     const views = appViews(parseHiddenPages(""));
     expect(activeView("/", views)).toBe("graph");
     expect(activeView("/recalls", views)).toBe("recalls");
-    expect(activeView("/ontology", views)).toBe("ontology");
-    // A query of a view's own panes does not change which view it is.
-    expect(activeView("/ontology", views)).toBe("ontology");
-    // A record of the graph keeps the graph marked.
+    expect(activeView("/activity", views)).toBe("activity");
+    expect(activeView("/analysis", views)).toBe("analysis");
+    // The ontology and entity routes live on the sibling ontology mount now.
+    expect(activeView("/ontology", views)).toBe("graph");
     expect(activeView("/entity", views)).toBe("graph");
-    // A path no view draws falls back to the graph.
     expect(activeView("/nope", views)).toBe("graph");
   });
 
@@ -39,7 +37,9 @@ describe("the brain's views", () => {
 
   it("draws the bar on the views only", () => {
     expect(isViewPath("/")).toBe(true);
-    expect(isViewPath("/entity")).toBe(true);
+    expect(isViewPath("/recalls")).toBe(true);
+    expect(isViewPath("/ontology")).toBe(false);
+    expect(isViewPath("/entity")).toBe(false);
     expect(isViewPath("/settings")).toBe(false);
     expect(isViewPath("/nope")).toBe(false);
   });

@@ -15,14 +15,12 @@ export const VIEW_NAMES: Strings<ViewNames> = {
     graph: GRAPH_TEXT.en.modeGraph,
     activity: "Activity",
     recalls: "Recalls",
-    ontology: "Ontology",
     analysis: "Analysis",
   },
   zh: {
     graph: GRAPH_TEXT.zh.modeGraph,
     activity: "活动",
     recalls: "召回",
-    ontology: "本体",
     analysis: "分析",
   },
 };

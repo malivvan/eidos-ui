@@ -7,7 +7,7 @@ import { reasonView, reasonWords, schemaLabel } from "@cortex/lib/changes";
 import { FEED_TEXT } from "@cortex/lib/feedStrings";
 import { useLang } from "@/lib/i18n";
 import { changeKindLabel, changeOp, semLabel, semMeans } from "@cortex/lib/semantics";
-import { formatClock, formatDateTime, formatRelative } from "@cortex/lib/time";
+import { formatClock, formatDateTime, formatRelative } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { EntityLink, Predicate } from "./EntityLink";
 

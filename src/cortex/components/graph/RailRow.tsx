@@ -5,7 +5,7 @@
 import { memo } from "react";
 import { useLang } from "@/lib/i18n";
 import { semLabel, type Semantic } from "@cortex/lib/semantics";
-import { formatRelative } from "@cortex/lib/time";
+import { formatRelative } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
 export interface RailRowProps {

@@ -26,7 +26,7 @@ import {
   type RecallsOptions,
 } from "@cortex/lib/recalls";
 import { RECALLS_STRINGS, type RecallsText } from "@cortex/lib/recalls-strings";
-import { useNow } from "@cortex/lib/useNow";
+import { useNow } from "@/lib/useNow";
 import { STATS_LIMIT, useMediaQuery, useRecallDetail, useRecallStats, useRecallTimeline, type RecallDetailState } from "@cortex/lib/useRecalls";
 import { useLive } from "@cortex/connection";
 

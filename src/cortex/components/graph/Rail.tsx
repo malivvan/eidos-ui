@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Radio } from "lucide-react";
 import { buildRailItems, railSelection, railTargets, type RailFilter, type RailItem } from "@cortex/lib/graph/rail";
 import { useActivity, useCapabilities, useChanges, useLinkView } from "@cortex/connection";
-import { useNow } from "@cortex/lib/useNow";
+import { useNow } from "@/lib/useNow";
 import { GRAPH_TEXT } from "@cortex/lib/graphStrings";
 import { useText } from "@/lib/i18n";
 import { LINK_TONES } from "@cortex/lib/semantics";

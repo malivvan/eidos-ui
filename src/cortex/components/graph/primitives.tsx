@@ -1,6 +1,6 @@
 // Small pieces the graph panels share.
 
-import { useSyncExternalStore, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -8,21 +8,7 @@ import type { Side } from "@cortex/lib/graph/insets";
 import { GRAPH_TEXT } from "@cortex/lib/graphStrings";
 import { useText } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-
-const NARROW = "(max-width: 767px)";
-
-/** True below the md breakpoint, where panels become sheets. */
-export function useIsNarrow(): boolean {
-  return useSyncExternalStore(
-    (cb) => {
-      const m = window.matchMedia(NARROW);
-      m.addEventListener("change", cb);
-      return () => m.removeEventListener("change", cb);
-    },
-    () => window.matchMedia(NARROW).matches,
-    () => false,
-  );
-}
+export { useIsNarrow } from "@/lib/useIsNarrow";
 
 /**
  * A floating card: the chrome every desktop panel on the canvas shares.

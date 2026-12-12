@@ -6,7 +6,7 @@
 
 import type { RecallEntry, RecallHit, RecallListQuery, RecallVerdict } from "@cortex/api/recalls";
 import type { Lang } from "@/lib/i18n";
-import { formatDateTime, formatRelative } from "@cortex/lib/time";
+import { formatDateTime, formatRelative } from "@/lib/time";
 
 // ---- URL options ---------------------------------------------------------
 

@@ -6,7 +6,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { api, isAbort } from "@cortex/api";
 import type { RecordDecision, RecordDetail } from "@cortex/api";
-import { Markdown } from "@cortex/components/ai/markdown";
+import { Markdown } from "@/components/ai/markdown";
 import { Source, Sources, SourcesContent, SourcesTrigger } from "@cortex/components/ai/sources";
 import { GradeChip } from "@cortex/components/semantic";
 import { GRAPH_TEXT } from "@cortex/lib/graphStrings";

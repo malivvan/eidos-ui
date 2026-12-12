@@ -7,7 +7,7 @@
 
 import { routeShown } from "@cortex/lib/pages";
 
-export type ViewKey = "graph" | "activity" | "recalls" | "ontology" | "analysis";
+export type ViewKey = "graph" | "activity" | "recalls" | "analysis";
 
 export interface View {
   key: ViewKey;
@@ -22,7 +22,6 @@ const VIEWS: readonly View[] = [
   { key: "graph", to: "/" },
   { key: "activity", to: "/activity", page: "activity" },
   { key: "recalls", to: "/recalls", page: "recalls" },
-  { key: "ontology", to: "/ontology", page: "ontology" },
   { key: "analysis", to: "/analysis", page: "analysis" },
 ];
 
@@ -35,18 +34,15 @@ export function appViews(hidden?: ReadonlySet<string>): View[] {
   return VIEWS.filter((v) => !v.page || routeShown(`/${v.page}`, hidden));
 }
 
-/**
- * The view an address names: the one whose page the path is, and the entity
- * page, which is a record of the graph.
- */
+/** The view an address names: the one whose page the path is. */
 export function activeView(pathname: string, views: readonly View[] = appViews()): ViewKey {
   const path = pathname.replace(/\/+$/, "") || "/";
-  if (path === "/" || path === "/entity") return "graph";
+  if (path === "/") return "graph";
   return views.find((v) => v.page && `/${v.page}` === path)?.key ?? "graph";
 }
 
 /** Whether a path is one of the views at all (the bar is drawn there, and nowhere else). */
 export function isViewPath(pathname: string): boolean {
   const path = pathname.replace(/\/+$/, "") || "/";
-  return path === "/" || path === "/entity" || VIEWS.some((v) => v.page && `/${v.page}` === path);
+  return path === "/" || VIEWS.some((v) => v.page && `/${v.page}` === path);
 }

@@ -9,7 +9,7 @@ import { ACTIVITY_ORDER, activityUpTo, filterActivity } from "@cortex/lib/activi
 import { FEED_TEXT } from "@cortex/lib/feedStrings";
 import { useLang } from "@/lib/i18n";
 import { ACTIVITY_KINDS, semLabel } from "@cortex/lib/semantics";
-import { useNow } from "@cortex/lib/useNow";
+import { useNow } from "@/lib/useNow";
 import { useActivity, useCapabilities, useLive } from "@cortex/connection";
 
 /** Tool calls as they happen: what an agent read, wrote and linked. */
