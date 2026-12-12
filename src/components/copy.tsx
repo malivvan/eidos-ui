@@ -71,7 +71,6 @@ export function CopyValue({
       type="button"
       onClick={copy}
       title={copied ? copiedLabel : value}
-      aria-label={copied ? copiedLabel : label}
       className={cn(
         "group inline-flex max-w-full items-center gap-1 rounded-sm text-left outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
         className,
@@ -85,6 +84,8 @@ export function CopyValue({
           <Copy className="size-3 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none" />
         )}
       </span>
+      {/* The value stays part of the button's name; this adds what a click does. */}
+      <span className="sr-only">{label}</span>
       <span aria-live="polite" className="sr-only">
         {copied ? copiedLabel : ""}
       </span>
