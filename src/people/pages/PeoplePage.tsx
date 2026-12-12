@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, RefreshCw, Search } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { AuthorityChip, GatedChip, KindChip, TypeChip } from "@/components/chips";
 import { Empty, Page, PageHeader } from "@/components/page";
 import { Button } from "@/components/ui/button";
@@ -19,7 +19,9 @@ import {
 } from "@/lib/people";
 import { AUTHORITY_TEXT, kindName } from "@/lib/peopleText";
 import { cn } from "@/lib/utils";
-import { usePeopleData, type PeopleSources } from "@people/lib/usePeopleData";
+import { ConsentPanel } from "@people/components/ConsentPanel";
+import { usePeopleData, type PeopleData, type PeopleSources } from "@people/lib/usePeopleData";
+import { PersonPage } from "@people/pages/PersonPage";
 import { PEOPLE_TEXT, type PeopleText } from "@people/lib/strings";
 
 /** The labels for the five read surfaces, in the notice that names a failure. */
@@ -42,10 +44,9 @@ function sourceLabels(t: PeopleText): Record<keyof PeopleSources, string> {
  * The host has no last-interaction read for this page, so that column says so
  * instead of guessing from the graph's change feed.
  */
-export function PeoplePage() {
+function PeopleRoster({ data }: { data: PeopleData }) {
   const t = useText(PEOPLE_TEXT);
   const lang = useLang();
-  const data = usePeopleData();
   const [query, setQuery] = useState("");
   const [authority, setAuthority] = useState<AuthorityFilter>("all");
   const [kind, setKind] = useState("all");
@@ -278,6 +279,21 @@ export function PeoplePage() {
       )}
 
       {body}
+
+      <ConsentPanel data={data} />
     </Page>
   );
+}
+
+/**
+ * The people view's entry: the roster, or one person's page when the address
+ * names them (?id=). Keeping the person in the query means the host serves one
+ * document for the mount, exactly like the settings and tools pages.
+ */
+export function PeoplePage() {
+  const data = usePeopleData();
+  const [params] = useSearchParams();
+  const id = params.get("id");
+  if (id) return <PersonPage id={id} data={data} />;
+  return <PeopleRoster data={data} />;
 }

@@ -12,8 +12,8 @@ import { getJSON } from "@/lib/client";
 import type { Payload } from "@/lib/cortex-types";
 import { makeRunner, type OperationRunner } from "@/lib/manage";
 import {
-  asConsentRecords,
   buildRoster,
+  listConsents,
   listInterpersonal,
   personNodes,
   readSharing,
@@ -96,7 +96,7 @@ export function usePeopleData(): PeopleData {
     void Promise.allSettled([
       graph,
       listInterpersonal(runner, { signal }),
-      runner("consent.list", {}, { signal }).then((answer) => asConsentRecords(answer.result)),
+      listConsents(runner, { signal }),
       reviewQueue({ signal }, runner),
       readSharing(runner, { signal }),
     ]).then(([graphResult, interpersonalResult, consentsResult, memoriesResult, sharingResult]) => {

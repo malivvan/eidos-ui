@@ -2,8 +2,8 @@ import type { Strings } from "@/lib/i18n";
 
 // The people view's copy. The wire words (kinds, origins, confidentiality
 // levels) are named by the shared modules; this table is the page's own
-// furniture, so the roster and a person's page say the same thing in both
-// languages.
+// furniture, so the roster, a person's page and the consent panel say the same
+// thing in both languages.
 
 export interface PeopleText {
   title: string;
@@ -43,6 +43,93 @@ export interface PeopleText {
   trustMax: (max: string) => string;
   edgeCountHint: (trustEdges: number, graphEdges: number) => string;
   openPerson: (name: string) => string;
+  pendingCount: (n: number) => string;
+
+  /** A person's page. */
+  backToRoster: string;
+  identityTitle: string;
+  nameLabel: string;
+  nameEditUnavailable: string;
+  companionProposed: string;
+  profileIdLabel: string;
+  nodeIdLabel: string;
+  notInGraph: string;
+  graphRelationsTitle: string;
+  graphRelationsDescription: string;
+  graphRelationsLoading: string;
+  graphRelationsEmpty: string;
+  graphRelationsError: string;
+  openInCortex: string;
+  relationshipsTitle: string;
+  relationshipsDescription: string;
+  noRelationships: string;
+  noProfileId: string;
+  kindLabel: string;
+  trustLabel: string;
+  trustInvalid: string;
+  updatedLabel: string;
+  createdUnavailable: string;
+  declareUpdate: string;
+  declaring: string;
+  accept: string;
+  reject: string;
+  remove: string;
+  saving: string;
+  saved: string;
+  confirmRemove: string;
+  confirmReject: string;
+  operatorDeclareNote: string;
+  pendingNote: string;
+  lowStakesNote: string;
+  addRelationshipTitle: string;
+  addRelationshipDescription: string;
+  otherPerson: string;
+  otherPersonPlaceholder: string;
+  declare: string;
+  addRelationshipUnavailable: string;
+
+  /** Consent, on a person and in the roster's panel. */
+  consentTitle: string;
+  consentDescription: string;
+  consentScope: string;
+  consentVerdict: string;
+  consentGranted: string;
+  consentRevoked: string;
+  consentDate: string;
+  revokePointer: string;
+  noConsents: string;
+  consentsUnavailable: string;
+  pendingConsentTitle: string;
+  pendingConsentUnavailable: string;
+  consentPanelTitle: string;
+  consentPanelDescription: string;
+  consentFormSubject: string;
+  consentFormListener: string;
+  consentFormScope: string;
+  consentFormScopePlaceholder: string;
+  grantConsent: string;
+  revokeConsent: string;
+  recording: string;
+  consentRecorded: string;
+  consentRules: string;
+  noConsentsYet: string;
+  confirmRevokeConsent: string;
+  consentFieldsRequired: string;
+
+  /** Memories from the review queue. */
+  memoriesTitle: string;
+  memoriesDescription: string;
+  memoriesUnavailable: string;
+  noMemories: string;
+  noMemoriesHint: string;
+  correctReferences: string;
+  referencesLevel: string;
+  referencesPeople: string;
+  referencesConsent: string;
+  saveReferences: string;
+  savingReferences: string;
+  referenceSaved: string;
+  referenceLevelRequired: string;
 
   /** What could not be read. */
   sourcesUnavailable: string;
@@ -96,6 +183,97 @@ export const PEOPLE_TEXT: Strings<PeopleText> = {
     edgeCountHint: (trustEdges, graphEdges) =>
       `${trustEdges} trust ${trustEdges === 1 ? "edge" : "edges"} between people; ${graphEdges} graph ${graphEdges === 1 ? "edge" : "edges"} touch this person.`,
     openPerson: (name) => `Open ${name}`,
+    pendingCount: (n) => `${n} awaiting the operator`,
+
+    backToRoster: "All people",
+    identityTitle: "Identity",
+    nameLabel: "Name",
+    nameEditUnavailable:
+      "The host does not expose a person rename operation to this console yet. The name shown is the one the graph carries.",
+    companionProposed: "Companion-proposed name",
+    profileIdLabel: "Profile id",
+    nodeIdLabel: "Graph node",
+    notInGraph: "This profile has no node in the current graph.",
+    graphRelationsTitle: "Graph relations",
+    graphRelationsDescription:
+      "What the graph already knows about this person. The trust edges below are a separate surface.",
+    graphRelationsLoading: "Reading the graph relations…",
+    graphRelationsEmpty: "The graph holds no relations for this person.",
+    graphRelationsError: "The graph relations could not be read",
+    openInCortex: "Open in Cortex",
+    relationshipsTitle: "Trust edges between people",
+    relationshipsDescription:
+      "A kind and one trust weight per pair. Partner, family and trust above 0.50 always wait for the operator.",
+    noRelationships: "No trust edge names this person yet.",
+    noProfileId: "This node has no profile id the host exposes; its interpersonal edges cannot be edited here.",
+    kindLabel: "Kind",
+    trustLabel: "Trust",
+    trustInvalid: "Trust must be a number between 0 and 1.",
+    updatedLabel: "Updated",
+    createdUnavailable: "The host does not expose when the edge was created.",
+    declareUpdate: "Declare / update",
+    declaring: "Declaring…",
+    accept: "Accept",
+    reject: "Reject",
+    remove: "Remove",
+    saving: "Saving…",
+    saved: "Saved.",
+    confirmRemove: "Remove the trust edge between these people?",
+    confirmReject: "Reject the proposed trust edge between these people?",
+    operatorDeclareNote: "Updating records an operator-declared edge; the companion's proposal is replaced.",
+    pendingNote: "This edge is waiting for the operator's decision.",
+    lowStakesNote: "Low-stakes and companion-inferred; the companion may be allowed to self-accept it.",
+    addRelationshipTitle: "Declare a relationship",
+    addRelationshipDescription: "Records an operator-declared edge. Nothing is shared by declaring it.",
+    otherPerson: "Other person (profile id)",
+    otherPersonPlaceholder: "profile id",
+    declare: "Declare",
+    addRelationshipUnavailable: "This person has no profile id, so a new edge cannot be keyed to them here.",
+
+    consentTitle: "Consent records",
+    consentDescription:
+      "Every grant and revocation that names this person, read-only. Revocation is recorded in the consent panel on the roster.",
+    consentScope: "Scope",
+    consentVerdict: "Verdict",
+    consentGranted: "Granted",
+    consentRevoked: "Revoked",
+    consentDate: "Recorded",
+    revokePointer: "Revoke in the consent panel",
+    noConsents: "No consent record names this person.",
+    consentsUnavailable: "Consent records could not be read",
+    pendingConsentTitle: "Pending consent questions",
+    pendingConsentUnavailable:
+      "The host does not expose pending consent questions to this console yet. When it does, the questions involving this person will appear here; answers are recorded as grants and revocations in the consent panel.",
+    consentPanelTitle: "Consent records",
+    consentPanelDescription:
+      "Grant or revoke one subject's permission for one listener to be told a memory id, a category, or everything (*). A later revocation wins by recency.",
+    consentFormSubject: "Subject (profile id)",
+    consentFormListener: "Listener (profile id)",
+    consentFormScope: "Scope",
+    consentFormScopePlaceholder: "memory id, category, or *",
+    grantConsent: "Record consent",
+    revokeConsent: "Revoke consent",
+    recording: "Recording…",
+    consentRecorded: "The consent record was written.",
+    consentRules: "Consent is the subject's answer, not the listener's report of it.",
+    noConsentsYet: "No consent records yet.",
+    confirmRevokeConsent: "Record a revocation for this scope?",
+    consentFieldsRequired: "A subject, a listener and a scope are required.",
+
+    memoriesTitle: "Memories that mention this person",
+    memoriesDescription:
+      "From the classification review queue, which is the only memory read the console exposes. Classifying a memory takes it out of the queue.",
+    memoriesUnavailable: "The review queue could not be read",
+    noMemories: "No memory awaiting classification names this person.",
+    noMemoriesHint: "The console cannot list every memory by subject yet; this section only sees the unclassified queue.",
+    correctReferences: "Correct references",
+    referencesLevel: "Confidentiality",
+    referencesPeople: "People this is about",
+    referencesConsent: "Requires explicit consent",
+    saveReferences: "Save and classify",
+    savingReferences: "Saving…",
+    referenceSaved: "Saved; the memory left the review queue.",
+    referenceLevelRequired: "Choose a confidentiality level first.",
 
     sourcesUnavailable: "Some surfaces did not answer. What did answer is shown below.",
     sourceGraph: "Graph",
@@ -144,6 +322,92 @@ export const PEOPLE_TEXT: Strings<PeopleText> = {
     edgeCountHint: (trustEdges, graphEdges) =>
       `人与人之间有 ${trustEdges} 条信任关系；图谱中有 ${graphEdges} 条边连接到此人。`,
     openPerson: (name) => `打开 ${name}`,
+    pendingCount: (n) => `${n} 条等待操作者`,
+
+    backToRoster: "所有人物",
+    identityTitle: "身份",
+    nameLabel: "姓名",
+    nameEditUnavailable: "宿主尚未向此控制台提供重命名人物的操作。这里显示的是图谱中的姓名。",
+    companionProposed: "同伴提议的姓名",
+    profileIdLabel: "联系人 ID",
+    nodeIdLabel: "图谱节点",
+    notInGraph: "此联系人在当前图谱中没有节点。",
+    graphRelationsTitle: "图谱关系",
+    graphRelationsDescription: "图谱已经知道的关于此人的信息。下面的信任关系属于另一个界面。",
+    graphRelationsLoading: "正在读取图谱关系…",
+    graphRelationsEmpty: "图谱中没有此人的关系。",
+    graphRelationsError: "无法读取图谱关系",
+    openInCortex: "在图谱中打开",
+    relationshipsTitle: "人与人之间的信任关系",
+    relationshipsDescription: "每一对人有关系类型和一个信任权重。伴侣、家人以及高于 0.50 的信任始终等待操作者。",
+    noRelationships: "还没有信任关系指向此人。",
+    noProfileId: "此节点没有宿主暴露的联系人 ID，无法在这里编辑它的人际关系。",
+    kindLabel: "类型",
+    trustLabel: "信任",
+    trustInvalid: "信任必须是 0 到 1 之间的数字。",
+    updatedLabel: "更新于",
+    createdUnavailable: "宿主尚未提供关系的创建时间。",
+    declareUpdate: "声明 / 更新",
+    declaring: "正在声明…",
+    accept: "接受",
+    reject: "拒绝",
+    remove: "删除",
+    saving: "正在保存…",
+    saved: "已保存。",
+    confirmRemove: "删除这两人之间的信任关系？",
+    confirmReject: "拒绝这两人之间提议的信任关系？",
+    operatorDeclareNote: "更新会记录一条由操作者声明的关系，同伴的提议会被替换。",
+    pendingNote: "此关系正在等待操作者决定。",
+    lowStakesNote: "低风险且由同伴推断；可以允许同伴自行接受。",
+    addRelationshipTitle: "声明一段关系",
+    addRelationshipDescription: "记录一条由操作者声明的关系。声明本身不会分享任何内容。",
+    otherPerson: "另一个人（联系人 ID）",
+    otherPersonPlaceholder: "联系人 ID",
+    declare: "声明",
+    addRelationshipUnavailable: "此人没有联系人 ID，无法在这里为它新建关系。",
+
+    consentTitle: "同意记录",
+    consentDescription: "所有涉及此人的授权与撤销，只读。撤销在名册的同意面板中记录。",
+    consentScope: "范围",
+    consentVerdict: "结果",
+    consentGranted: "已授权",
+    consentRevoked: "已撤销",
+    consentDate: "记录时间",
+    revokePointer: "在同意面板中撤销",
+    noConsents: "没有同意记录涉及此人。",
+    consentsUnavailable: "无法读取同意记录",
+    pendingConsentTitle: "待处理的同意问题",
+    pendingConsentUnavailable:
+      "宿主尚未向此控制台提供待处理的同意问题。提供后，涉及此人的问题会显示在这里；答案会以授权和撤销的形式记录在同意面板中。",
+    consentPanelTitle: "同意记录",
+    consentPanelDescription:
+      "授权或撤销某个主体允许某个听取者获知一条记忆 ID、一个类别或全部内容（*）。较新的撤销按时间生效。",
+    consentFormSubject: "主体（联系人 ID）",
+    consentFormListener: "听取者（联系人 ID）",
+    consentFormScope: "范围",
+    consentFormScopePlaceholder: "记忆 ID、类别或 *",
+    grantConsent: "记录同意",
+    revokeConsent: "撤销同意",
+    recording: "正在记录…",
+    consentRecorded: "同意记录已写入。",
+    consentRules: "同意是主体的回答，而不是听取者的转述。",
+    noConsentsYet: "还没有同意记录。",
+    confirmRevokeConsent: "为此范围记录一次撤销？",
+    consentFieldsRequired: "主体、听取者和范围都是必填的。",
+
+    memoriesTitle: "提到此人的记忆",
+    memoriesDescription: "来自待分类队列，这是控制台唯一暴露的记忆读取。分类后记忆会离开队列。",
+    memoriesUnavailable: "无法读取待分类队列",
+    noMemories: "没有等待分类的记忆提到此人。",
+    noMemoriesHint: "控制台尚不能按对象列出所有记忆；这里只能看到未分类队列。",
+    correctReferences: "纠正引用",
+    referencesLevel: "保密等级",
+    referencesPeople: "相关的联系人",
+    referencesConsent: "需要明确同意",
+    saveReferences: "保存并分类",
+    savingReferences: "正在保存…",
+    referenceSaved: "已保存；该记忆已离开待分类队列。",
+    referenceLevelRequired: "请先选择一个保密等级。",
 
     sourcesUnavailable: "部分界面没有响应。下方显示的是已读取到的内容。",
     sourceGraph: "图谱",

@@ -79,8 +79,26 @@ export function TypeChip({ type, className }: { type: string; className?: string
   );
 }
 
-const LEVEL_STYLE = {
-  public: "border-confidential-public/30 bg-confidential-public-soft text-confidential-public-ink",
+/** A consent verdict: granted or revoked, in the shared words. */
+export function ConsentVerdictChip({ granted, className }: { granted: boolean; className?: string }) {
+  const lang = useLang();
+  return (
+    <span
+      className={cn(
+        BASE,
+        granted
+          ? "border-confidential-public/30 bg-confidential-public-soft text-confidential-public-ink"
+          : "border-destructive/40 bg-destructive/5 text-destructive",
+        className,
+      )}
+    >
+      {granted ? <ShieldAlert aria-hidden className="size-3" /> : <Lock aria-hidden className="size-3" />}
+      {granted ? (lang === "zh" ? "已授权" : "Granted") : lang === "zh" ? "已撤销" : "Revoked"}
+    </span>
+  );
+}
+
+const LEVEL_STYLE = {  public: "border-confidential-public/30 bg-confidential-public-soft text-confidential-public-ink",
   friends: "border-confidential-friends/30 bg-confidential-friends-soft text-confidential-friends-ink",
   close: "border-confidential-close/30 bg-confidential-close-soft text-confidential-close-ink",
   private: "border-confidential-private/30 bg-confidential-private-soft text-confidential-private-ink",
