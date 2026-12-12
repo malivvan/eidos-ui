@@ -13,6 +13,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Check, Copy, Loader2 } from "lucide-react";
+import { ConfidentialityChip } from "@/components/chips";
 import { Empty } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,7 +22,6 @@ import { Switch } from "@/components/ui/switch";
 import {
   CLASSIFICATION_LEVELS,
   CONFIDENTIALITY_LEVELS,
-  confidentialityLevel,
   confidentialityName,
   confidentialityNumber,
 } from "@/lib/confidentiality";
@@ -131,8 +131,6 @@ function ReviewCard({
   const lang = useLang();
   const [expanded, setExpanded] = useState(false);
   const long = contentNeedsExpansion(memory.content);
-  const level = confidentialityLevel(memory.confidentiality);
-  const unset = level.key === "unset";
 
   const consentId = useId();
   const [levelChoice, setLevelChoice] = useState(() => currentLevel(memory));
@@ -174,19 +172,12 @@ function ReviewCard({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
         <time dateTime={memory.timestamp || undefined}>{formatTimestamp(lang, memory.timestamp) || "—"}</time>
         <span aria-hidden="true">·</span>
-        <span
-          className={cn(
-            "inline-flex items-center gap-1 rounded-full border px-2 py-0.5",
-            unset ? "border-dashed text-muted-foreground" : "border-border",
-          )}
-        >
+        <span className="inline-flex items-center gap-1.5">
           <span>{t.classificationCurrent}</span>
-          <strong className="font-semibold text-foreground">
-            {confidentialityName(lang, memory.confidentiality)}
-          </strong>
-          <span className="font-mono text-[0.68rem] tabular-nums text-muted-foreground">
-            {confidentialityNumber(memory.confidentiality)}
-          </span>
+          <ConfidentialityChip
+            value={memory.confidentiality}
+            explicitConsentRequired={memory.explicitConsentRequired}
+          />
         </span>
         {memory.type && <span className="font-mono text-[0.68rem]">{memory.type}</span>}
       </div>
@@ -286,7 +277,7 @@ function ReviewCard({
           disabled={busy}
           aria-label={`${t.classify}: ${memory.content.slice(0, 80)}`}
         >
-          {busy && <Loader2 aria-hidden className="animate-spin" />}
+          {busy && <Loader2 aria-hidden className="animate-spin motion-reduce:animate-none" />}
           {busy ? t.classifying : t.classify}
         </Button>
       </form>

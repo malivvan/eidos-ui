@@ -1,4 +1,4 @@
-import { HelpCircle, Lock, ShieldAlert, Sparkles, UserCheck } from "lucide-react";
+import { HelpCircle, Lock, ShieldAlert, ShieldCheck, ShieldX, Sparkles, UserCheck } from "lucide-react";
 import { confidentialityLevel, confidentialityName } from "@/lib/confidentiality";
 import { useLang } from "@/lib/i18n";
 import type { Authority } from "@/lib/people";
@@ -79,6 +79,16 @@ export function TypeChip({ type, className }: { type: string; className?: string
   );
 }
 
+/** A name the companion proposed rather than one the person gave. */
+export function ProposedNameChip({ className }: { className?: string }) {
+  const lang = useLang();
+  return (
+    <span className={cn(BASE, "border-dashed border-border text-muted-foreground", className)}>
+      {lang === "zh" ? "同伴命名" : "Companion-proposed"}
+    </span>
+  );
+}
+
 /** A consent verdict: granted or revoked, in the shared words. */
 export function ConsentVerdictChip({ granted, className }: { granted: boolean; className?: string }) {
   const lang = useLang();
@@ -92,7 +102,7 @@ export function ConsentVerdictChip({ granted, className }: { granted: boolean; c
         className,
       )}
     >
-      {granted ? <ShieldAlert aria-hidden className="size-3" /> : <Lock aria-hidden className="size-3" />}
+      {granted ? <ShieldCheck aria-hidden className="size-3" /> : <ShieldX aria-hidden className="size-3" />}
       {granted ? (lang === "zh" ? "已授权" : "Granted") : lang === "zh" ? "已撤销" : "Revoked"}
     </span>
   );

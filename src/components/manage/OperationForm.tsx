@@ -96,7 +96,7 @@ export function OperationForm({ operation, runner, t, outcome, onOutcome }: Oper
       )}
       <div className="mt-3 flex items-center gap-2">
         <Button size="sm" onClick={run} disabled={current?.running}>
-          {current?.running ? <Loader2 aria-hidden className="animate-spin" /> : <Play aria-hidden />}
+          {current?.running ? <Loader2 aria-hidden className="animate-spin motion-reduce:animate-none" /> : <Play aria-hidden />}
           {current?.running ? t.running : t.run}
         </Button>
       </div>

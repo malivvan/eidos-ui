@@ -52,7 +52,7 @@ export function SharingPolicy({ data }: { data: PeopleData }) {
   };
 
   return (
-    <section id="sharing" className="mt-10 scroll-mt-20">
+    <section id="sharing" className="mt-8 scroll-mt-20">
       <header className="mb-3">
         <h2 className="text-sm font-semibold">{t.sharingTitle}</h2>
         <p className="mt-1 max-w-prose text-xs text-muted-foreground">{t.sharingDescription}</p>

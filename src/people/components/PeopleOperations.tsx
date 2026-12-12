@@ -20,7 +20,7 @@ export function PeopleOperations({ data }: { data: PeopleData }) {
   const available = data.schema?.available === true && operations.length > 0 && !data.errors.schema;
 
   return (
-    <details className="mt-6 rounded-xl border bg-card p-4">
+    <details className="mt-8 rounded-xl border bg-card p-4">
       <summary className="cursor-pointer text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
         {t.peopleOpsTitle}
       </summary>

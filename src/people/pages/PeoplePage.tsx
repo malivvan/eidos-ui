@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, RefreshCw, Search } from "lucide-react";
 import { Link, useSearchParams } from "react-router";
-import { AuthorityChip, GatedChip, KindChip, TypeChip } from "@/components/chips";
+import { AuthorityChip, GatedChip, KindChip, ProposedNameChip, TypeChip } from "@/components/chips";
 import { Empty, Page, PageHeader } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -203,11 +203,7 @@ function PeopleRoster({ data }: { data: PeopleData }) {
                           {t.unresolved}
                         </span>
                       )}
-                      {isProposedName(row.name) && (
-                        <span className="mt-0.5 ml-1 inline-block rounded-full border border-dashed px-1.5 text-[0.62rem] text-muted-foreground">
-                          {lang === "zh" ? "同伴命名" : "companion-named"}
-                        </span>
-                      )}
+                      {isProposedName(row.name) && <ProposedNameChip className="mt-0.5 ml-1" />}
                     </td>
                     <td className="hidden px-3 py-2 md:table-cell">
                       {row.type ? <TypeChip type={row.type} /> : <span className="text-muted-foreground">—</span>}

@@ -7,6 +7,7 @@ import {
   ConsentVerdictChip,
   GatedChip,
   KindChip,
+  ProposedNameChip,
   TypeChip,
 } from "@/components/chips";
 import { Empty, Page } from "@/components/page";
@@ -125,7 +126,7 @@ function EdgeEditor({ edge, row, data }: { edge: InterpersonalEdge; row: PersonR
   };
 
   return (
-    <article className="rounded-xl border bg-card p-3">
+    <article className="rounded-xl border bg-card p-4">
       <header className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
           <Link
@@ -260,7 +261,7 @@ function AddRelationship({ row, data }: { row: PersonRow; data: PeopleData }) {
     const target = other.trim();
     const value = Number(trust);
     if (!target || target === profileId) {
-      setError(t.otherPersonPlaceholder);
+      setError(t.otherPersonRequired);
       return;
     }
     if (!Number.isFinite(value) || value < 0 || value > 1) {
@@ -396,7 +397,7 @@ function MemoryCard({ memory, data }: { memory: ReviewMemory; data: PeopleData }
   };
 
   return (
-    <article className="rounded-xl border bg-card p-3">
+    <article className="rounded-xl border bg-card p-4">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
         <time dateTime={memory.timestamp || undefined}>{formatTimestamp(lang, memory.timestamp) || "—"}</time>
         <ConfidentialityChip
@@ -418,7 +419,7 @@ function MemoryCard({ memory, data }: { memory: ReviewMemory; data: PeopleData }
           aria-expanded={expanded}
           onClick={() => setExpanded((current) => !current)}
         >
-          {expanded ? (lang === "zh" ? "收起" : "Show less") : lang === "zh" ? "显示完整内容" : "Show full content"}
+          {expanded ? t.showLess : t.showMore}
         </Button>
       )}
       {memory.tags.length > 0 && (
@@ -518,11 +519,7 @@ export function PersonPage({ id, data }: { id: string; data: PeopleData }) {
               {row.type && <TypeChip type={row.type} />}
               <AuthorityChip authority={row.authority} />
               {row.gated && <GatedChip />}
-              {isProposedName(row.name) && (
-                <span className="rounded-full border border-dashed px-2 py-0.5 text-[0.68rem] text-muted-foreground">
-                  {t.companionProposed}
-                </span>
-              )}
+              {isProposedName(row.name) && <ProposedNameChip />}
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
               {row.kinds.length > 0 ? row.kinds.map((kind) => kindName(lang, kind)).join(" · ") : "—"}
@@ -546,7 +543,7 @@ export function PersonPage({ id, data }: { id: string; data: PeopleData }) {
         </div>
       </header>
 
-      <section className="mt-5 rounded-xl border bg-card p-4">
+      <section className="mt-6 rounded-xl border bg-card p-4">
         <h2 className="text-sm font-semibold">{t.identityTitle}</h2>
         <div className="mt-2 grid gap-3 sm:grid-cols-2">
           <label className="block min-w-0">
@@ -579,7 +576,7 @@ export function PersonPage({ id, data }: { id: string; data: PeopleData }) {
         ) : row.edges.length === 0 ? (
           <Note>{t.noRelationships}</Note>
         ) : (
-          <div className="mt-3 space-y-2">
+          <div className="mt-3 space-y-3">
             {row.edges.map((edge) => (
               <EdgeEditor key={`${edge.a}|${edge.b}`} edge={edge} row={row} data={data} />
             ))}
@@ -609,9 +606,7 @@ export function PersonPage({ id, data }: { id: string; data: PeopleData }) {
                     <span className="font-medium">{nameOf(other)}</span>
                     <span className="text-muted-foreground">
                       {" "}
-                      {isSubject
-                        ? lang === "zh" ? "获准获知" : "may be told about"
-                        : lang === "zh" ? "允许此人获知" : "allows this person to be told about"}
+                      {isSubject ? t.consentMayBeToldAbout : t.consentAllowsPerson}
                     </span>{" "}
                     <code className="rounded bg-muted/60 px-1.5 py-0.5 text-xs [overflow-wrap:anywhere]">{record.scope}</code>
                   </span>
@@ -658,7 +653,7 @@ export function PersonPage({ id, data }: { id: string; data: PeopleData }) {
             {t.noMemories} {t.noMemoriesHint}
           </Note>
         ) : (
-          <div className="mt-3 space-y-2">
+          <div className="mt-3 space-y-3">
             {memories.map((memory) => (
               <MemoryCard key={memory.id} memory={memory} data={data} />
             ))}

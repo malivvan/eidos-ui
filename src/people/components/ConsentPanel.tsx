@@ -54,7 +54,7 @@ function ConsentForm({ mode, data }: { mode: "grant" | "revoke"; data: PeopleDat
   };
 
   return (
-    <form className="rounded-xl border bg-card p-3" aria-busy={busy} onSubmit={submit}>
+    <form className="rounded-xl border bg-card p-4" aria-busy={busy} onSubmit={submit}>
       <h3 className="text-sm font-semibold">
         {mode === "grant" ? t.grantConsent : t.revokeConsent}
       </h3>
@@ -116,7 +116,7 @@ export function ConsentPanel({ data }: { data: PeopleData }) {
   const records: ConsentRecord[] = data.consents;
 
   return (
-    <section id="consent" className="mt-10 scroll-mt-20">
+    <section id="consent" className="mt-8 scroll-mt-20">
       <header className="mb-3">
         <h2 className="text-sm font-semibold">{t.consentPanelTitle}</h2>
         <p className="mt-1 max-w-prose text-xs text-muted-foreground">{t.consentPanelDescription}</p>
@@ -147,6 +147,7 @@ export function ConsentPanel({ data }: { data: PeopleData }) {
         ) : (
           <div className="overflow-x-auto rounded-xl border bg-card">
             <table className="w-full min-w-[36rem] text-sm">
+              <caption className="sr-only">{t.consentPanelTitle}</caption>
               <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
                 <tr>
                   <th scope="col" className="px-3 py-2 font-medium">{t.consentFormSubject}</th>

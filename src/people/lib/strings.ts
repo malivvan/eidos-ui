@@ -85,6 +85,7 @@ export interface PeopleText {
   addRelationshipDescription: string;
   otherPerson: string;
   otherPersonPlaceholder: string;
+  otherPersonRequired: string;
   declare: string;
   addRelationshipUnavailable: string;
 
@@ -93,6 +94,8 @@ export interface PeopleText {
   consentDescription: string;
   consentScope: string;
   consentVerdict: string;
+  consentMayBeToldAbout: string;
+  consentAllowsPerson: string;
   consentGranted: string;
   consentRevoked: string;
   consentDate: string;
@@ -128,6 +131,8 @@ export interface PeopleText {
   referencesConsent: string;
   saveReferences: string;
   savingReferences: string;
+  showMore: string;
+  showLess: string;
   referenceSaved: string;
   referenceLevelRequired: string;
 
@@ -257,6 +262,7 @@ export const PEOPLE_TEXT: Strings<PeopleText> = {
     addRelationshipDescription: "Records an operator-declared edge. Nothing is shared by declaring it.",
     otherPerson: "Other person (profile id)",
     otherPersonPlaceholder: "profile id",
+    otherPersonRequired: "Choose another person's profile id.",
     declare: "Declare",
     addRelationshipUnavailable: "This person has no profile id, so a new edge cannot be keyed to them here.",
 
@@ -265,6 +271,8 @@ export const PEOPLE_TEXT: Strings<PeopleText> = {
       "Every grant and revocation that names this person, read-only. Revocation is recorded in the consent panel on the roster.",
     consentScope: "Scope",
     consentVerdict: "Verdict",
+    consentMayBeToldAbout: "may be told about",
+    consentAllowsPerson: "allows this person to be told about",
     consentGranted: "Granted",
     consentRevoked: "Revoked",
     consentDate: "Recorded",
@@ -302,6 +310,8 @@ export const PEOPLE_TEXT: Strings<PeopleText> = {
     referencesConsent: "Requires explicit consent",
     saveReferences: "Save and classify",
     savingReferences: "Saving…",
+    showMore: "Show full content",
+    showLess: "Show less",
     referenceSaved: "Saved; the memory left the review queue.",
     referenceLevelRequired: "Choose a confidentiality level first.",
 
@@ -422,6 +432,7 @@ export const PEOPLE_TEXT: Strings<PeopleText> = {
     addRelationshipDescription: "记录一条由操作者声明的关系。声明本身不会分享任何内容。",
     otherPerson: "另一个人（联系人 ID）",
     otherPersonPlaceholder: "联系人 ID",
+    otherPersonRequired: "请选择另一个人的联系人 ID。",
     declare: "声明",
     addRelationshipUnavailable: "此人没有联系人 ID，无法在这里为它新建关系。",
 
@@ -429,6 +440,8 @@ export const PEOPLE_TEXT: Strings<PeopleText> = {
     consentDescription: "所有涉及此人的授权与撤销，只读。撤销在名册的同意面板中记录。",
     consentScope: "范围",
     consentVerdict: "结果",
+    consentMayBeToldAbout: "获准获知",
+    consentAllowsPerson: "允许此人获知",
     consentGranted: "已授权",
     consentRevoked: "已撤销",
     consentDate: "记录时间",
@@ -465,6 +478,8 @@ export const PEOPLE_TEXT: Strings<PeopleText> = {
     referencesConsent: "需要明确同意",
     saveReferences: "保存并分类",
     savingReferences: "正在保存…",
+    showMore: "显示完整内容",
+    showLess: "收起",
     referenceSaved: "已保存；该记忆已离开待分类队列。",
     referenceLevelRequired: "请先选择一个保密等级。",
 
