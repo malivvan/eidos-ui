@@ -51,6 +51,10 @@ export interface SettingsText {
   classify: string;
   classifying: string;
   levelRequired: string;
+  /** The header's remaining count. */
+  remaining: (n: number) => string;
+  /** The confirmation after one memory leaves the queue. */
+  classifiedNotice: (name: string, value: string) => string;
 }
 
 export const SETTINGS_TEXT: Strings<SettingsText> = {
@@ -94,6 +98,8 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
     classify: "Classify",
     classifying: "Classifying…",
     levelRequired: "Choose a confidentiality level first.",
+    remaining: (n) => `${n} ${n === 1 ? "memory" : "memories"} awaiting review`,
+    classifiedNotice: (name, value) => `Classified as ${name} · ${value}.`,
     groups: {
       identity: "Identity",
       memory: "Memory",
@@ -154,6 +160,8 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
     classify: "完成分类",
     classifying: "正在分类…",
     levelRequired: "请先选择一个保密等级。",
+    remaining: (n) => `${n} 条记忆待分类`,
+    classifiedNotice: (name, value) => `已分类为 ${name} · ${value}。`,
     groups: {
       identity: "身份",
       memory: "记忆",

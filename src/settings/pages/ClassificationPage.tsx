@@ -45,8 +45,10 @@ import { SETTINGS_TEXT } from "@settings/lib/strings";
 
 export function ClassificationPage() {
   const t = useText(SETTINGS_TEXT);
+  const lang = useLang();
   const [rows, setRows] = useState<ReviewMemory[] | null>(null);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -60,6 +62,17 @@ export function ClassificationPage() {
     return () => controller.abort();
   }, []);
 
+  /** A classified memory leaves the queue, and the header says what it became. */
+  const adopt = (id: string, confidentiality: number) => {
+    setRows((current) => (current ? current.filter((row) => row.id !== id) : current));
+    setNotice(
+      t.classifiedNotice(
+        confidentialityName(lang, confidentiality),
+        confidentialityNumber(confidentiality),
+      ),
+    );
+  };
+
   let body;
   if (error) {
     body = <Empty title={t.classificationError}>{error}</Empty>;
@@ -71,13 +84,7 @@ export function ClassificationPage() {
     body = (
       <div className="space-y-3">
         {rows.map((memory) => (
-          <ReviewCard
-            key={memory.id}
-            memory={memory}
-            onClassified={(id) =>
-              setRows((current) => (current ? current.filter((row) => row.id !== id) : current))
-            }
-          />
+          <ReviewCard key={memory.id} memory={memory} onClassified={adopt} />
         ))}
       </div>
     );
@@ -86,19 +93,40 @@ export function ClassificationPage() {
   return (
     <section>
       <header className="mb-4">
-        <h2 className="text-sm font-semibold">{t.classificationTitle}</h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 className="text-sm font-semibold">{t.classificationTitle}</h2>
+          {rows !== null && !error && (
+            <p className="text-xs font-medium tabular-nums text-muted-foreground">
+              {t.remaining(rows.length)}
+            </p>
+          )}
+        </div>
         <p className="mt-1 max-w-prose text-xs text-muted-foreground">{t.classificationDescription}</p>
         <div className="mt-2">
           <LevelScale />
         </div>
       </header>
+      {notice && (
+        <p
+          role="status"
+          className="mb-3 rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground"
+        >
+          {notice}
+        </p>
+      )}
       {body}
     </section>
   );
 }
 
 /** One memory: what it says, what it is tagged as, and the level it carries now. */
-function ReviewCard({ memory, onClassified }: { memory: ReviewMemory; onClassified: (id: string) => void }) {
+function ReviewCard({
+  memory,
+  onClassified,
+}: {
+  memory: ReviewMemory;
+  onClassified: (id: string, confidentiality: number) => void;
+}) {
   const t = useText(SETTINGS_TEXT);
   const lang = useLang();
   const [expanded, setExpanded] = useState(false);
@@ -133,7 +161,7 @@ function ReviewCard({ memory, onClassified }: { memory: ReviewMemory; onClassifi
       subjectRefs: parseSubjects(subjects),
       explicitConsentRequired: consent,
     })
-      .then(() => onClassified(memory.id))
+      .then(() => onClassified(memory.id, value))
       .catch((err: unknown) => setError(errorMessage(err)))
       .finally(() => {
         inFlight.current = false;
@@ -237,6 +265,9 @@ function ReviewCard({ memory, onClassified }: { memory: ReviewMemory; onClassifi
             value={subjects}
             placeholder={t.subjectsPlaceholder}
             disabled={busy}
+            autoComplete="off"
+            spellCheck={false}
+            enterKeyHint="done"
             onChange={(event) => setSubjects(event.target.value)}
           />
         </label>
@@ -248,7 +279,13 @@ function ReviewCard({ memory, onClassified }: { memory: ReviewMemory; onClassifi
           </label>
         </div>
 
-        <Button type="submit" size="sm" className="ml-auto" disabled={busy}>
+        <Button
+          type="submit"
+          size="sm"
+          className="ml-auto"
+          disabled={busy}
+          aria-label={`${t.classify}: ${memory.content.slice(0, 80)}`}
+        >
           {busy && <Loader2 aria-hidden className="animate-spin" />}
           {busy ? t.classifying : t.classify}
         </Button>
