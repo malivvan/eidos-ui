@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { classify, reviewQueue, type OperationRunner } from "./api";
-import { REVIEW_RESULT } from "./lib/classificationFixtures";
+import { REVIEW_RESULT } from "@/lib/classificationFixtures";
 
 // The calls below go through an injected runner instead of the network. The
 // runner is the same consoleApi.run the Settings forms use; what is pinned here

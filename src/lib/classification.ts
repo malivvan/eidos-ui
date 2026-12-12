@@ -2,18 +2,21 @@
 //
 // The queue is not a new API surface: it is two operations the host already
 // declares — `confidentiality.review` and `confidentiality.classify` — run
-// through the console's own `api/manage` endpoint (settings/api.ts). This module
+// through the console's own `api/manage` endpoint (lib/manage). This module
 // keeps the contract in one place: the memory JSON a review answers with, the
 // five level values the classifier accepts, and the small readings a row needs
-// (a readable timestamp, a short id, the review marker among its tags).
+// (a readable timestamp, a short id, the review marker among its tags). It lives
+// in the shared layer because the people view reads the same queue to show what
+// is known about a person.
 //
 // The JSON below mirrors `memory.Memory` in the eidos repository, whose values
 // `confidentiality.review` returns. This repository never reads that source —
 // the Go host embeds only the release zip — so the tests pin a local fixture of
-// the documented shape instead (settings/lib/classificationFixtures.ts).
+// the documented shape instead (lib/classificationFixtures.ts).
 
 import { confidentialityLevel, type ConfidentialityLevel } from "@/lib/confidentiality";
 import { localeOf, type Lang } from "@/lib/i18n";
+import { makeRunner, resultOf, type OperationRunner } from "@/lib/manage";
 
 /** The operation that lists memories still awaiting classification. */
 export const REVIEW_OPERATION = "confidentiality.review";
@@ -198,4 +201,31 @@ export function errorMessage(err: unknown): string {
 export function hasClassification(operations: readonly { id: string }[]): boolean {
   const ids = new Set(operations.map((operation) => operation.id));
   return ids.has(REVIEW_OPERATION) && ids.has(CLASSIFY_OPERATION);
+}
+
+/**
+ * The classification review queue through the operation runner. A result that
+ * is not a list is an error, not an empty queue. The runner names the page that
+ * asks, because settings and the people view are mounted at different paths.
+ */
+export async function reviewQueue(
+  o: { signal?: AbortSignal } = {},
+  run: OperationRunner = makeRunner("settings"),
+): Promise<ReviewMemory[]> {
+  const answer = await run(REVIEW_OPERATION, {}, o);
+  return reviewRows(resultOf(answer));
+}
+
+/**
+ * Classify one memory with `confidentiality.classify`. The argument names are
+ * the wire contract (`id`, `confidentiality`, `subject_refs`,
+ * `explicit_consent_required`) and are never renamed in the UI layer.
+ */
+export async function classify(
+  payload: ClassifyPayload,
+  o: { signal?: AbortSignal } = {},
+  run: OperationRunner = makeRunner("settings"),
+): Promise<unknown> {
+  const answer = await run(CLASSIFY_OPERATION, classifyArgs(payload), o);
+  return resultOf(answer);
 }

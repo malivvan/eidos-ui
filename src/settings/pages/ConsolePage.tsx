@@ -21,7 +21,7 @@ import { Empty, Page, PageHeader } from "@/components/page";
 import { useText } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { consoleApi, type ConsoleField, type ConsoleOperation, type ConsoleSchema } from "@settings/api";
-import { CLASSIFICATION_TAB, hasClassification } from "@settings/lib/classification";
+import { CLASSIFICATION_TAB, hasClassification } from "@/lib/classification";
 import { groupLabel, SETTINGS_TEXT } from "@settings/lib/strings";
 import { ClassificationPage } from "@settings/pages/ClassificationPage";
 

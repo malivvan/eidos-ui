@@ -40,7 +40,7 @@ import {
   shortId,
   subjectText,
   type ReviewMemory,
-} from "@settings/lib/classification";
+} from "@/lib/classification";
 import { SETTINGS_TEXT } from "@settings/lib/strings";
 
 export function ClassificationPage() {
