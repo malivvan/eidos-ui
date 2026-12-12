@@ -12,7 +12,8 @@
 // same memory.
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { Check, Copy, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { CopyButton } from "@/components/copy";
 import { ConfidentialityChip } from "@/components/chips";
 import { Empty } from "@/components/page";
 import { Button } from "@/components/ui/button";
@@ -223,7 +224,7 @@ function ReviewCard({
         <span className="font-mono" title={memory.id}>
           #{shortId(memory.id)}
         </span>
-        <CopyId id={memory.id} />
+        <CopyButton value={memory.id} label={t.copyId} copiedLabel={t.copied} />
       </div>
 
       <form
@@ -291,33 +292,6 @@ function ReviewCard({
         </p>
       )}
     </article>
-  );
-}
-
-/** Copies the full id while the card shows only a recognizable prefix. */
-function CopyId({ id }: { id: string }) {
-  const t = useText(SETTINGS_TEXT);
-  const [done, setDone] = useState(false);
-
-  useEffect(() => {
-    if (!done) return;
-    const timer = setTimeout(() => setDone(false), 1500);
-    return () => clearTimeout(timer);
-  }, [done]);
-
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon-xs"
-      aria-label={done ? t.copied : t.copyId}
-      title={id}
-      onClick={() => {
-        navigator.clipboard?.writeText(id).then(() => setDone(true), () => undefined);
-      }}
-    >
-      {done ? <Check aria-hidden /> : <Copy aria-hidden />}
-    </Button>
   );
 }
 

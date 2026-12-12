@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Check, ChevronDown, Copy } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { CopyButton } from "@/components/copy";
 import { OperationForm } from "@/components/manage/OperationForm";
 import { Empty } from "@/components/page";
 import { Button } from "@/components/ui/button";
@@ -18,23 +19,7 @@ import { MEMORY_TEXT, memoryTypeName, type MemoryText } from "@memory/lib/string
 import type { MemoryData } from "@memory/lib/useMemoryData";
 
 function CopyId({ id, t }: { id: string; t: MemoryText }) {
-  const [done, setDone] = useState(false);
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon-xs"
-      aria-label={done ? t.copied : t.copyId}
-      onClick={() => {
-        navigator.clipboard?.writeText(id).then(() => {
-          setDone(true);
-          setTimeout(() => setDone(false), 1500);
-        }, () => undefined);
-      }}
-    >
-      {done ? <Check aria-hidden /> : <Copy aria-hidden />}
-    </Button>
-  );
+  return <CopyButton value={id} label={t.copyId} copiedLabel={t.copied} />;
 }
 
 function PendingList({ rows, t, lang }: { rows: MemoryRecord[]; t: MemoryText; lang: "en" | "zh" }) {
