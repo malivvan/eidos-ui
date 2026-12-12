@@ -1,20 +1,23 @@
-// The settings console's four sections, and which host groups belong to each.
+// The settings console's three surviving sections, and which host groups belong
+// to each.
 //
 // The host still declares operations and their groups; this module is the one
 // place that says where a group is drawn and which operations have left the
 // console for a feature home. Nothing here validates or renames an operation:
-// the host's schema remains the contract, and a group this page does not know
-// falls into Memory rather than disappearing.
+// the host's schema remains the contract. Memory operations now belong to the
+// Memory page, and the old group links to them resolve to that page rather than
+// leaving an empty heading behind.
 
 import { CLASSIFICATION_TAB, CLASSIFY_OPERATION, REVIEW_OPERATION } from "@/lib/classification";
 import type { ConsoleOperation } from "@/lib/manage";
+import { isMemoryOperation } from "@/lib/memory";
 
-export type SettingsSection = "identity" | "sharing" | "memory" | "appearance";
+export type SettingsSection = "identity" | "sharing" | "appearance";
 
 /** The rail's order. */
-export const SETTINGS_SECTIONS: readonly SettingsSection[] = ["identity", "sharing", "memory", "appearance"];
+export const SETTINGS_SECTIONS: readonly SettingsSection[] = ["identity", "sharing", "appearance"];
 
-/** The groups that belong to Identity. Everything else but Sharing is Memory. */
+/** The groups that belong to Identity. Everything else but Sharing is configuration. */
 const IDENTITY_GROUPS = new Set(["identity", "models", "server", "settings", "system"]);
 
 /** The groups that belong to Sharing & Consent. */
@@ -22,11 +25,12 @@ const SHARING_GROUPS = new Set(["confidentiality", "consent", "sharing", "relati
 
 /**
  * Operations that left the console for their feature home. They are not
- * stubbed or linked here: the People view owns every one of them now.
+ * stubbed or linked here: the People and Memory pages own them now.
  *
  *   rel.*                       People operations / trust edges
  *   consent.*                   the consent panel on the People roster
  *   settings.save.sharing       the sharing-policy card on the People roster
+ *   memory.*, episode.*, ...    the Memory page (lib/memory's explicit id set)
  *
  * The whole `relationships` group is filtered even if a host renames an
  * operation, and the `Sharing` group is filtered because its only knob is the
@@ -59,6 +63,7 @@ export function isMovedOperation(operation: Pick<ConsoleOperation, "id" | "group
   const group = normalize(operation.group);
   if (MOVED_GROUPS.has(group)) return true;
   if (MOVED_OPERATION_IDS.has(operation.id)) return true;
+  if (isMemoryOperation(operation)) return true;
   return operation.id.startsWith("rel.") || operation.id.startsWith("consent.");
 }
 
@@ -67,18 +72,54 @@ export function visibleOperations(operations: readonly ConsoleOperation[]): Cons
   return operations.filter((operation) => !isMovedOperation(operation));
 }
 
-/** Which section a host group is drawn in. Unknown groups join Memory. */
+/** Which section a host group is drawn in. Unknown groups join Identity. */
 export function sectionOfGroup(group: string): SettingsSection {
   const key = normalize(group);
   if (IDENTITY_GROUPS.has(key)) return "identity";
   if (SHARING_GROUPS.has(key)) return "sharing";
-  return "memory";
+  return "identity";
+}
+
+// ---- old tabs that resolve to a moved page --------------------------------
+
+export type MovedTarget = "memory" | "people";
+
+/**
+ * The old group tabs whose operations moved. The host's memory groups are
+ * lower-case; the configuration groups "Memory & sessions", "Embeddings" and
+ * "Conflicts" stay in Settings, so this check is deliberately case-sensitive.
+ */
+const MOVED_MEMORY_KEYS = new Set([
+  "memory",
+  "episode",
+  "knowledge",
+  "opinion",
+  "behavior",
+  "conflicts",
+  "embeddings",
+  "reflect",
+  "cache",
+  "lifeboat",
+  "recovery",
+  "action-log",
+  "proactive",
+]);
+
+const MOVED_PEOPLE_KEYS = new Set(["relationships", "sharing", "Sharing", "consent"]);
+
+/** Where an old Settings tab now lives, or null when it is still a Settings tab. */
+export function movedTarget(key: string): MovedTarget | null {
+  const name = key.trim();
+  if (MOVED_MEMORY_KEYS.has(name)) return "memory";
+  if (MOVED_PEOPLE_KEYS.has(name)) return "people";
+  return null;
 }
 
 /** The section a deep link names: a section, a host group, or the queue's old tab. */
 export function sectionForKey(key: string): SettingsSection | null {
   const name = normalize(key);
   if (!name) return null;
+  if (movedTarget(key)) return null;
   if ((SETTINGS_SECTIONS as readonly string[]).includes(name)) return name as SettingsSection;
   if (name === CLASSIFICATION_TAB) return "sharing";
   return sectionOfGroup(name);
@@ -110,7 +151,7 @@ export function sectionsFor(
   operations: readonly ConsoleOperation[],
   options: SectionsOptions,
 ): SettingsSections {
-  const out: SettingsSections = { identity: [], sharing: [], memory: [], appearance: [] };
+  const out: SettingsSections = { identity: [], sharing: [], appearance: [] };
   const visible = visibleOperations(operations);
   const ordered: Array<{ group: string; operations: ConsoleOperation[] }> = [];
   const index = new Map<string, { group: string; operations: ConsoleOperation[] }>();

@@ -32,6 +32,12 @@ export interface SettingsText {
   sectionDescriptions: Record<SettingsSection, string>;
   sectionsNav: string;
   noOperationsInSection: string;
+  movedMemoryTitle: string;
+  movedMemoryBody: string;
+  openMemory: string;
+  movedPeopleTitle: string;
+  movedPeopleBody: string;
+  openPeople: string;
 
   /** The Appearance section, which is page-owned rather than a host group. */
   appearanceTitle: string;
@@ -95,17 +101,23 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
     sections: {
       identity: "Identity",
       sharing: "Sharing & Consent",
-      memory: "Memory",
       appearance: "Appearance",
     },
     sectionDescriptions: {
-      identity: "Who the companion is and what it talks to.",
+      identity: "Who the companion is, what it talks to, and how it runs.",
       sharing: "What a memory is worth and when explicit consent is required.",
-      memory: "What it remembers, how it behaves, and the passes that keep it current.",
       appearance: "How the pages look and which language they speak.",
     },
     sectionsNav: "Settings sections",
     noOperationsInSection: "This section has no operations on this host.",
+    movedMemoryTitle: "This section moved to Memory",
+    movedMemoryBody:
+      "The memory, episode, knowledge, conflict, behavior and companion-state operations now live on the Memory page. The old tab is kept only to land you there.",
+    openMemory: "Open Memory",
+    movedPeopleTitle: "This section moved to People",
+    movedPeopleBody:
+      "Relationship edges, consent records and the interpersonal sharing policy now live on the People view. The old tab is kept only to land you there.",
+    openPeople: "Open People",
     appearanceTitle: "Appearance",
     appearanceDescription: "The same theme and language choices as the top bar, saved for every page.",
     appearanceNote: "Choosing here is the same choice as the top bar; it is kept under the shared keys and applied before the next page paints.",
@@ -183,17 +195,22 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
     sections: {
       identity: "身份",
       sharing: "分享与同意",
-      memory: "记忆",
       appearance: "外观",
     },
     sectionDescriptions: {
-      identity: "同伴是谁，以及它在和什么对话。",
+      identity: "同伴是谁、它在和什么对话，以及它如何运行。",
       sharing: "记忆值多少，以及何时需要明确同意。",
-      memory: "它记得什么、如何行动，以及维持这些内容的周期性任务。",
       appearance: "页面的外观和语言。",
     },
     sectionsNav: "设置分区",
     noOperationsInSection: "此宿主在此分区没有操作。",
+    movedMemoryTitle: "此分区已移到记忆页面",
+    movedMemoryBody:
+      "记忆、经历、知识、冲突、行为和同伴状态操作现在位于记忆页面。旧标签仅用于把你带到那里。",
+    openMemory: "打开记忆",
+    movedPeopleTitle: "此分区已移到人物页面",
+    movedPeopleBody: "人际关系、同意记录和人际分享策略现在位于人物页面。旧标签仅用于把你带到那里。",
+    openPeople: "打开人物",
     appearanceTitle: "外观",
     appearanceDescription: "与顶栏相同的主题和语言选择，对所有页面生效。",
     appearanceNote: "在这里选择与顶栏是同一个选择；它保存在共享键中，并在下一个页面绘制前应用。",
