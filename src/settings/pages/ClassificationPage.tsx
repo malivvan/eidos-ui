@@ -11,11 +11,15 @@
 // so a card says the same thing here that any other page would say about the
 // same memory.
 
-import { useEffect, useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { Check, Copy, Loader2 } from "lucide-react";
 import { Empty } from "@/components/page";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import {
+  CLASSIFICATION_LEVELS,
   CONFIDENTIALITY_LEVELS,
   confidentialityLevel,
   confidentialityName,
@@ -24,13 +28,17 @@ import {
 import { isAbort } from "@/lib/client";
 import { useLang, useText } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { reviewQueue } from "@settings/api";
+import { classify, reviewQueue } from "@settings/api";
 import {
   contentNeedsExpansion,
+  currentLevel,
   errorMessage,
   formatTimestamp,
   isReviewTag,
+  levelValue,
+  parseSubjects,
   shortId,
+  subjectText,
   type ReviewMemory,
 } from "@settings/lib/classification";
 import { SETTINGS_TEXT } from "@settings/lib/strings";
@@ -63,7 +71,13 @@ export function ClassificationPage() {
     body = (
       <div className="space-y-3">
         {rows.map((memory) => (
-          <ReviewCard key={memory.id} memory={memory} />
+          <ReviewCard
+            key={memory.id}
+            memory={memory}
+            onClassified={(id) =>
+              setRows((current) => (current ? current.filter((row) => row.id !== id) : current))
+            }
+          />
         ))}
       </div>
     );
@@ -84,13 +98,48 @@ export function ClassificationPage() {
 }
 
 /** One memory: what it says, what it is tagged as, and the level it carries now. */
-function ReviewCard({ memory }: { memory: ReviewMemory }) {
+function ReviewCard({ memory, onClassified }: { memory: ReviewMemory; onClassified: (id: string) => void }) {
   const t = useText(SETTINGS_TEXT);
   const lang = useLang();
   const [expanded, setExpanded] = useState(false);
   const long = contentNeedsExpansion(memory.content);
   const level = confidentialityLevel(memory.confidentiality);
   const unset = level.key === "unset";
+
+  const consentId = useId();
+  const [levelChoice, setLevelChoice] = useState(() => currentLevel(memory));
+  const [subjects, setSubjects] = useState(() => subjectText(memory.subjectRefs));
+  const [consent, setConsent] = useState(memory.explicitConsentRequired);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  // A state flag is one render behind a fast second click; the ref is the guard
+  // that makes double-submit impossible.
+  const inFlight = useRef(false);
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (inFlight.current) return;
+    const value = levelValue(levelChoice);
+    if (value === undefined) {
+      setError(t.levelRequired);
+      return;
+    }
+    inFlight.current = true;
+    setBusy(true);
+    setError("");
+    classify({
+      id: memory.id,
+      confidentiality: value,
+      subjectRefs: parseSubjects(subjects),
+      explicitConsentRequired: consent,
+    })
+      .then(() => onClassified(memory.id))
+      .catch((err: unknown) => setError(errorMessage(err)))
+      .finally(() => {
+        inFlight.current = false;
+        setBusy(false);
+      });
+  };
 
   return (
     <article className="rounded-xl border bg-card p-4">
@@ -157,6 +206,62 @@ function ReviewCard({ memory }: { memory: ReviewMemory }) {
         </span>
         <CopyId id={memory.id} />
       </div>
+
+      <form
+        className="mt-4 flex flex-wrap items-end gap-x-3 gap-y-2 border-t pt-3"
+        aria-busy={busy}
+        onSubmit={submit}
+      >
+        <label className="w-40 min-w-0">
+          <span className="mb-1 block text-xs font-medium text-muted-foreground">
+            {t.level}
+            <span className="ml-1 text-destructive">*</span>
+          </span>
+          <Select value={levelChoice} onValueChange={setLevelChoice} disabled={busy}>
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder={t.levelPlaceholder} />
+            </SelectTrigger>
+            <SelectContent>
+              {CLASSIFICATION_LEVELS.map((item) => (
+                <SelectItem key={item.key} value={String(item.value)}>
+                  {`${confidentialityName(lang, item.value)} · ${item.value}`}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </label>
+
+        <label className="min-w-48 flex-[2]">
+          <span className="mb-1 block text-xs font-medium text-muted-foreground">{t.subjects}</span>
+          <Input
+            value={subjects}
+            placeholder={t.subjectsPlaceholder}
+            disabled={busy}
+            onChange={(event) => setSubjects(event.target.value)}
+          />
+        </label>
+
+        <div className="flex h-8 items-center gap-2">
+          <Switch id={consentId} checked={consent} disabled={busy} onCheckedChange={setConsent} />
+          <label htmlFor={consentId} className="text-xs text-muted-foreground">
+            {t.consent}
+          </label>
+        </div>
+
+        <Button type="submit" size="sm" className="ml-auto" disabled={busy}>
+          {busy && <Loader2 aria-hidden className="animate-spin" />}
+          {busy ? t.classifying : t.classify}
+        </Button>
+      </form>
+
+      {error && (
+        <p
+          role="alert"
+          className="mt-2 rounded-lg border border-destructive/40 bg-destructive/5 p-2.5 text-xs text-destructive"
+        >
+          {error}
+        </p>
+      )}
     </article>
   );
 }

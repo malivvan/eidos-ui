@@ -41,6 +41,16 @@ export interface SettingsText {
   copied: string;
   showMore: string;
   showLess: string;
+
+  /** The one-row form. */
+  level: string;
+  levelPlaceholder: string;
+  subjects: string;
+  subjectsPlaceholder: string;
+  consent: string;
+  classify: string;
+  classifying: string;
+  levelRequired: string;
 }
 
 export const SETTINGS_TEXT: Strings<SettingsText> = {
@@ -76,6 +86,14 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
     copied: "Copied",
     showMore: "Show full content",
     showLess: "Show less",
+    level: "Confidentiality",
+    levelPlaceholder: "Choose a level",
+    subjects: "People this is about",
+    subjectsPlaceholder: "profile ids, comma separated",
+    consent: "Requires explicit consent",
+    classify: "Classify",
+    classifying: "Classifying…",
+    levelRequired: "Choose a confidentiality level first.",
     groups: {
       identity: "Identity",
       memory: "Memory",
@@ -128,6 +146,14 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
     copied: "已复制",
     showMore: "显示完整内容",
     showLess: "收起",
+    level: "保密等级",
+    levelPlaceholder: "选择等级",
+    subjects: "相关的联系人",
+    subjectsPlaceholder: "联系人 ID，逗号分隔",
+    consent: "需要明确同意",
+    classify: "完成分类",
+    classifying: "正在分类…",
+    levelRequired: "请先选择一个保密等级。",
     groups: {
       identity: "身份",
       memory: "记忆",
