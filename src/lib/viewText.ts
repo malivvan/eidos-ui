@@ -13,7 +13,9 @@ export interface ViewText {
   /** The points of the frame (lib/frame), named as the bar shows them. */
   chat: string;
   cortex: string;
+  memory: string;
   people: string;
+  ontology: string;
   settings: string;
   tools: string;
 
@@ -38,7 +40,9 @@ export const VIEW_TEXT: Strings<ViewText> = {
   en: {
     chat: "Chat",
     cortex: "Cortex",
+    memory: "Memory",
     people: "People",
+    ontology: "Ontology",
     settings: "Settings",
     tools: "Tools",
 
@@ -57,7 +61,9 @@ export const VIEW_TEXT: Strings<ViewText> = {
   zh: {
     chat: "对话",
     cortex: "图谱",
+    memory: "记忆",
     people: "人物",
+    ontology: "本体",
     settings: "设置",
     tools: "工具",
 

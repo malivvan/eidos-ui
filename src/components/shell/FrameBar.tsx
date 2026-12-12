@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Brain, Menu, MessageCircle, SlidersHorizontal, Users, Wrench, type LucideIcon } from "lucide-react";
+import { Brain, Database, Menu, MessageCircle, Network, SlidersHorizontal, Users, Wrench, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { frameDestinations, type FramePage } from "@/lib/frame";
@@ -13,12 +13,12 @@ import { Wordmark } from "./Wordmark";
 /**
  * The top bar every page of the frame draws.
  *
- * eidos has three pages a person moves between: the cortex view (a reading of
- * the brain), the settings console (every operation that changes it) and the
- * tools page (what the agent can call, and its MCP servers). They are separate
- * apps, each with a router of its own, so the bar that names them and lets a
- * reader cross between them is the shared layer's — one bar, one set of words,
- * one place where the links are resolved.
+ * eidos has seven pages a person moves between: the chat, the cortex view (a
+ * reading of the brain), the memory browser, the people view, the ontology
+ * page, the settings console and the tools page. They are separate apps, each
+ * with a router of its own, so the bar that names them and lets a reader cross
+ * between them is the shared layer's — one bar, one set of words, one place
+ * where the links are resolved.
  *
  * A page may add its own controls (the cortex view's counts) and its own menu
  * rows (its six views): everything else — the brand, the three points, the
@@ -69,7 +69,9 @@ const rowCurrent = "bg-accent text-accent-foreground";
 const ICONS: Record<FramePage, LucideIcon> = {
   chat: MessageCircle,
   cortex: Brain,
+  memory: Database,
   people: Users,
+  ontology: Network,
   settings: SlidersHorizontal,
   tools: Wrench,
 };

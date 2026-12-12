@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- The memory page is mounted at /memory/ and resolves everything it loads
+         and every URL it fetches against that path (Vite's relative base, and
+         lib/client's apiUrl against document.baseURI). It has no <base> tag to
+         rewrite: a page always answers with its trailing slash. -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex" />
+    <title>eidos — memory</title>
+    <link rel="icon" type="image/svg+xml" href="/src/assets/favicon.svg" />
+    <script>
+      // The shared theme and language rule (src/lib/theme.ts, src/lib/i18n.ts).
+      (function () {
+        var mode = "light";
+        try {
+          var q = new URLSearchParams(location.search).get("mode");
+          var s = localStorage.getItem("cortex.view.mode") || localStorage.getItem("cortex.liveview.mode");
+          var pick = q || s;
+          if (pick === "dark" || pick === "auto" || pick === "light") mode = pick;
+        } catch (e) {}
+        var dark = mode === "dark" || (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.classList.add("dark");
+        var lang = "";
+        try {
+          var saved = localStorage.getItem("cortex.view.lang") || localStorage.getItem("cortex.liveview.lang");
+          lang = new URLSearchParams(location.search).get("lang") || (saved === "en" || saved === "zh" ? saved : "");
+        } catch (e) {}
+        lang = lang || navigator.language || "en";
+        document.documentElement.lang = lang.toLowerCase().indexOf("zh") === 0 ? "zh-CN" : "en";
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/memory/main.tsx"></script>
+  </body>
+</html>

@@ -1,14 +1,14 @@
 // The frame's pages, and where one page reaches another.
 //
-// Every page of eidos's frame — the cortex view, the settings console and the
-// tools page — is a page of its own, mounted side by side (`/cortex/`,
-// `/settings/`, `/tools/`). So the top bar names them all, and each page links
+// Every page of eidos's frame — the cortex view, the memory browser, the people
+// view, the ontology page, the settings console and the tools page — is a page
+// of its own, mounted side by side. So the top bar names them all, and each page links
 // to the others with a path relative to its own mount: `./` is the page itself,
 // `../<other>/` is a sibling. Nothing here hard-codes the root, so a host
 // serving the pages under a prefix gets the same bar working unchanged.
 
 /** Which of the frame's pages a bar belongs to. */
-export type FramePage = "chat" | "cortex" | "people" | "tools" | "settings";
+export type FramePage = "chat" | "cortex" | "memory" | "people" | "ontology" | "tools" | "settings";
 
 export interface FrameDestination {
   /** The page, also the key its label is kept under (lib/viewText). */
@@ -20,11 +20,12 @@ export interface FrameDestination {
 }
 
 /**
- * The frame's pages, in the bar's order: the conversation, the brain, the people
- * it knows, its tools, its console. The chat draws no bar of its own, but every
- * framed page names it first so the conversation is always one step away.
+ * The frame's pages, in the bar's order: the conversation, the brain, its
+ * memory, the people it knows, its ontology, its tools, its console. The chat
+ * draws no bar of its own, but every framed page names it first so the
+ * conversation is always one step away.
  */
-const PAGES: readonly FramePage[] = ["chat", "cortex", "people", "tools", "settings"];
+const PAGES: readonly FramePage[] = ["chat", "cortex", "memory", "people", "ontology", "tools", "settings"];
 
 /**
  * Where a destination sits relative to the page drawing it.

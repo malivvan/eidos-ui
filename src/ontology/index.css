@@ -1,0 +1,8 @@
+/*
+ * The ontology page's stylesheet.
+ *
+ * The theme is the shared one (../index.css): the same palette, type and radii
+ * as every other page. This file exists for anything the ontology page needs
+ * that the others must not have.
+ */
+@import "../index.css";
