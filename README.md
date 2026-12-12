@@ -21,16 +21,19 @@ no copy of this source: it embeds the release zip, in
 | `people.html` | `people` | `/people/` | the people view: the roster of people the graph knows, their interpersonal trust edges, consent records, the sharing policy and the memories that mention them; a person's page is `?id=<node or profile key>` |
 | `ontology.html` | `ontology` | `/ontology/` | the ontology page: the declared model and its versions, plus the graph's instances grouped by type; the old entity view lives here and each instance links into the Cortex inspector |
 | `tools.html` | `tools` | `/tools/` | the tools page: the agent's builtin tool catalog, every configured MCP server with its running state, and Add / Remove / Test connection |
-| `settings.html` | `settings` | `/settings/` | the settings console: the host's operations in three sections (Identity, Sharing & Consent, Appearance), plus the classification review queue; interpersonal operations live in People and memory operations live in Memory |
+| `settings.html` | `settings` | `/settings/` | the settings console: the host's operations in four sections (Identity, Sharing & Consent, Appearance, Destructive Actions), plus the classification review queue; interpersonal operations live in People and memory operations live in Memory, and every operation that removes data is run from Destructive Actions |
 
 The cortex view's five readings are Graph (the default), Changes, Activity,
 Recalls and Analysis; the ontology and entity views are a top-level page now.
 The memory page has Browse, Search, Write and Curation; the ontology page has
 Model, Instances and Versions, with a plain-language guide above them. The
-settings console adds one view that is not a host group: **Classification**
-(`?tab=classification`) reads `confidentiality.review` and classifies one memory
-per card through `confidentiality.classify`. The top bar names the pages in one
-order — Chat, Cortex, Memory, People, Ontology, Tools, Settings — and links
+settings console adds two surfaces that are not host groups:
+**Classification** (`?tab=classification`) reads `confidentiality.review` and
+classifies one memory per card through `confidentiality.classify`; **Destructive
+Actions** (`?tab=destructive`) collects every operation whose effect removes or
+irreversibly overwrites data, each behind friction scaled to its blast radius —
+a plain yes-popup for a small or rebuildable blast radius, a typed challenge for
+a large or blind one. The top bar names the pages in one order — Chat, Cortex, Memory, People, Ontology, Tools, Settings — and links
 between them with paths relative to each page's mount; the chat draws no bar
 itself. Below 1280px the cortex view's view bar collapses into the top bar's menu.
 

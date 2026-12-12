@@ -6,6 +6,17 @@ import type { SettingsSection } from "./sections";
 // (an operation's Group, sent as it is), and every operation's label and help are
 // the host's too. What is translated here is the frame around them.
 
+/** The Destructive Actions section's copy, kept beside the rest of the console's. */
+export interface DestructiveText {
+  policyTitle: string;
+  policyBody: string;
+  tiersTitle: string;
+  tierConfirm: string;
+  tierChallenge: string;
+  none: string;
+  policyNote: string;
+}
+
 export interface SettingsText {
   title: string;
   description: string;
@@ -38,6 +49,9 @@ export interface SettingsText {
   movedPeopleTitle: string;
   movedPeopleBody: string;
   openPeople: string;
+
+  /** Destructive Actions: the section, its policy, and the tier names it explains. */
+  destructive: DestructiveText;
 
   /** The Appearance section, which is page-owned rather than a host group. */
   appearanceTitle: string;
@@ -102,11 +116,13 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
       identity: "Identity",
       sharing: "Sharing & Consent",
       appearance: "Appearance",
+      destructive: "Destructive Actions",
     },
     sectionDescriptions: {
       identity: "Who the companion is, what it talks to, and how it runs.",
       sharing: "What a memory is worth and when explicit consent is required.",
       appearance: "How the pages look and which language they speak.",
+      destructive: "Operations that remove data, each behind the friction its blast radius deserves.",
     },
     sectionsNav: "Settings sections",
     noOperationsInSection: "This section has no operations on this host.",
@@ -118,6 +134,19 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
     movedPeopleBody:
       "Relationship edges, consent records and the interpersonal sharing policy now live on the People view. The old tab is kept only to land you there.",
     openPeople: "Open People",
+    destructive: {
+      policyTitle: "What lives here",
+      policyBody:
+        "Anything that removes data, or overwrites it so the earlier version is gone, is run from this section only. Reads and ordinary writes stay on the page they belong to, and nothing here is a second copy of a control that lives elsewhere.",
+      tiersTitle: "Two levels of friction",
+      tierConfirm:
+        "A plain yes-popup. The blast radius is small or the data can be rebuilt, so one deliberate confirmation is the whole cost.",
+      tierChallenge:
+        "A typed challenge. The scope is large or blind, so the action stays disabled until you reproduce the phrase it asks for.",
+      none: "This host offers no destructive operation.",
+      policyNote:
+        "The host still owns every rule, cap and confirmation. This section chooses only where the control is drawn and how much friction it asks for before running.",
+    },
     appearanceTitle: "Appearance",
     appearanceDescription: "The same theme and language choices as the top bar, saved for every page.",
     appearanceNote: "Choosing here is the same choice as the top bar; it is kept under the shared keys and applied before the next page paints.",
@@ -196,11 +225,13 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
       identity: "身份",
       sharing: "分享与同意",
       appearance: "外观",
+      destructive: "破坏性操作",
     },
     sectionDescriptions: {
       identity: "同伴是谁、它在和什么对话，以及它如何运行。",
       sharing: "记忆值多少，以及何时需要明确同意。",
       appearance: "页面的外观和语言。",
+      destructive: "会移除数据的操作，每项都按其影响范围设置阻力。",
     },
     sectionsNav: "设置分区",
     noOperationsInSection: "此宿主在此分区没有操作。",
@@ -211,6 +242,16 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
     movedPeopleTitle: "此分区已移到人物页面",
     movedPeopleBody: "人际关系、同意记录和人际分享策略现在位于人物页面。旧标签仅用于把你带到那里。",
     openPeople: "打开人物",
+    destructive: {
+      policyTitle: "这里有什么",
+      policyBody:
+        "任何会移除数据、或覆盖到旧版本不复存在的操作，都只在这个分区运行。读取和普通写入留在各自所属的页面；这里不会重复别处已有的控件。",
+      tiersTitle: "两级阻力",
+      tierConfirm: "普通的确认弹窗。影响范围小，或数据可以重建，因此一次明确的确认就是全部代价。",
+      tierChallenge: "输入式挑战。影响范围大或不可预知，因此必须照抄它要求的短语，操作才会解锁。",
+      none: "此宿主没有提供破坏性操作。",
+      policyNote: "规则、上限与确认始终由宿主掌握。这个分区只决定控件画在哪里，以及运行前要求多少阻力。",
+    },
     appearanceTitle: "外观",
     appearanceDescription: "与顶栏相同的主题和语言选择，对所有页面生效。",
     appearanceNote: "在这里选择与顶栏是同一个选择；它保存在共享键中，并在下一个页面绘制前应用。",

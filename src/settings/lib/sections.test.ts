@@ -8,6 +8,7 @@ import {
   sectionForKey,
   sectionOfGroup,
   sectionsFor,
+  SETTINGS_SECTIONS,
   visibleOperations,
 } from "./sections";
 
@@ -60,7 +61,11 @@ describe("what left the console", () => {
 });
 
 describe("section placement", () => {
-  it("places the host's groups in the three surviving sections", () => {
+  it("names the four sections in rail order, Destructive Actions last", () => {
+    expect(SETTINGS_SECTIONS).toEqual(["identity", "sharing", "appearance", "destructive"]);
+  });
+
+  it("places the host's groups in the three configuration sections", () => {
     expect(sectionOfGroup("identity")).toBe("identity");
     expect(sectionOfGroup("Models")).toBe("identity");
     expect(sectionOfGroup("Server")).toBe("identity");
@@ -90,6 +95,7 @@ describe("section placement", () => {
     expect(sectionForKey("identity")).toBe("identity");
     expect(sectionForKey("classification")).toBe("sharing");
     expect(sectionForKey("appearance")).toBe("appearance");
+    expect(sectionForKey("destructive")).toBe("destructive");
     expect(sectionForKey("memory")).toBeNull();
     expect(sectionForKey("relationships")).toBeNull();
     expect(sectionForKey("")).toBeNull();
@@ -141,6 +147,9 @@ describe("the section contents", () => {
 
   it("opens the first section with content, falling back to appearance", () => {
     expect(firstSectionWithContent(sectionsFor(HOST, { classification: true }))).toBe("identity");
+    // Appearance always has the theme and language controls, so it is chosen
+    // before the destructive section even when that one is populated.
+    expect(sectionsFor(HOST, { classification: false }).destructive).toEqual([]);
     const onlyMemory = sectionsFor([op("memory.remember", "memory")], { classification: false });
     expect(firstSectionWithContent(onlyMemory)).toBe("appearance");
     expect(firstSectionWithContent(sectionsFor([], { classification: false }))).toBe("appearance");

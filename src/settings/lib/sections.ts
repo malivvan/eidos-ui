@@ -1,21 +1,31 @@
-// The settings console's three surviving sections, and which host groups belong
-// to each.
+// The settings console's four sections, and which host groups belong to each.
 //
 // The host still declares operations and their groups; this module is the one
 // place that says where a group is drawn and which operations have left the
 // console for a feature home. Nothing here validates or renames an operation:
-// the host's schema remains the contract. Memory operations now belong to the
+// the host's schema remains the contract. Memory operations belong to the
 // Memory page, and the old group links to them resolve to that page rather than
 // leaving an empty heading behind.
+//
+// Destructive Actions is the one section that is not a host group: it collects
+// every operation whose effect removes or irreversibly overwrites data, wherever
+// the host lists it (lib/destructive is the list). An ordinary form never draws
+// those operations, so they exist in exactly one place.
 
 import { CLASSIFICATION_TAB, CLASSIFY_OPERATION, REVIEW_OPERATION } from "@/lib/classification";
+import { DESTRUCTIVE_GROUP, partitionDestructive } from "@/lib/destructive";
 import type { ConsoleOperation } from "@/lib/manage";
 import { isMemoryOperation } from "@/lib/memory";
 
-export type SettingsSection = "identity" | "sharing" | "appearance";
+export type SettingsSection = "identity" | "sharing" | "appearance" | "destructive";
 
-/** The rail's order. */
-export const SETTINGS_SECTIONS: readonly SettingsSection[] = ["identity", "sharing", "appearance"];
+/** The rail's order: configuration, then what is protected. */
+export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
+  "identity",
+  "sharing",
+  "appearance",
+  "destructive",
+];
 
 /** The groups that belong to Identity. Everything else but Sharing is configuration. */
 const IDENTITY_GROUPS = new Set(["identity", "models", "server", "settings", "system"]);
@@ -151,12 +161,21 @@ export function sectionsFor(
   operations: readonly ConsoleOperation[],
   options: SectionsOptions,
 ): SettingsSections {
-  const out: SettingsSections = { identity: [], sharing: [], appearance: [] };
+  const out: SettingsSections = { identity: [], sharing: [], appearance: [], destructive: [] };
   const visible = visibleOperations(operations);
+
+  // Destructive operations are drawn by the page-owned Destructive Actions
+  // controls, never by the generic form: one block, in the host's order, in the
+  // section that owns the friction.
+  const split = partitionDestructive(visible);
+  if (split.destructive.length > 0) {
+    out.destructive.push({ group: DESTRUCTIVE_GROUP, operations: split.destructive });
+  }
+
   const ordered: Array<{ group: string; operations: ConsoleOperation[] }> = [];
   const index = new Map<string, { group: string; operations: ConsoleOperation[] }>();
 
-  for (const operation of visible) {
+  for (const operation of split.rest) {
     const group = operation.group || "other";
     let block = index.get(group);
     if (!block) {
