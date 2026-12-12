@@ -13,7 +13,7 @@
 // those operations, so they exist in exactly one place.
 
 import { CLASSIFICATION_TAB, CLASSIFY_OPERATION, REVIEW_OPERATION } from "@/lib/classification";
-import { DESTRUCTIVE_GROUP, partitionDestructive } from "@/lib/destructive";
+import { DESTRUCTIVE_GROUP, isRemovedOperation, partitionDestructive } from "@/lib/destructive";
 import type { ConsoleOperation } from "@/lib/manage";
 import { isMemoryOperation } from "@/lib/memory";
 
@@ -77,9 +77,13 @@ export function isMovedOperation(operation: Pick<ConsoleOperation, "id" | "group
   return operation.id.startsWith("rel.") || operation.id.startsWith("consent.");
 }
 
-/** The operations the console still owns, in the host's order. */
+/**
+ * The operations the console still owns, in the host's order. A deliberate
+ * policy removal (lib/destructive's REMOVED_OPERATION_IDS) is filtered here too:
+ * it is drawn nowhere, not moved somewhere.
+ */
 export function visibleOperations(operations: readonly ConsoleOperation[]): ConsoleOperation[] {
-  return operations.filter((operation) => !isMovedOperation(operation));
+  return operations.filter((operation) => !isRemovedOperation(operation.id) && !isMovedOperation(operation));
 }
 
 /** Which section a host group is drawn in. Unknown groups join Identity. */

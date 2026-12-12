@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { ConsoleOperation } from "@/lib/manage";
 import {
   CHALLENGE_WORDS,
+  CURATE_PHRASE,
   challengeFor,
   DESTRUCTIVE_GROUP,
   DESTRUCTIVE_RULES,
@@ -14,6 +15,9 @@ import {
   missingDestructiveOperations,
   normalizePhrase,
   partitionDestructive,
+  phraseFromValues,
+  REMOVED_OPERATION_IDS,
+  isRemovedOperation,
   uuidIssue,
 } from "./destructive";
 
@@ -100,6 +104,61 @@ describe("which operations are destructive, and at what friction", () => {
     ]);
     expect(split.rest.map((operation) => operation.id)).toEqual(["memory.remember", "memory.update"]);
     expect(partitionDestructive([])).toEqual({ destructive: [], rest: [] });
+  });
+});
+
+describe("the operations this release deliberately does not offer", () => {
+  it("names memory.clear and memory.prune and nothing else", () => {
+    expect([...REMOVED_OPERATION_IDS].sort()).toEqual(["memory.clear", "memory.prune"]);
+    expect(isRemovedOperation("memory.clear")).toBe(true);
+    expect(isRemovedOperation("memory.prune")).toBe(true);
+    expect(isRemovedOperation("memory.delete")).toBe(false);
+    expect(isRemovedOperation("memory.remember")).toBe(false);
+  });
+});
+
+describe("the phrase a form's own values arm", () => {
+  const behaviorRemove: ConsoleOperation = {
+    id: "behavior.remove",
+    group: "behavior",
+    label: "Remove",
+    fields: [{ name: "key", label: "Key", type: "text" }],
+  };
+  const behaviorRemoveParam: ConsoleOperation = {
+    id: "behavior.remove-param",
+    group: "behavior",
+    label: "Remove parameter",
+    fields: [
+      { name: "key", label: "Key", type: "text" },
+      { name: "param", label: "Parameter", type: "text" },
+    ],
+  };
+
+  it("asks for the key, and for the key plus the parameter", () => {
+    expect(phraseFromValues(behaviorRemove, { key: "bedtime" })).toBe("bedtime");
+    expect(phraseFromValues(behaviorRemoveParam, { key: "bedtime", param: "hour" })).toBe("bedtime hour");
+  });
+
+  it("normalizes whitespace and ignores empty values and configuration booleans", () => {
+    expect(phraseFromValues(behaviorRemoveParam, { key: "  bedtime ", param: "\u00a0hour " })).toBe("bedtime hour");
+    expect(phraseFromValues(behaviorRemoveParam, { key: "bedtime", param: "" })).toBe("bedtime");
+    expect(phraseFromValues(behaviorRemove, { key: "" })).toBe("");
+    const withFlag: ConsoleOperation = {
+      id: "behavior.remove",
+      group: "behavior",
+      label: "Remove",
+      fields: [
+        { name: "key", label: "Key", type: "text" },
+        { name: "dry_run", label: "Dry run", type: "bool" },
+      ],
+    };
+    expect(phraseFromValues(withFlag, { key: "bedtime", dry_run: true })).toBe("bedtime");
+  });
+
+  it("keeps the curate word separate from the values", () => {
+    expect(CURATE_PHRASE).toBe("CURATE");
+    expect(meetsChallenge("curate", CURATE_PHRASE)).toBe(true);
+    expect(meetsChallenge("CURAT", CURATE_PHRASE)).toBe(false);
   });
 });
 

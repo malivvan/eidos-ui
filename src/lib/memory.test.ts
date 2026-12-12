@@ -143,9 +143,21 @@ describe("the operation map", () => {
     expect(isMemoryOperation({ id: "confidentiality.classify" })).toBe(false);
     expect(isMemoryOperation({ id: "settings.save.memory" })).toBe(false);
     // A removal is not this page's operation: Settings → Destructive Actions
-    // owns every control that destroys data.
-    expect(isMemoryOperation({ id: "memory.delete" })).toBe(false);
-    expect(MEMORY_OPERATION_IDS.has("memory.delete")).toBe(false);
+    // owns every control that destroys data, and two are not offered at all.
+    for (const id of [
+      "memory.delete",
+      "memory.curate",
+      "memory.clear",
+      "memory.prune",
+      "behavior.remove",
+      "behavior.remove-param",
+      "wm.clear",
+      "lifeboat.flush",
+      "proactive.discard_message",
+    ]) {
+      expect(isMemoryOperation({ id })).toBe(false);
+      expect(MEMORY_OPERATION_IDS.has(id)).toBe(false);
+    }
     expect(MEMORY_OPERATION_IDS.has("settings.save.memory")).toBe(false);
   });
 
@@ -154,6 +166,9 @@ describe("the operation map", () => {
       { id: "identity.update", group: "identity", label: "Identity" },
       { id: "memory.remember", group: "memory", label: "Remember" },
       { id: "conflict.resolve", group: "conflicts", label: "Resolve" },
+      { id: "wm.clear", group: "recovery", label: "Clear" },
+      { id: "memory.clear", group: "memory", label: "Clear all" },
+      { id: "memory.prune", group: "memory", label: "Prune" },
       { id: "settings.save.memory", group: "Memory & sessions", label: "Save" },
     ];
     expect(memoryOperations(operations).map((operation) => operation.id)).toEqual([
@@ -164,7 +179,6 @@ describe("the operation map", () => {
 
   it("groups curation by human intent and leaves the write/detail forms out", () => {
     expect(curationGroupOf("memory.accept")).toBe("review");
-    expect(curationGroupOf("memory.curate")).toBe("curate");
     expect(curationGroupOf("episode.archive")).toBe("curate");
     expect(curationGroupOf("knowledge.learn")).toBe("knowledge");
     expect(curationGroupOf("conflict.detect")).toBe("conflicts");

@@ -50,6 +50,23 @@ export type DestructiveOperationId = keyof typeof DESTRUCTIVE_RULES;
 /** The one synthetic group the Destructive Actions section draws. */
 export const DESTRUCTIVE_GROUP = "destructive-actions";
 
+/**
+ * Operations the page deliberately does not draw at all.
+ *
+ * `memory.clear` and `memory.prune` still exist host-side and stay wired; this
+ * release removes their controls from the UI on purpose, because "clear every
+ * memory" and "prune by age or bytes" are whole-database operations that no
+ * page-level friction can make safe. They are not moved to Destructive Actions:
+ * they are not offered anywhere, and the host keeps the capability for the
+ * command line.
+ */
+export const REMOVED_OPERATION_IDS: ReadonlySet<string> = new Set(["memory.clear", "memory.prune"]);
+
+/** Whether this release deliberately offers no control for the operation. */
+export function isRemovedOperation(id: string): boolean {
+  return REMOVED_OPERATION_IDS.has(id);
+}
+
 /** Whether this operation id is one the page protects. */
 export function isDestructiveOperation(id: string): id is DestructiveOperationId {
   return Object.prototype.hasOwnProperty.call(DESTRUCTIVE_RULES, id);
@@ -136,6 +153,30 @@ export function challengeFor(content: string, id: string): Challenge {
   const words = normalized.split(" ");
   if (words.length < CHALLENGE_WORDS) return { phrase: normalized, kind: "whole", words: words.length };
   return { phrase: words.slice(0, CHALLENGE_WORDS).join(" "), kind: "prefix", words: CHALLENGE_WORDS };
+}
+
+/** The word a curate apply asks for; the dry run has already shown the scope. */
+export const CURATE_PHRASE = "CURATE";
+
+/**
+ * The phrase a form's own values arm: every non-empty text value, in the host's
+ * field order, joined by a space. A behavior removal asks for its key; a
+ * parameter removal asks for the key and the parameter, because either one
+ * alone would leave half the target unconfirmed. Booleans are configuration and
+ * never part of the phrase.
+ */
+export function phraseFromValues(
+  operation: Pick<ConsoleOperation, "fields">,
+  values: Record<string, string | boolean>,
+): string {
+  const parts: string[] = [];
+  for (const field of operation.fields ?? []) {
+    const value = values[field.name];
+    if (typeof value === "boolean") continue;
+    const text = (value ?? "").trim();
+    if (text) parts.push(text);
+  }
+  return normalizePhrase(parts.join(" "));
 }
 
 /**

@@ -6,42 +6,76 @@
 // popup's friction and the outcome, while the host owns what the operation does
 // and what it refuses.
 //
-// The single-memory delete is the section's strictest flow. It reads the memory
-// first (there is no read-by-id route, so lib/memoryLookup tries the two queues
-// and the ask surface), shows the record verbatim, and only then asks for a
-// phrase taken from that record's own content. Nothing is deleted until the
-// phrase matches; a lookup that resolves nothing deletes nothing.
+// Two frictions, one rule. A confirm-tier panel asks its question in a plain
+// yes-popup (YesPopup). A challenge-tier panel asks for something only the
+// record or the form itself can supply: the first five words of a memory's own
+// content, the key and parameter of a behavior, or CURATE once a dry run has
+// shown how many memories the apply would touch. The single-memory delete is
+// the strictest of them: it reads the memory before it shows anything, and an
+// id no readable surface resolves deletes nothing.
 
 import { useState, type FormEvent } from "react";
 import { Loader2, ShieldAlert } from "lucide-react";
 import { ChallengePopup } from "@/components/danger/ChallengePopup";
 import { NoticePopup } from "@/components/danger/NoticePopup";
+import { YesPopup } from "@/components/danger/YesPopup";
 import { ConfidentialityChip, MetaChip } from "@/components/chips";
+import { encodeOperation, formatResult, initialValues, OperationFields, type Values } from "@/components/manage/OperationForm";
 import { Empty } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { challengeFor, destructiveOperations, uuidIssue, type UuidIssue } from "@/lib/destructive";
+import {
+  challengeFor,
+  CURATE_PHRASE,
+  destructiveOperations,
+  dryRunCount,
+  phraseFromValues,
+  uuidIssue,
+  type UuidIssue,
+} from "@/lib/destructive";
 import { useText } from "@/lib/i18n";
 import type { MemoryRecord } from "@/lib/memory";
-import { resultOf, type ConsoleSchema, type OperationRunner } from "@/lib/manage";
+import { resultOf, type ConsoleOperation, type ConsoleSchema, type OperationRunner } from "@/lib/manage";
 import { dangerApi } from "@settings/api";
 import { lookupMemory, lookupOffers } from "@settings/lib/memoryLookup";
-import { SETTINGS_TEXT, type DestructiveText } from "@settings/lib/strings";
+import { SETTINGS_TEXT, type BehaviorText, type ConfirmText, type CurateText, type DestructiveText } from "@settings/lib/strings";
+
+/** What a panel reports after it ran. */
+type Outcome =
+  | { kind: "done"; text: string; result?: unknown }
+  | { kind: "error"; message: string };
 
 export function DestructivePage({ schema, runner }: { schema: ConsoleSchema; runner: OperationRunner }) {
   const t = useText(SETTINGS_TEXT).destructive;
   const operations = destructiveOperations(schema.operations);
-  const offered = (id: string) => operations.some((operation) => operation.id === id);
+  const find = (id: string) => operations.find((operation) => operation.id === id) ?? null;
+
+  if (operations.length === 0) {
+    return (
+      <div className="space-y-4">
+        <PolicyCard t={t} />
+        <Empty title={t.none} />
+      </div>
+    );
+  }
+
+  const curate = find("memory.curate");
+  const remove = find("behavior.remove");
+  const removeParam = find("behavior.remove-param");
 
   return (
     <div className="space-y-4">
       <PolicyCard t={t} />
-      {operations.length === 0 ? (
-        <Empty title={t.none} />
-      ) : (
-        <>
-          {offered("memory.delete") && <MemoryDeletePanel schema={schema} runner={runner} />}
-        </>
+      {find("memory.delete") && <MemoryDeletePanel schema={schema} runner={runner} />}
+      {curate && <CuratePanel operation={curate} runner={runner} />}
+      {remove && <BehaviorPanel operation={remove} runner={runner} />}
+      {removeParam && <BehaviorPanel operation={removeParam} runner={runner} />}
+      {find("wm.clear") && <ConfirmPanel operation={find("wm.clear")!} runner={runner} copy={t.wm} />}
+      {find("lifeboat.flush") && (
+        <ConfirmPanel operation={find("lifeboat.flush")!} runner={runner} copy={t.lifeboat} />
+      )}
+      {find("proactive.discard_message") && (
+        <ConfirmPanel operation={find("proactive.discard_message")!} runner={runner} copy={t.proactive} />
       )}
     </div>
   );
@@ -72,6 +106,57 @@ function PolicyCard({ t }: { t: DestructiveText }) {
   );
 }
 
+// ---- the shared panel furniture ------------------------------------------
+
+function PanelHeader({
+  operation,
+  title,
+  body,
+}: {
+  operation: ConsoleOperation;
+  /** The page's own words; the host's label is the fallback. */
+  title?: string;
+  body?: string;
+}) {
+  return (
+    <header>
+      <h3 className="text-sm font-semibold">{title ?? operation.label}</h3>
+      {operation.help && <p className="mt-1 max-w-prose text-xs text-muted-foreground">{operation.help}</p>}
+      {body && <p className="mt-1 max-w-prose text-xs text-muted-foreground">{body}</p>}
+      <p className="mt-1 font-mono text-[0.68rem] text-muted-foreground/70">{operation.id}</p>
+    </header>
+  );
+}
+
+function OutcomeNote({ outcome }: { outcome: Outcome | null }) {
+  if (!outcome) return null;
+  if (outcome.kind === "error") {
+    return (
+      <p role="alert" className="mt-2 rounded-lg border border-destructive/40 bg-destructive/5 p-2.5 text-xs text-destructive">
+        {outcome.message}
+      </p>
+    );
+  }
+  return (
+    <div aria-live="polite" className="mt-2">
+      <p className="text-xs text-muted-foreground">{outcome.text}</p>
+      {outcome.result !== undefined && (
+        <pre className="mt-1 max-h-60 overflow-auto rounded-lg border bg-muted/40 p-2.5 text-[0.72rem] leading-relaxed whitespace-pre-wrap">
+          {formatResult(outcome.result)}
+        </pre>
+      )}
+    </div>
+  );
+}
+
+/** What a panel needs from the host's schema and the page's runner. */
+interface PanelProps {
+  operation: ConsoleOperation;
+  runner: OperationRunner;
+}
+
+// ---- delete one memory (challenge via the record's own content) -----------
+
 /** A memory the page has read, and what it could read of it. */
 interface Preview {
   id: string;
@@ -79,8 +164,6 @@ interface Preview {
   /** The whole record, when a queue answered; absent for an ask-only answer. */
   record?: MemoryRecord;
 }
-
-type Outcome = { kind: "deleted"; id: string } | { kind: "error"; message: string };
 
 /**
  * Delete one memory by id. The flow is deliberately three steps — read, show,
@@ -143,10 +226,10 @@ function MemoryDeletePanel({ schema, runner }: { schema: ConsoleSchema; runner: 
       setPreview(null);
       setTyped("");
       setIssue(null);
-      setOutcome({ kind: "deleted", id });
+      setOutcome({ kind: "done", text: t.deleteDone(id) });
     } catch (err) {
       setPreview(null);
-      setOutcome({ kind: "error", message: err instanceof Error ? err.message : String(err) });
+      setOutcome({ kind: "error", message: `${t.deleteRefused} ${err instanceof Error ? err.message : String(err)}` });
     } finally {
       setDeleting(false);
     }
@@ -191,14 +274,7 @@ function MemoryDeletePanel({ schema, runner }: { schema: ConsoleSchema; runner: 
         </Button>
       </form>
 
-      <div aria-live="polite" className="mt-3">
-        {outcome?.kind === "deleted" && <p className="text-xs text-muted-foreground">{t.deleteDone(outcome.id)}</p>}
-      </div>
-      {outcome?.kind === "error" && (
-        <p role="alert" className="mt-2 rounded-lg border border-destructive/40 bg-destructive/5 p-2.5 text-xs text-destructive">
-          {t.deleteRefused} {outcome.message}
-        </p>
-      )}
+      <OutcomeNote outcome={outcome} />
 
       {challenge && preview && (
         <ChallengePopup
@@ -278,4 +354,282 @@ function challengeHint(t: DestructiveText, kind: "prefix" | "whole" | "id"): str
   if (kind === "id") return t.deleteHintId;
   if (kind === "whole") return t.deleteHintWhole;
   return t.deleteHintPrefix;
+}
+
+// ---- curate: dry run first, then CURATE -----------------------------------
+
+type Preflight =
+  | { state: "idle" }
+  | { state: "running" }
+  | { state: "failed"; message: string }
+  | { state: "ready"; count: number; importance: string; salience: string };
+
+/**
+ * Apply curation. The form's thresholds are configuration; what arms the apply
+ * is the word CURATE, and only after a `dry_run: true` call has reported how
+ * many memories would be touched. A dry run that fails or reports no count
+ * leaves the action disarmed and nothing applied.
+ */
+function CuratePanel({ operation, runner }: PanelProps) {
+  const t = useText(SETTINGS_TEXT);
+  const copy: CurateText = t.destructive.curate;
+  const [values, setValues] = useState<Values>(() => initialValues(operation));
+  const [preflight, setPreflight] = useState<Preflight>({ state: "idle" });
+  const [running, setRunning] = useState(false);
+  const [applying, setApplying] = useState(false);
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
+
+  const args = () => encodeOperation(operation, values);
+
+  const review = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (running) return;
+    setOutcome(null);
+    setPreflight({ state: "running" });
+    setRunning(true);
+    try {
+      const answer = await runner(operation.id, { ...args(), dry_run: true });
+      const result = resultOf(answer);
+      const count = dryRunCount(result);
+      if (count === null) {
+        setPreflight({ state: "failed", message: copy.dryRunFailed });
+        return;
+      }
+      setPreflight({
+        state: "ready",
+        count,
+        importance: stringValue(values, "min_importance"),
+        salience: stringValue(values, "min_salience"),
+      });
+    } catch (err) {
+      setPreflight({
+        state: "failed",
+        message: `${copy.dryRunFailed} ${err instanceof Error ? err.message : String(err)}`,
+      });
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  const apply = async () => {
+    if (applying) return;
+    setApplying(true);
+    try {
+      const answer = await runner(operation.id, { ...args(), dry_run: false });
+      setPreflight({ state: "idle" });
+      setOutcome({ kind: "done", text: copy.done, result: resultOf(answer) });
+    } catch (err) {
+      setPreflight({ state: "idle" });
+      setOutcome({ kind: "error", message: err instanceof Error ? err.message : String(err) });
+    } finally {
+      setApplying(false);
+    }
+  };
+
+  const ready = preflight.state === "ready" ? preflight : null;
+
+  return (
+    <section className="rounded-xl border border-destructive/30 bg-card p-4">
+      <PanelHeader operation={operation} title={copy.title} body={copy.body} />
+      <form className="mt-3 space-y-2" onSubmit={review}>
+        <OperationFields
+          operation={operation}
+          values={values}
+          t={t}
+          omit={["dry_run"]}
+          onChange={(name, next) => setValues((current) => ({ ...current, [name]: next }))}
+        />
+        <p className="max-w-prose text-[0.7rem] text-muted-foreground/80">{copy.fieldsNote}</p>
+        <Button type="submit" size="sm" disabled={running || applying}>
+          {running ? <Loader2 aria-hidden className="animate-spin motion-reduce:animate-none" /> : null}
+          {running ? copy.dryRunRunning : copy.armLabel}
+        </Button>
+      </form>
+      {preflight.state === "failed" && (
+        <p role="alert" className="mt-2 rounded-lg border border-destructive/40 bg-destructive/5 p-2.5 text-xs text-destructive">
+          {preflight.message}
+        </p>
+      )}
+      <OutcomeNote outcome={outcome} />
+
+      {ready && (
+        <ChallengePopup
+          open
+          title={copy.popupTitle}
+          phrase={CURATE_PHRASE}
+          challengeLabel={copy.challengeLabel}
+          challengeHint={copy.challengeHint}
+          actionLabel={applying ? copy.dryRunRunning : copy.action}
+          cancelLabel={t.destructive.cancel}
+          busy={applying}
+          onCancel={() => setPreflight({ state: "idle" })}
+          onConfirm={apply}
+        >
+          <div className="rounded-lg border bg-muted/20 p-3">
+            <p className="text-xs font-medium text-foreground">{copy.dryRun}</p>
+            <p className="mt-1 text-sm text-foreground">{copy.match(ready.count)}</p>
+            <p className="mt-1 text-[0.7rem] text-muted-foreground">
+              {copy.thresholds(ready.importance, ready.salience)}
+            </p>
+          </div>
+          <p className="text-foreground">{copy.popupBody}</p>
+        </ChallengePopup>
+      )}
+    </section>
+  );
+}
+
+function stringValue(values: Values, name: string): string {
+  const value = values[name];
+  return typeof value === "string" ? value : "";
+}
+
+// ---- behavior removals (challenge via the form's own key) -----------------
+
+/**
+ * Remove a behavior or one of its parameters. The phrase is the form's own
+ * text — the key, plus the parameter where there is one — so the operator has
+ * to name the same target twice before the host is asked to drop it.
+ */
+function BehaviorPanel({ operation, runner }: PanelProps) {
+  const t = useText(SETTINGS_TEXT);
+  const copy: BehaviorText = t.destructive.behavior;
+  const isParam = operation.id === "behavior.remove-param";
+  const [values, setValues] = useState<Values>(() => initialValues(operation));
+  const [open, setOpen] = useState(false);
+  const [running, setRunning] = useState(false);
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [missing, setMissing] = useState(false);
+
+  const phrase = phraseFromValues(operation, values);
+
+  const review = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (running) return;
+    setOutcome(null);
+    if (!phrase) {
+      setMissing(true);
+      return;
+    }
+    setMissing(false);
+    setOpen(true);
+  };
+
+  const remove = async () => {
+    if (running) return;
+    setRunning(true);
+    try {
+      const answer = await runner(operation.id, encodeOperation(operation, values));
+      setOpen(false);
+      setOutcome({ kind: "done", text: copy.done, result: resultOf(answer) });
+    } catch (err) {
+      setOpen(false);
+      setOutcome({ kind: "error", message: err instanceof Error ? err.message : String(err) });
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  return (
+    <section className="rounded-xl border border-destructive/30 bg-card p-4">
+      <PanelHeader operation={operation} title={copy.title} body={copy.body} />
+      <form className="mt-3 space-y-2" onSubmit={review}>
+        <OperationFields
+          operation={operation}
+          values={values}
+          t={t}
+          onChange={(name, next) => {
+            setValues((current) => ({ ...current, [name]: next }));
+            if (missing) setMissing(false);
+          }}
+        />
+        {missing && (
+          <p role="alert" className="text-xs text-destructive">
+            {t.destructive.fieldsRequired}
+          </p>
+        )}
+        <Button type="submit" size="sm" disabled={running}>
+          {copy.armLabel}
+        </Button>
+      </form>
+      <OutcomeNote outcome={outcome} />
+
+      <ChallengePopup
+        open={open}
+        title={isParam ? copy.paramPopupTitle : copy.popupTitle}
+        phrase={phrase}
+        challengeLabel={copy.challengeLabel}
+        challengeHint={copy.challengeHint}
+        actionLabel={isParam ? copy.paramAction : copy.action}
+        cancelLabel={t.destructive.cancel}
+        busy={running}
+        onCancel={() => setOpen(false)}
+        onConfirm={remove}
+      >
+        <p className="text-foreground">{isParam ? copy.paramPopupBody : copy.popupBody}</p>
+      </ChallengePopup>
+    </section>
+  );
+}
+
+// ---- confirm-tier panels --------------------------------------------------
+
+/** A destructive action whose blast radius earns one plain yes-popup. */
+function ConfirmPanel({ operation, runner, copy }: PanelProps & { copy: ConfirmText }) {
+  const t = useText(SETTINGS_TEXT);
+  const [values, setValues] = useState<Values>(() => initialValues(operation));
+  const [open, setOpen] = useState(false);
+  const [running, setRunning] = useState(false);
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
+
+  const confirm = async () => {
+    if (running) return;
+    setRunning(true);
+    try {
+      const answer = await runner(operation.id, encodeOperation(operation, values));
+      setOpen(false);
+      setOutcome({ kind: "done", text: copy.done, result: resultOf(answer) });
+    } catch (err) {
+      setOpen(false);
+      setOutcome({ kind: "error", message: err instanceof Error ? err.message : String(err) });
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  return (
+    <section className="rounded-xl border border-destructive/30 bg-card p-4">
+      <PanelHeader operation={operation} title={copy.title} body={copy.body} />
+      <form
+        className="mt-3 space-y-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!running) setOpen(true);
+        }}
+      >
+        <OperationFields
+          operation={operation}
+          values={values}
+          t={t}
+          onChange={(name, next) => setValues((current) => ({ ...current, [name]: next }))}
+        />
+        <Button type="submit" size="sm" disabled={running}>
+          {copy.armLabel}
+        </Button>
+      </form>
+      <OutcomeNote outcome={outcome} />
+
+      <YesPopup
+        open={open}
+        title={copy.popupTitle}
+        confirmLabel={copy.confirmLabel}
+        cancelLabel={t.destructive.cancel}
+        busy={running}
+        onCancel={() => setOpen(false)}
+        onConfirm={confirm}
+      >
+        <p className="text-foreground">{copy.warning}</p>
+      </YesPopup>
+    </section>
+  );
 }

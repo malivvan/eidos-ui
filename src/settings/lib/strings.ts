@@ -51,6 +51,61 @@ export interface DestructiveText {
   lookupUnavailable: string;
   close: string;
   cancel: string;
+  /** A challenge panel whose form is still empty. */
+  fieldsRequired: string;
+
+  /** The operations that moved here from Memory → Curation in v0.4.2. */
+  curate: CurateText;
+  behavior: BehaviorText;
+  wm: ConfirmText;
+  lifeboat: ConfirmText;
+  proactive: ConfirmText;
+}
+
+/** Copy for the confirm-tier panels (wm.clear, lifeboat.flush, proactive.discard_message). */
+export interface ConfirmText {
+  title: string;
+  body: string;
+  armLabel: string;
+  popupTitle: string;
+  warning: string;
+  confirmLabel: string;
+  done: string;
+}
+
+/** Copy for memory.curate's dry-run-first apply. */
+export interface CurateText {
+  title: string;
+  body: string;
+  fieldsNote: string;
+  armLabel: string;
+  popupTitle: string;
+  popupBody: string;
+  dryRun: string;
+  dryRunRunning: string;
+  dryRunFailed: string;
+  match: (n: number) => string;
+  thresholds: (importance: string, salience: string) => string;
+  challengeLabel: string;
+  challengeHint: string;
+  action: string;
+  done: string;
+}
+
+/** Copy for behavior.remove and behavior.remove-param. */
+export interface BehaviorText {
+  title: string;
+  body: string;
+  armLabel: string;
+  popupTitle: string;
+  popupBody: string;
+  paramPopupTitle: string;
+  paramPopupBody: string;
+  challengeLabel: string;
+  challengeHint: string;
+  action: string;
+  paramAction: string;
+  done: string;
 }
 
 export interface SettingsText {
@@ -221,6 +276,77 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
         "This host exposes no memory read-by-id route, and neither queue lists that id. The page will not delete a memory it cannot show you, so this form is unavailable until that read exists.",
       close: "Close",
       cancel: "Cancel",
+      fieldsRequired: "Fill in the key first: the challenge is drawn from what you type here.",
+      curate: {
+        title: "Apply curation across memories",
+        body:
+          "Curation rescores and decays memories in bulk. Which memories it touches depends on the thresholds below, so the page runs a dry run first and shows you how many it would affect; nothing is applied until you type CURATE.",
+        fieldsNote: "The thresholds are configuration: they decide the scope. The challenge below is what arms it.",
+        armLabel: "Run the dry run and review",
+        popupTitle: "Apply curation to these memories?",
+        popupBody:
+          "The dry run below is the scope of this apply. It cannot be undone record by record: curation overwrites the salience and decay of every memory it selects.",
+        dryRun: "Dry run",
+        dryRunRunning: "Running the dry run…",
+        dryRunFailed: "The dry run failed, so the apply is not armed and nothing was changed.",
+        match: (n) => `${n} ${n === 1 ? "memory matches" : "memories match"}`,
+        thresholds: (importance, salience) =>
+          `Minimum importance ${importance || "—"} · minimum salience ${salience || "—"}`,
+        challengeLabel: "Type CURATE to arm the apply.",
+        challengeHint: "The whole word, in any case.",
+        action: "APPLY CURATION",
+        done: "Curation applied; the host's answer is shown below.",
+      },
+      behavior: {
+        title: "Remove a learned behavior",
+        body:
+          "Removing a behavior deletes what the companion learned under that key; removing a parameter deletes one value of it. Both are asked for by name, and the challenge is the same key you type above.",
+        armLabel: "Review the removal",
+        popupTitle: "Remove this behavior?",
+        popupBody:
+          "The key above is removed from the behavior store. Nothing restores it: the companion can only relearn it from new evidence.",
+        paramPopupTitle: "Remove this behavior parameter?",
+        paramPopupBody:
+          "The parameter above is removed from that behavior. Its other parameters stay as they are.",
+        challengeLabel: "Type the key, and the parameter where the form has one, to arm the removal.",
+        challengeHint: "Exactly what you typed above.",
+        action: "REMOVE",
+        paramAction: "REMOVE PARAMETER",
+        done: "Removal complete; the host's answer is shown below.",
+      },
+      wm: {
+        title: "Clear working memory",
+        body:
+          "Working memory is the companion's short-term slate: the notes it keeps in front of itself between turns. Clearing it does not touch long-term memories.",
+        armLabel: "Review",
+        popupTitle: "Clear working memory?",
+        warning:
+          "Every note in the current working-memory slate is removed. The companion starts its next turn with an empty slate.",
+        confirmLabel: "Clear working memory",
+        done: "Working memory cleared; the host's answer is shown below.",
+      },
+      lifeboat: {
+        title: "Flush the crash-rescue checkpoint",
+        body:
+          "The lifeboat is the checkpoint written at checkpoint time so an interrupted run can be rescued. Flushing it discards that checkpoint.",
+        armLabel: "Review",
+        popupTitle: "Flush the lifeboat checkpoint?",
+        warning:
+          "Flush overwrites the crash-rescue checkpoint written at checkpoint time. If the companion is interrupted after this, there is no checkpoint to resume from.",
+        confirmLabel: "Flush the checkpoint",
+        done: "Checkpoint flushed; the host's answer is shown below.",
+      },
+      proactive: {
+        title: "Discard a queued proactive message",
+        body:
+          "Proactive messages are the ones the companion queued to say on its own. Discarding one drops it before it is ever shown.",
+        armLabel: "Review",
+        popupTitle: "Discard this queued message?",
+        warning:
+          "The queued message is lost: it will not be delivered, and this page cannot recover its text.",
+        confirmLabel: "Discard the message",
+        done: "Message discarded; the host's answer is shown below.",
+      },
     },
     appearanceTitle: "Appearance",
     appearanceDescription: "The same theme and language choices as the top bar, saved for every page.",
@@ -364,6 +490,69 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
         "此宿主没有提供按 ID 读取记忆的接口，两个队列也都没有列出这个 ID。页面不会删除自己无法展示的记忆，因此在具备该读取能力之前，此表单不可用。",
       close: "关闭",
       cancel: "取消",
+      fieldsRequired: "请先填写键名：挑战内容来自你在这里输入的值。",
+      curate: {
+        title: "批量整理记忆",
+        body:
+          "整理会批量重算并衰减记忆。它会选中哪些记忆，取决于下面的阈值，因此页面会先跑一次试运行，告诉你会影响多少条；在你输入 CURATE 之前，不会应用任何改动。",
+        fieldsNote: "阈值是配置：它们决定范围。下面的挑战才是解锁。",
+        armLabel: "试运行并查看",
+        popupTitle: "对这些记忆应用整理？",
+        popupBody:
+          "下面的试运行结果就是这次应用的范围。它无法逐条撤销：整理会覆盖每条被选中记忆的显著度与衰减。",
+        dryRun: "试运行",
+        dryRunRunning: "正在试运行…",
+        dryRunFailed: "试运行失败，因此没有解锁应用，也没有任何改动。",
+        match: (n) => `匹配 ${n} 条记忆`,
+        thresholds: (importance, salience) => `最低重要性 ${importance || "—"} · 最低显著度 ${salience || "—"}`,
+        challengeLabel: "输入 CURATE 以解锁应用。",
+        challengeHint: "完整输入该词，大小写不限。",
+        action: "应用整理",
+        done: "整理已应用；宿主的回答显示在下方。",
+      },
+      behavior: {
+        title: "移除已学习的行为",
+        body:
+          "移除行为会删除同伴在该键下学到的东西；移除参数会删除其中一个值。两者都按名称确认，挑战内容就是你上方输入的键。",
+        armLabel: "查看这次移除",
+        popupTitle: "移除此行为？",
+        popupBody: "上方的键会从行为库中移除。没有任何东西可以恢复它：同伴只能从新的证据中重新学习。",
+        paramPopupTitle: "移除此行为参数？",
+        paramPopupBody: "上方的参数会从该行为中移除，其余参数保持不变。",
+        challengeLabel: "输入上方的键（若表单中有参数，也一并输入）以解锁移除。",
+        challengeHint: "与上方输入的内容完全一致。",
+        action: "移除",
+        paramAction: "移除参数",
+        done: "移除完成；宿主的回答显示在下方。",
+      },
+      wm: {
+        title: "清空工作记忆",
+        body:
+          "工作记忆是同伴的短期草稿：它在回合之间留在眼前的笔记。清空它不会影响长期记忆。",
+        armLabel: "查看",
+        popupTitle: "清空工作记忆？",
+        warning: "当前工作记忆中的所有笔记都会被移除。同伴的下一回合将从空白开始。",
+        confirmLabel: "清空工作记忆",
+        done: "工作记忆已清空；宿主的回答显示在下方。",
+      },
+      lifeboat: {
+        title: "冲刷崩溃救援检查点",
+        body: "救生艇是在检查点时刻写下的存档，让被中断的运行可以被救援。冲刷它会丢弃这份存档。",
+        armLabel: "查看",
+        popupTitle: "冲刷救生艇检查点？",
+        warning: "冲刷会覆盖在检查点时刻写下的崩溃救援检查点。此后再被中断，就没有可恢复的检查点。",
+        confirmLabel: "冲刷检查点",
+        done: "检查点已冲刷；宿主的回答显示在下方。",
+      },
+      proactive: {
+        title: "丢弃一条排队中的主动消息",
+        body: "主动消息是同伴自己排队想说出口的话。丢弃它，就是在它出现之前把它拿掉。",
+        armLabel: "查看",
+        popupTitle: "丢弃这条排队消息？",
+        warning: "这条消息会丢失：它不会再被送达，本页面也无法恢复它的内容。",
+        confirmLabel: "丢弃消息",
+        done: "消息已丢弃；宿主的回答显示在下方。",
+      },
     },
     appearanceTitle: "外观",
     appearanceDescription: "与顶栏相同的主题和语言选择，对所有页面生效。",

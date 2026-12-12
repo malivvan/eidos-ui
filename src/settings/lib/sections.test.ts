@@ -130,6 +130,40 @@ describe("the section contents", () => {
     ]);
   });
 
+  it("never draws an operation this release deliberately removed", () => {
+    const sections = sectionsFor(
+      [op("memory.clear", "memory"), op("memory.prune", "memory"), op("identity.update", "identity")],
+      { classification: false },
+    );
+    const drawn = [...sections.identity, ...sections.sharing, ...sections.destructive].flatMap((block) =>
+      block.operations.map((operation) => operation.id),
+    );
+    expect(drawn).toEqual(["identity.update"]);
+    expect(visibleOperations([op("memory.clear", "memory")])).toEqual([]);
+  });
+
+  it("collects the destructive operations in their own section, in host order", () => {
+    const sections = sectionsFor(
+      [
+        op("wm.clear", "recovery"),
+        op("memory.delete", "memory"),
+        op("lifeboat.flush", "lifeboat"),
+        op("proactive.discard_message", "proactive"),
+      ],
+      { classification: false },
+    );
+    expect(sections.destructive).toHaveLength(1);
+    expect(sections.destructive[0]?.group).toBe("destructive-actions");
+    expect(sections.destructive[0]?.operations.map((operation) => operation.id)).toEqual([
+      "wm.clear",
+      "memory.delete",
+      "lifeboat.flush",
+      "proactive.discard_message",
+    ]);
+    expect(sections.identity).toEqual([]);
+    expect(sections.sharing).toEqual([]);
+  });
+
   it("draws no heading for a group emptied by the move", () => {
     const sections = sectionsFor([op("rel.meet", "relationships")], { classification: false });
     expect(sections.identity).toEqual([]);

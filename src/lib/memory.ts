@@ -9,6 +9,7 @@
 // removal is drawn only by Settings → Destructive Actions (lib/destructive).
 
 import { confidentialityNumber } from "@/lib/confidentiality";
+import { isRemovedOperation } from "@/lib/destructive";
 import type { ConsoleOperation } from "@/lib/manage";
 
 export type MemorySource = "review" | "pending";
@@ -185,9 +186,6 @@ export function memoryTags(rows: readonly MemoryRecord[]): string[] {
 export const MEMORY_OPERATION_IDS: ReadonlySet<string> = new Set([
   "memory.remember",
   "memory.update",
-  "memory.clear",
-  "memory.curate",
-  "memory.prune",
   "memory.pending",
   "memory.accept",
   "memory.reject",
@@ -201,10 +199,8 @@ export const MEMORY_OPERATION_IDS: ReadonlySet<string> = new Set([
   "behavior.decide",
   "behavior.evidence",
   "behavior.hypothesize",
-  "behavior.remove",
   "behavior.failure",
   "behavior.param",
-  "behavior.remove-param",
   "conflict.detect",
   "conflict.resolve",
   "conflict.propose",
@@ -214,16 +210,13 @@ export const MEMORY_OPERATION_IDS: ReadonlySet<string> = new Set([
   "reflect.run",
   "cache.reset",
   "lifeboat.checkpoint",
-  "lifeboat.flush",
   "lifeboat.write",
-  "wm.clear",
   "wm.note",
   "wm.set",
   "action.log",
   "action.show",
   "proactive.cancel_reminder",
   "proactive.decisions",
-  "proactive.discard_message",
   "proactive.messages",
   "proactive.presence",
   "proactive.reminders",
@@ -236,7 +229,7 @@ export function isMemoryOperation(operation: Pick<ConsoleOperation, "id">): bool
 
 /** The memory operations a host's schema still declares, in its order. */
 export function memoryOperations(operations: readonly ConsoleOperation[]): ConsoleOperation[] {
-  return operations.filter((operation) => isMemoryOperation(operation));
+  return operations.filter((operation) => isMemoryOperation(operation) && !isRemovedOperation(operation.id));
 }
 
 export type MemoryCurationGroup = "review" | "curate" | "knowledge" | "conflicts" | "behavior" | "maintenance";
@@ -271,7 +264,6 @@ export function curationGroupOf(id: string): MemoryCurationGroup {
   if (id === "knowledge.learn") return "knowledge";
   if (id.startsWith("conflict.")) return "conflicts";
   if (id === "opinion.opine" || id.startsWith("behavior.")) return "behavior";
-  if (id === "memory.curate" || id === "memory.prune" || id === "memory.clear") return "curate";
   if (id.startsWith("episode.")) return "curate";
   if (id === "embed.backfill") return "curate";
   return "maintenance";

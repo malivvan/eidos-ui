@@ -29,7 +29,7 @@ export interface ManageText {
 }
 
 /** A form's values, keyed by field name. Strings everywhere: the host decodes. */
-type Values = Record<string, string | boolean>;
+export type Values = Record<string, string | boolean>;
 
 /** One operation's outcome, kept beside its form. */
 export interface Outcome {
@@ -75,7 +75,7 @@ export function OperationForm({
   const run = () => {
     if (operation.confirm && !window.confirm(operation.confirm || t.confirmDefault)) return;
     setCurrent({ running: true });
-    runner(operation.id, encode(operation, values))
+    runner(operation.id, encodeOperation(operation, values))
       .then((answer) => {
         const result = answer.result ?? answer;
         setCurrent({ running: false, result });
@@ -96,20 +96,13 @@ export function OperationForm({
         )}
         <p className="mt-1 font-mono text-[0.68rem] text-muted-foreground/70">{operation.id}</p>
       </header>
-      {(operation.fields ?? []).length > 0 && (
-        <div className="grid gap-3 sm:grid-cols-2">
-          {(operation.fields ?? []).map((field) => (
-            <FieldControl
-              key={field.name}
-              field={field}
-              value={values[field.name]}
-              stored={storedSecrets?.[field.name]}
-              t={t}
-              onChange={(next) => setValues((currentValues) => ({ ...currentValues, [field.name]: next }))}
-            />
-          ))}
-        </div>
-      )}
+      <OperationFields
+        operation={operation}
+        values={values}
+        stored={storedSecrets}
+        t={t}
+        onChange={(name, next) => setValues((currentValues) => ({ ...currentValues, [name]: next }))}
+      />
       <div className="mt-3 flex items-center gap-2">
         <Button size="sm" onClick={run} disabled={current?.running}>
           {current?.running ? <Loader2 aria-hidden className="animate-spin motion-reduce:animate-none" /> : <Play aria-hidden />}
@@ -130,6 +123,45 @@ export function OperationForm({
         </div>
       )}
     </section>
+  );
+}
+
+/**
+ * One operation's fields, without its submit button. Pages that arm an
+ * operation through a popup (the destructive section) draw the same fields but
+ * post from the popup's confirm, so the field rendering lives here once.
+ */
+export function OperationFields({
+  operation,
+  values,
+  t,
+  onChange,
+  stored,
+  omit = [],
+}: {
+  operation: ConsoleOperation;
+  values: Values;
+  t: ManageText;
+  onChange: (name: string, next: string | boolean) => void;
+  stored?: Record<string, boolean>;
+  /** Field names the page sets itself (e.g. a dry-run flag). */
+  omit?: readonly string[];
+}) {
+  const fields = (operation.fields ?? []).filter((field) => !omit.includes(field.name));
+  if (fields.length === 0) return null;
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {fields.map((field) => (
+        <FieldControl
+          key={field.name}
+          field={field}
+          value={values[field.name]}
+          stored={stored?.[field.name]}
+          t={t}
+          onChange={(next) => onChange(field.name, next)}
+        />
+      ))}
+    </div>
   );
 }
 
@@ -259,7 +291,7 @@ function secretFlags(result: unknown): Record<string, boolean> | undefined {
 }
 
 /** The form's starting values: a declared default, or empty. */
-function initialValues(operation: ConsoleOperation, defaults: Record<string, string | boolean> = {}): Values {
+export function initialValues(operation: ConsoleOperation, defaults: Record<string, string | boolean> = {}): Values {
   const values: Values = {};
   for (const field of operation.fields ?? []) {
     const preset = defaults[field.name];
@@ -277,7 +309,7 @@ function initialValues(operation: ConsoleOperation, defaults: Record<string, str
  * as an array, a number as a number, and everything else as the text typed.
  * An empty value is left out, which is the host's rule for "leave it alone".
  */
-function encode(operation: ConsoleOperation, values: Values): Record<string, unknown> {
+export function encodeOperation(operation: ConsoleOperation, values: Values): Record<string, unknown> {
   const args: Record<string, unknown> = {};
   for (const field of operation.fields ?? []) {
     const value = values[field.name];
@@ -305,7 +337,7 @@ function encode(operation: ConsoleOperation, values: Values): Record<string, unk
 }
 
 /** What an operation answered, as readable text. */
-function formatResult(result: unknown): string {
+export function formatResult(result: unknown): string {
   if (typeof result === "string") return result;
   try {
     return JSON.stringify(result, null, 2);
