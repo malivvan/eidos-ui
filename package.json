@@ -1,7 +1,7 @@
 {
   "name": "eidos-ui",
   "private": true,
-  "version": "0.2.6",
+  "version": "0.3.0",
   "description": "The four web pages of eidos: the chat, the cortex view, the settings console and the tools page.",
   "license": "MIT",
   "type": "module",

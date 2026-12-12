@@ -1,6 +1,6 @@
 # eidos-ui
 
-The web interface of [eidos](https://github.com/malivvan/eidos): four
+The web interface of [eidos](https://github.com/malivvan/eidos): five
 single-page apps in one Vite + React + TypeScript + Tailwind 4 + shadcn/ui
 project, built into one self-contained bundle and shipped as one release zip.
 
@@ -11,22 +11,24 @@ repository root, which is where they move when it becomes one. The Go host has
 no copy of this source: it embeds the release zip, in
 `internal/ui/eidos-ui.zip`.
 
-## The four pages
+## The five pages
 
 | Entry | App (`src/…`) | Mounted at | What it is |
 |---|---|---|---|
 | `index.html` | `chat` | `/` | the conversation with the companion: AG-UI streaming over `/agui`, the name from `/api/info`, the Markdown transcript export, image input when the model accepts it, and the proactive-message badge |
 | `cortex.html` | `cortex` | `/cortex/` | the cortex view: the brain's graph, changes, activity, recalls, ontology and analysis behind one centred view bar; it reads and writes nothing |
-| `settings.html` | `settings` | `/settings/` | the settings console: every companion operation, rendered as a form from the schema the host sends, plus the classification review queue |
+| `people.html` | `people` | `/people/` | the people view: the roster of people the graph knows, their interpersonal trust edges, consent records, the sharing policy and the memories that mention them; a person's page is `?id=<node or profile key>` |
 | `tools.html` | `tools` | `/tools/` | the tools page: the agent's builtin tool catalog, every configured MCP server with its running state, and Add / Remove / Test connection |
+| `settings.html` | `settings` | `/settings/` | the settings console: the host's operations in four sections (Identity, Sharing & Consent, Memory, Appearance), plus the classification review queue; interpersonal operations live in People |
 
 The cortex view's six readings are Graph (the default), Changes, Activity,
 Recalls, Ontology (with its versions tab) and Analysis. The settings console
 adds one view that is not a host group: **Classification** (`?tab=classification`)
 reads `confidentiality.review` and classifies one memory per card through
-`confidentiality.classify`. The top bar names the three framed pages — Cortex,
-Settings and Tools — and links between them with paths relative to each page's
-mount. Below 1280px the view bar collapses into the top bar's menu.
+`confidentiality.classify`. The top bar names the pages in one order — Chat,
+Cortex, People, Tools, Settings — and links between them with paths relative to
+each page's mount; the chat draws no bar itself. Below 1280px the cortex view's
+view bar collapses into the top bar's menu.
 
 ## The artifact
 
@@ -40,7 +42,7 @@ release/eidos-ui_v<version>.zip.sha256   its checksum (sha256sum format)
 Inside the zip:
 
 ```
-index.html      cortex.html      settings.html      tools.html
+index.html      cortex.html      people.html      settings.html      tools.html
 assets/         the hashed JS, CSS, fonts and language chunks
 manifest.json   name, version, commit, builtAt, entries, mounts
 ```
@@ -53,11 +55,11 @@ entries expect to be mounted:
 ```json
 {
   "name": "eidos-ui",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "commit": "…",
   "builtAt": "…",
-  "entries": ["index.html", "cortex.html", "settings.html", "tools.html"],
-  "mounts": { "chat": "/", "cortex": "/cortex/", "settings": "/settings/", "tools": "/tools/" }
+  "entries": ["index.html", "cortex.html", "people.html", "settings.html", "tools.html"],
+  "mounts": { "chat": "/", "cortex": "/cortex/", "people": "/people/", "settings": "/settings/", "tools": "/tools/" }
 }
 ```
 
@@ -82,11 +84,12 @@ base as a directory, so `api/manage` cannot fall out of `/settings/`.
 |---|---|---|
 | `/` (and the router's NotFound fallback) | `server/chat` | `index.html` |
 | `/cortex/*` (prefix stripped, `<base>` rewritten) | `server/cortex` | `cortex.html` |
+| `/people/*` | `server/people` (added in the host for v0.3.0) | `people.html` |
 | `/settings/*` | `server/settings` | `settings.html` |
 | `/tools/*` | `server/tools` | `tools.html` |
 
 `internal/ui` embeds the release zip and opens it with `archive/zip`; `ui.FS()`
-is the `fs.FS` those four packages serve from. Refreshing the copy is `make ui`
+is the `fs.FS` those packages serve from. Refreshing the copy is `make ui`
 in the eidos repository (`npm ci && npm run bundle`, then the zip is copied to
 `internal/ui/eidos-ui.zip`). A plain `go build` needs no Node and no network.
 
@@ -105,6 +108,7 @@ open, which is why the host binds to loopback by default.
 src/
 ├── chat/          the conversation page
 ├── cortex/        the cortex view (api/, components/, connection/, lib/, pages/)
+├── people/        the people view (components/, lib/, pages/)
 ├── settings/      the console (lib/, pages/)
 ├── tools/         the tools page (lib/, pages/)
 ├── components/
@@ -112,7 +116,7 @@ src/
 │   ├── ai-elements/  chat building blocks (message, reasoning, tool, …)
 │   ├── shell/     the frame: FrameBar, wordmark, theme and language toggles
 │   └── page.tsx   the padded content column
-├── lib/           the shared layer: client, i18n, theme, frame, viewText, confidentiality, utils
+├── lib/           the shared layer: client, i18n, theme, frame, viewText, confidentiality, classification, manage, people, peopleText, cortex-types, utils
 ├── assets/        the shared favicon every entry links to
 └── index.css      the whole design system
 ```
@@ -155,16 +159,16 @@ binary for bundling (present on GitHub's ubuntu runners and most machines).
 npm ci
 npm run dev         # http://localhost:46379 — every entry, by its path
 npm run typecheck   # tsc -b --noEmit
-npm test            # vitest run (40 test files, node environment)
+npm test            # vitest run (42 test files, node environment)
 npm run build       # tsc -b + vite build + the self-containment check -> dist/
 npm run bundle      # build + manifest + release/eidos-ui_v<version>.zip + sha256
 ```
 
 The dev server proxies per path: `/agui`, `/api/info`, `/api/conversations`,
-`/cortex`, `/settings` and `/tools` go to a running `eidos serve`
+`/cortex`, `/people`, `/settings` and `/tools` go to a running `eidos serve`
 (`EIDOS_PORT`, default 8080); the rest of `/api` goes to the cortex API's own
 dev server (`CORTEX_VIEW_PORT`, default 46377). `eidos serve` is the integration
-path: it mounts all four pages at their real URLs.
+path: it mounts all five pages at their real URLs.
 
 Vitest runs in a Node environment over `src/**/*.test.ts`, so the tests are pure
 logic — parsing, URL options, wire-shape mapping, formatting, state transitions —
