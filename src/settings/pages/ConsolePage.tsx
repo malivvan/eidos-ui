@@ -21,7 +21,9 @@ import { Empty, Page, PageHeader } from "@/components/page";
 import { useText } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { consoleApi, type ConsoleField, type ConsoleOperation, type ConsoleSchema } from "@settings/api";
+import { CLASSIFICATION_TAB, hasClassification } from "@settings/lib/classification";
 import { groupLabel, SETTINGS_TEXT } from "@settings/lib/strings";
+import { ClassificationPage } from "@settings/pages/ClassificationPage";
 
 /** A form's values, keyed by field name. Strings everywhere: the host decodes. */
 type Values = Record<string, string | boolean>;
@@ -54,9 +56,19 @@ export function ConsolePage() {
     return () => controller.abort();
   }, []);
 
-  const groups = useMemo(() => groupOrder(schema?.operations ?? []), [schema]);
+  const hostGroups = useMemo(() => groupOrder(schema?.operations ?? []), [schema]);
+  // The review queue is a view of its own, not a host group: it is the one tab
+  // that reads a list and acts per row. It is offered only when the host
+  // declares both operations it needs, so a build without them has no empty tab.
+  const offerClassification =
+    schema?.available === true && hasClassification(schema?.operations ?? []);
+  const groups = useMemo(
+    () => (offerClassification ? [...hostGroups, CLASSIFICATION_TAB] : hostGroups),
+    [hostGroups, offerClassification],
+  );
   const named = params.get("tab") ?? "";
   const group = groups.includes(named) ? named : (groups[0] ?? "");
+  const showingClassification = offerClassification && group === CLASSIFICATION_TAB;
   const setGroup = (name: string) =>
     setParams(
       (current) => {
@@ -98,16 +110,20 @@ export function ConsolePage() {
           ))}
         </div>
         <div className="space-y-4">
-          {shown.map((operation) => (
-            <OperationForm
-              key={operation.id}
-              operation={operation}
-              outcome={outcomes[operation.id]}
-              onOutcome={(next) =>
-                setOutcomes((current) => ({ ...current, [operation.id]: next }))
-              }
-            />
-          ))}
+          {showingClassification ? (
+            <ClassificationPage />
+          ) : (
+            shown.map((operation) => (
+              <OperationForm
+                key={operation.id}
+                operation={operation}
+                outcome={outcomes[operation.id]}
+                onOutcome={(next) =>
+                  setOutcomes((current) => ({ ...current, [operation.id]: next }))
+                }
+              />
+            ))
+          )}
         </div>
       </>
     );

@@ -27,6 +27,20 @@ export interface SettingsText {
   readOnlyHint: string;
   /** The tab names when a host's group name is not one of the known ones. */
   groups: Record<string, string>;
+
+  /** The classification review queue (?tab=classification). */
+  classificationTitle: string;
+  classificationDescription: string;
+  classificationLoading: string;
+  classificationError: string;
+  classificationEmpty: string;
+  classificationEmptyHint: string;
+  /** The label on the level a row currently carries. */
+  classificationCurrent: string;
+  copyId: string;
+  copied: string;
+  showMore: string;
+  showLess: string;
 }
 
 export const SETTINGS_TEXT: Strings<SettingsText> = {
@@ -50,6 +64,18 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
     confirm: "Run it",
     cancel: "Cancel",
     readOnlyHint: "A rejected input is shown here, with the reason the host gave.",
+    classificationTitle: "Review queue",
+    classificationDescription:
+      "Every memory the host tagged needs-classification. Each card shows what the memory says and the level it carries now; setting a level takes it out of the queue.",
+    classificationLoading: "Reading the review queue…",
+    classificationError: "The review queue could not be read",
+    classificationEmpty: "Every memory is classified.",
+    classificationEmptyHint: "Nothing on this brain is tagged needs-classification.",
+    classificationCurrent: "Current level",
+    copyId: "Copy memory id",
+    copied: "Copied",
+    showMore: "Show full content",
+    showLess: "Show less",
     groups: {
       identity: "Identity",
       memory: "Memory",
@@ -68,6 +94,7 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
       embeddings: "Embeddings",
       mcp: "MCP",
       settings: "Settings",
+      classification: "Classification",
     },
   },
   zh: {
@@ -89,6 +116,18 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
     confirm: "运行",
     cancel: "取消",
     readOnlyHint: "被拒绝的输入会显示在这里，并附上宿主给出的原因。",
+    classificationTitle: "待分类队列",
+    classificationDescription:
+      "宿主标记为 needs-classification 的所有记忆。每张卡片显示记忆内容及其当前等级；设定等级后它就会离开队列。",
+    classificationLoading: "正在读取待分类队列…",
+    classificationError: "无法读取待分类队列",
+    classificationEmpty: "所有记忆都已分类。",
+    classificationEmptyHint: "这张大脑上没有标记 needs-classification 的记忆。",
+    classificationCurrent: "当前等级",
+    copyId: "复制记忆 ID",
+    copied: "已复制",
+    showMore: "显示完整内容",
+    showLess: "收起",
     groups: {
       identity: "身份",
       memory: "记忆",
@@ -107,6 +146,7 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
       embeddings: "向量",
       mcp: "MCP",
       settings: "设置",
+      classification: "分类",
     },
   },
 };
