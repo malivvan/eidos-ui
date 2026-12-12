@@ -9,6 +9,7 @@ import { edgeKey, predicateShown, type Adjacency, type NodeMap } from "@cortex/l
 import { useCapabilities } from "@cortex/connection";
 import { GRAPH_TEXT } from "@cortex/lib/graphStrings";
 import { useLang, useText } from "@/lib/i18n";
+import { isPersonNode } from "@/lib/people";
 import { useRecentChanges } from "@cortex/lib/useEntityData";
 import { formatRelative } from "@cortex/lib/time";
 import { useNow } from "@cortex/lib/useNow";
@@ -17,6 +18,7 @@ import { expandNode, selectNode, setHighlight, shareLink, toast } from "./action
 import { getScene } from "./controller";
 import { useDark, useMerged } from "./hooks";
 import { Hint, SectionTitle } from "./primitives";
+import { PersonSection } from "./PersonSection";
 import { IdLink, RecordView, useRecord } from "./RecordView";
 import { useGraphUI } from "./state";
 
@@ -235,6 +237,10 @@ export function NodeInspector({ id }: { id: string }) {
       <p className="mt-1 break-all font-mono text-[11px] text-muted-foreground">{id}</p>
       {!n && <p className="mt-2"><Hint>{t.notDrawn}</Hint></p>}
       <div className="mt-3"><Actions id={id} /></div>
+
+      {n && isPersonNode(n) && (
+        <PersonSection id={id} node={n} labelOf={(nodeId) => g.nodes.get(nodeId)?.label ?? nodeId} />
+      )}
 
       <SectionTitle>{t.relationsTitle}</SectionTitle>
       <Relations id={id} adj={g.adj} nodes={g.nodes} />

@@ -116,6 +116,29 @@ export interface GraphText {
   openSource: string;
   openTarget: string;
 
+  // person panel
+  personTitle: string;
+  personName: string;
+  personNameLocked: string;
+  personKind: string;
+  personTrust: string;
+  personUpdated: string;
+  personDeclare: string;
+  personAccept: string;
+  personReject: string;
+  personRemove: string;
+  personOpen: string;
+  personNoEdges: string;
+  personNoProfile: string;
+  personUnavailable: string;
+  personSaved: string;
+  personTrustInvalid: string;
+  personPending: string;
+  personLowStakes: string;
+  personGatedNote: string;
+  personConfirmRemove: string;
+  personConfirmReject: string;
+
   // record
   noRecords: string;
   readingRecord: string;
@@ -331,6 +354,28 @@ const en: GraphText = {
   openSource: "Open source",
   openTarget: "Open target",
 
+  personTitle: "Person",
+  personName: "Name",
+  personNameLocked: "The host does not expose a person rename operation to this page yet",
+  personKind: "Kind",
+  personTrust: "Trust",
+  personUpdated: "Updated",
+  personDeclare: "Declare / update",
+  personAccept: "Accept",
+  personReject: "Reject",
+  personRemove: "Remove",
+  personOpen: "Open in People",
+  personNoEdges: "No trust edge names this person yet",
+  personNoProfile: "This node has no profile id the host exposes, so its trust edges cannot be edited here",
+  personUnavailable: "The relationship surface did not answer; the graph remains readable",
+  personSaved: "Saved",
+  personTrustInvalid: "Trust must be a number between 0 and 1",
+  personPending: "Waiting for the operator",
+  personLowStakes: "Low-stakes companion inference; its origin stays visible",
+  personGatedNote: "Partner, family and trust above 0.50 are operator-gated",
+  personConfirmRemove: "Remove the trust edge between these people?",
+  personConfirmReject: "Reject the proposed trust edge between these people?",
+
   noRecords: "Records unavailable",
   readingRecord: "Reading…",
   cannotLookUp: "Lookup failed",
@@ -537,6 +582,28 @@ const zh: GraphText = {
   noRecordId: "无记录 id",
   openSource: "打开起点",
   openTarget: "打开终点",
+
+  personTitle: "人物",
+  personName: "姓名",
+  personNameLocked: "宿主尚未向此页面提供重命名人物的操作",
+  personKind: "类型",
+  personTrust: "信任",
+  personUpdated: "更新于",
+  personDeclare: "声明 / 更新",
+  personAccept: "接受",
+  personReject: "拒绝",
+  personRemove: "删除",
+  personOpen: "在人物中打开",
+  personNoEdges: "还没有信任关系指向此人",
+  personNoProfile: "此节点没有宿主暴露的联系人 ID，无法在这里编辑信任关系",
+  personUnavailable: "关系界面没有响应；图谱仍可阅读",
+  personSaved: "已保存",
+  personTrustInvalid: "信任必须是 0 到 1 之间的数字",
+  personPending: "正在等待操作者",
+  personLowStakes: "低风险的同伴推断；来源始终可见",
+  personGatedNote: "伴侣、家人以及高于 0.50 的信任需要操作者",
+  personConfirmRemove: "删除这两人之间的信任关系？",
+  personConfirmReject: "拒绝这两人之间提议的信任关系？",
 
   noRecords: "不支持查询记录",
   readingRecord: "读取中…",
