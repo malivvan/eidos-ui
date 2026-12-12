@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { destructiveTier } from "./destructive";
 import {
+  asMemoryRecord,
   asMemoryRecords,
   curationGroupForHostGroup,
   curationGroupOf,
@@ -85,6 +86,18 @@ describe("memory records", () => {
   it("treats no answer as empty and a non-list as a contract break", () => {
     expect(asMemoryRecords(null)).toEqual([]);
     expect(() => asMemoryRecords({ memories: [] })).toThrow("no list of memories");
+  });
+
+  it("parses the single record memory.get answers with", () => {
+    expect(asMemoryRecord(A)).toMatchObject({
+      id: "mem-a",
+      content: A.content,
+      confidentiality: 0.5,
+      explicitConsentRequired: true,
+    });
+    expect(asMemoryRecord({ content: "no id" })).toBeNull();
+    expect(asMemoryRecord(null)).toBeNull();
+    expect(asMemoryRecord("a string")).toBeNull();
   });
 
   it("merges the queues by id, review winning", () => {

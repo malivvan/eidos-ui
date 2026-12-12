@@ -58,12 +58,22 @@ export interface MemoryText {
   detailId: string;
   yes: string;
   no: string;
-  detailEditTitle: string;
-  detailEditDescription: string;
-  detailCopyUuid: string;
+  /** The Content card's edit toggle and its explicit-save controls. */
+  detailEditContent: string;
+  detailEditContentHint: string;
+  detailContentRequired: string;
+  detailSave: string;
+  detailSaving: string;
+  detailCancel: string;
+  /** The confidentiality select inside Provenance. */
+  detailLevelPlaceholder: string;
+  detailClassifyHint: string;
+  /** The accessible name of a copy affordance, e.g. "Copy Timestamp". */
+  detailCopy: (label: string) => string;
+  /** How the provenance column explains its click-to-copy values. */
+  detailCopyHint: string;
+  detailDeleteMovedTitle: string;
   detailDeleteMoved: string;
-  detailClassifyTitle: string;
-  detailClassifyDescription: string;
   detailActionsUnavailable: string;
   detailNotFound: string;
   detailSaved: string;
@@ -178,22 +188,27 @@ const en: MemoryText = {
   detailTimestamp: "Recorded",
   detailSource: "Read from",
   detailConfidentiality: "Confidentiality",
-  detailExplicitConsent: "Requires explicit consent",
+  detailExplicitConsent: "Requires consent",
   detailGrade: "Grade",
   detailAuthor: "Author",
   detailId: "Memory id",
   yes: "Yes",
   no: "No",
-  detailEditTitle: "Edit this memory",
-  detailEditDescription: "Replace its content and tags. It keeps its id, scores and history.",
-  detailCopyUuid: "Copy UUID",
+  detailEditContent: "Edit content",
+  detailEditContentHint:
+    "The host's update operation saves the text you write here. The record keeps its id, scores, tags and history.",
+  detailContentRequired: "Content cannot be empty.",
+  detailSave: "Save",
+  detailSaving: "Saving…",
+  detailCancel: "Cancel",
+  detailLevelPlaceholder: "Choose a level",
+  detailClassifyHint: "The classifier keeps the people this is about and the consent floor it carries.",
+  detailCopy: (label) => `Copy ${label}`,
+  detailCopyHint: "Click any value to copy it exactly as the host sent it.",
+  detailDeleteMovedTitle: "Deletion lives in Settings",
   detailDeleteMoved:
     "Deletion is not done here. It lives in Settings → Destructive Actions, where the page shows the record and asks you to reproduce part of it before anything is removed.",
-  detailClassifyTitle: "Classify this memory",
-  detailClassifyDescription:
-    "Set its confidentiality, the people it is about, and whether it needs explicit consent. Classifying clears the review marker.",
-  detailActionsUnavailable:
-    "The host did not offer update or classify for this memory; the detail stays read-only.",
+  detailActionsUnavailable: "The host did not offer update or classify for this memory; the content stays read-only.",
   detailNotFound: "No exposed memory has this id.",
   detailSaved: "Saved; the list was re-read.",
 
@@ -205,7 +220,7 @@ const en: MemoryText = {
   writeRememberDescription: "Store one memory. Salience and decay are computed from its type, importance and emotional weight.",
   writeClassifyTitle: "Classify the new memory",
   writeClassifyDescription:
-    "The new memory's id is filled in. Set its confidentiality, subject references and consent floor, then save.",
+    "The new memory's id is fixed. Set its confidentiality, subject references and consent floor, then save.",
   writeClassifyUnavailable: "The host did not offer classification, so the new memory stays unclassified.",
   writeSaved: (id) => `Saved memory ${id}.`,
 
@@ -326,20 +341,26 @@ const zh: MemoryText = {
   detailTimestamp: "记录时间",
   detailSource: "读取自",
   detailConfidentiality: "保密等级",
-  detailExplicitConsent: "需要明确同意",
+  detailExplicitConsent: "需要同意",
   detailGrade: "等级",
   detailAuthor: "作者",
   detailId: "记忆 ID",
   yes: "是",
   no: "否",
-  detailEditTitle: "编辑此记忆",
-  detailEditDescription: "替换内容和标签。ID、分数和历史保持不变。",
-  detailCopyUuid: "复制 UUID",
+  detailEditContent: "编辑内容",
+  detailEditContentHint: "宿主的更新操作会保存你在这里写下的文本。记录的 ID、分数、标签和历史保持不变。",
+  detailContentRequired: "内容不能为空。",
+  detailSave: "保存",
+  detailSaving: "正在保存…",
+  detailCancel: "取消",
+  detailLevelPlaceholder: "选择等级",
+  detailClassifyHint: "分类会保留这条记忆相关的联系人以及它已有的同意下限。",
+  detailCopy: (label) => `复制${label}`,
+  detailCopyHint: "点击任意值即可按宿主原样复制。",
+  detailDeleteMovedTitle: "删除位于设置中",
   detailDeleteMoved:
     "删除不在这里进行。它位于设置 → 破坏性操作：那里会先展示这条记录，并要求你照抄其中一部分内容，之后才会移除任何东西。",
-  detailClassifyTitle: "分类此记忆",
-  detailClassifyDescription: "设置保密等级、相关联系人以及是否需要明确同意。分类会清除待分类标记。",
-  detailActionsUnavailable: "宿主没有为此记忆提供更新或分类操作；详情保持只读。",
+  detailActionsUnavailable: "宿主没有为此记忆提供更新或分类操作；内容保持只读。",
   detailNotFound: "暴露的记忆中没有这个 ID。",
   detailSaved: "已保存；列表已重新读取。",
 
@@ -350,7 +371,7 @@ const zh: MemoryText = {
   writeRememberTitle: "记住",
   writeRememberDescription: "保存一条记忆。显著度和衰减由类型、重要性和情绪权重计算。",
   writeClassifyTitle: "分类新记忆",
-  writeClassifyDescription: "新记忆的 ID 已填入。设置保密等级、相关联系人和同意下限，然后保存。",
+  writeClassifyDescription: "新记忆的 ID 已固定。设置保密等级、相关联系人和同意下限，然后保存。",
   writeClassifyUnavailable: "宿主没有提供分类操作，新记忆将保持未分类。",
   writeSaved: (id) => `已保存记忆 ${id}。`,
 

@@ -230,8 +230,14 @@ decision may supersede one, but only by saying so and editing the entry.
     `confidentiality.review` and `memory.pending` — plus the cortex ask surface
     for search; it invents no general memory list and says so. Its write path
     keeps `memory.remember` intact and offers `confidentiality.classify` as a
-    second explicit step, because remember takes no confidentiality arguments.
-    The memory, episode, knowledge, opinion, behavior, conflict, embedding,
+    second explicit step, because remember takes no confidentiality arguments. A memory's detail keeps the
+    content dominant with its provenance in one smaller column beside it; the
+    content toggles into an editor and the confidentiality level is a select
+    inside provenance, and both commit only through an explicit save. Every
+    provenance value copies on click, and a memory id is always rendered, never
+    an input: where the page has already identified the record, the generic
+    operation form draws the id as its value. The memory, episode, knowledge,
+    opinion, behavior, conflict, embedding,
     reflection, cache, lifeboat, recovery, action-log and proactive operations
     live there, grouped by intent; Settings keeps configuration, the
     classification queue and the Destructive Actions controls. The ontology page is a reader of the ontology and

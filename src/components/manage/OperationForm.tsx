@@ -51,6 +51,12 @@ export interface OperationFormProps {
   onOutcome?: (next: Outcome) => void;
   /** Values a form starts with, keyed by field name. */
   defaults?: Record<string, string | boolean>;
+  /**
+   * Fields whose value is fixed by the page rather than typed. A fixed field is
+   * drawn as its value, not as an input, and still submitted: a record the page
+   * has already identified (a memory's id) must never become editable.
+   */
+  fixed?: readonly string[];
   /** Told what the host answered, for a page that needs the new record's id. */
   onResult?: (result: unknown) => void;
 }
@@ -62,6 +68,7 @@ export function OperationForm({
   outcome,
   onOutcome,
   defaults,
+  fixed,
   onResult,
 }: OperationFormProps) {
   const [values, setValues] = useState<Values>(() => initialValues(operation, defaults));
@@ -101,6 +108,7 @@ export function OperationForm({
         values={values}
         stored={storedSecrets}
         t={t}
+        fixed={fixed}
         onChange={(name, next) => setValues((currentValues) => ({ ...currentValues, [name]: next }))}
       />
       <div className="mt-3 flex items-center gap-2">
@@ -138,6 +146,7 @@ export function OperationFields({
   onChange,
   stored,
   omit = [],
+  fixed = [],
 }: {
   operation: ConsoleOperation;
   values: Values;
@@ -146,6 +155,8 @@ export function OperationFields({
   stored?: Record<string, boolean>;
   /** Field names the page sets itself (e.g. a dry-run flag). */
   omit?: readonly string[];
+  /** Field names the page fixes; drawn as their value, still submitted. */
+  fixed?: readonly string[];
 }) {
   const fields = (operation.fields ?? []).filter((field) => !omit.includes(field.name));
   if (fields.length === 0) return null;
@@ -157,6 +168,7 @@ export function OperationFields({
           field={field}
           value={values[field.name]}
           stored={stored?.[field.name]}
+          fixed={fixed.includes(field.name)}
           t={t}
           onChange={(next) => onChange(field.name, next)}
         />
@@ -169,6 +181,7 @@ function FieldControl({
   field,
   value,
   stored,
+  fixed,
   t,
   onChange,
 }: {
@@ -176,6 +189,8 @@ function FieldControl({
   value: string | boolean | undefined;
   /** For a secret: whether the host reports a value stored. Absent until one is read. */
   stored?: boolean;
+  /** The page owns this value; it is drawn, not typed. */
+  fixed?: boolean;
   t: ManageText;
   onChange: (next: string | boolean) => void;
 }) {
@@ -187,6 +202,19 @@ function FieldControl({
       {hint && <span className="ml-1 font-normal text-muted-foreground/70">— {hint}</span>}
     </span>
   );
+
+  // A fixed field is a rendered value: the form has already identified the
+  // record, and no input may change which one it writes to.
+  if (fixed) {
+    return (
+      <div className="block min-w-0">
+        {label}
+        <div className="flex min-h-8 items-center rounded-md border bg-muted/30 px-2.5 py-1.5 font-mono text-xs [overflow-wrap:anywhere]">
+          {typeof value === "boolean" ? String(value) : String(value ?? "")}
+        </div>
+      </div>
+    );
+  }
 
   switch (field.type) {
     case "bool":

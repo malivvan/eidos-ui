@@ -10,6 +10,8 @@ import type { MemoryData } from "@memory/lib/useMemoryData";
  * The compose surface. `memory.remember` does not take confidentiality or
  * subject refs, so the page keeps the host's operation intact and offers the
  * classification operation as a second, explicit step once the new id is known.
+ * That id is the record the host just created: the classification form renders
+ * it and submits it, but never lets an input change it.
  */
 export function WritePanel({ data }: { data: MemoryData }) {
   const t = useText(MEMORY_TEXT);
@@ -65,6 +67,7 @@ export function WritePanel({ data }: { data: MemoryData }) {
               runner={data.runner}
               t={t}
               defaults={{ id: savedId }}
+              fixed={["id"]}
               onResult={() => data.reload()}
             />
           </div>
