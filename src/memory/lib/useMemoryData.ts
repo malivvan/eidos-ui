@@ -40,9 +40,38 @@ function message(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
-function settled<T>(result: PromiseSettledResult<T>): { value?: T; error?: string } {
-  if (result.status === "fulfilled") return { value: result.value };
-  return { error: message(result.reason) };
+/** One read's value or its error, so one failing surface cannot blank the page. */
+async function attempt<T>(work: Promise<T>): Promise<{ value?: T; error?: string }> {
+  try {
+    return { value: await work };
+  } catch (err) {
+    return { error: message(err) };
+  }
+}
+
+/**
+ * Whether the host's schema offers one operation. A missing or read-only schema
+ * offers none. This is the gate a page must use before calling a feature-gated
+ * operation: the host hides `memory.pending` (and its accept/reject) unless
+ * `memoryExtraction` is on, and calling a hidden operation answers
+ * "no operation named ...", which is a configuration, not a fault.
+ */
+export function offersOperation(
+  schema: ConsoleSchema | null | undefined,
+  id: string,
+): boolean {
+  return !!schema?.available && schema.operations.some((operation) => operation.id === id);
+}
+
+/** Which of the page's two queue reads the host's schema actually offers. */
+export function memoryReads(schema: ConsoleSchema | null | undefined): {
+  review: boolean;
+  pending: boolean;
+} {
+  return {
+    review: offersOperation(schema, "confidentiality.review"),
+    pending: offersOperation(schema, "memory.pending"),
+  };
 }
 
 async function read(run: OperationRunner, id: string, signal: AbortSignal): Promise<MemoryRecord[]> {
@@ -71,15 +100,23 @@ export function useMemoryData(): MemoryData {
     const controller = new AbortController();
     const signal = controller.signal;
     setState((current) => ({ ...current, loading: true }));
-    void Promise.allSettled([
-      consoleApi.operations({ signal }, "memory"),
-      read(runner, "confidentiality.review", signal),
-      read(runner, "memory.pending", signal),
-    ]).then(([schemaResult, reviewResult, pendingResult]) => {
+
+    void (async () => {
+      // The schema is the contract. Read it first, then ask only for the queues
+      // the host actually offers: `memory.pending` is hidden while extraction is
+      // off, and a hidden operation is not a failed read.
+      const schema = await attempt(consoleApi.operations({ signal }, "memory"));
       if (signal.aborted) return;
-      const schema = settled(schemaResult);
-      const review = settled(reviewResult);
-      const pending = settled(pendingResult);
+      const reads = memoryReads(schema.value);
+      const [review, pending] = await Promise.all([
+        reads.review
+          ? attempt(read(runner, "confidentiality.review", signal))
+          : Promise.resolve({ value: [] as MemoryRecord[], error: undefined }),
+        reads.pending
+          ? attempt(read(runner, "memory.pending", signal))
+          : Promise.resolve({ value: [] as MemoryRecord[], error: undefined }),
+      ]);
+      if (signal.aborted) return;
       setState({
         loading: false,
         schema: schema.value ?? null,
@@ -87,7 +124,8 @@ export function useMemoryData(): MemoryData {
         pending: pending.value ?? [],
         errors: { schema: schema.error, review: review.error, pending: pending.error },
       });
-    });
+    })();
+
     return () => controller.abort();
   }, [runner, token]);
 
