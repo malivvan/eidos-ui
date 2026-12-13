@@ -54,8 +54,11 @@ tools.html    -> src/tools      the tool catalog + MCP servers   served at /tool
   `ai/` (the shared markdown renderer) and `page.tsx`. `src/assets` holds the shared
   favicon every entry links to.
 - `src/index.css` is the entire design system. The chat's `index.css` bends the
-  shared palette for the conversation page; the other apps' are empty hooks for
-  anything one page alone needs.
+  shared palette for the conversation page and carries that page's own component
+  classes (transcript rows, reasoning, tool cards, composer, welcome), because
+  the conversation is one design carried over whole from reasonix's chat
+  (decision 20); the other apps' are empty hooks for anything one page alone
+  needs.
 - `src/cortex/connection` is the cortex view's SSE client; `src/cortex/api` holds
   the API wrappers, and the wire shapes the Go host answers live in
   `src/lib/cortex-types.ts` so the people view can read them without importing
@@ -265,6 +268,33 @@ decision may supersede one, but only by saying so and editing the entry.
     history makes it auditable. `memory.clear` and `memory.prune` are
     deliberately offered nowhere: their blast radius is the whole memory store,
     not a record, and no page-level confirmation can scope it.
+
+20. **The chat page is a port of reasonix's served chat, on eidos's own
+    architecture.** reasonix (`internal/serve/index.html`) draws a conversation
+    as a reading column rather than a messenger: no bubbles, the reader's turns
+    are a warm `›` and their words, the companion's are plain prose at 760px,
+    reasoning folds away behind a "thinking" toggle, and every tool call is one
+    card carrying the tool's name, the argument it is about, a running/done
+    badge, a copy action and a collapsible body. The composer is one rounded
+    accent-bordered card with a caret, a textarea that grows to 140px and a
+    send button that is a stop button while a turn runs; the toolbar above it
+    carries the turn's state as a dot and a word. This page keeps that design
+    and nothing of that page's plumbing: the transport stays AG-UI
+    (`lib/agui.ts`, `lib/sse.ts`), the transcript model stays
+    `lib/useEidosChat.ts`, and voice, the proactive badge, the event log, the
+    export and the theme/language tokens stay eidos's. `--primary` on this page
+    is reasonix's warm accent (`oklch(0.68 0.16 38)`) rather than the shared
+    violet, and the ground is deeper; both are page-local tokens.
+    **Steering is part of the port.** A message typed while the companion is
+    answering is guidance for the run in flight, not a second turn: it goes to
+    `POST /api/steer` and the host queues it on the runner
+    (`EnqueueUserMessage`), which appends it at the next safe boundary — after
+    the tool round in flight, before the next model request — so nothing is
+    interrupted and nothing is said twice. A run that has already ended answers
+    404 and the page says the message was not delivered rather than letting it
+    vanish. The page also gained the stop control the design implies: a turn the
+    reader cancels is not an error, so it keeps what was said and reports
+    nothing.
 
 ## Inherited product decisions
 

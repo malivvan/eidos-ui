@@ -1,162 +1,190 @@
-import { type ReactNode } from "react";
-import { Download, ImagePlus, Sparkles, SquarePen } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ArrowUp, ImagePlus, Square, X } from "lucide-react";
 
-import {
-  PromptInput,
-  PromptInputAttachment,
-  PromptInputAttachments,
-  PromptInputBody,
-  PromptInputButton,
-  PromptInputFooter,
-  PromptInputSubmit,
-  PromptInputTextarea,
-  PromptInputTools,
-  usePromptInputAttachments,
-} from "@/components/ai-elements/prompt-input";
-import type { ChatStatus, FileUIPart } from "@/lib/ai-types";
 import type { SendInput, TurnStatus } from "@chat/lib/useEidosChat";
 
 /** The largest image the page will attach: the same 8 MiB cap as before. */
 export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 
-/** The composer's submit state, in the shape the AI Elements expect. */
-function composerStatus(status: TurnStatus): ChatStatus {
-  switch (status) {
-    case "sending":
-      return "submitted";
-    case "thinking":
-    case "waiting":
-      return "streaming";
-    case "error":
-      return "error";
-    default:
-      return "ready";
-  }
-}
-
-/** Turn a submitted data URL back into the parts the run payload needs. */
-function pendingImageFrom(file: FileUIPart | undefined): SendInput["image"] {
-  if (!file || !file.url.startsWith("data:")) return null;
-  const comma = file.url.indexOf(",");
-  if (comma < 0) return null;
-  const header = file.url.slice("data:".length, comma);
-  const mimeType = header.split(";")[0] || file.mediaType || "image/png";
-  return {
-    dataURL: file.url,
-    base64: file.url.slice(comma + 1),
-    mimeType,
-    name: file.filename || "image",
-  };
-}
-
-/** The image button: only offered when the model can see. */
-function AttachButton() {
-  const attachments = usePromptInputAttachments();
-  return (
-    <PromptInputButton
-      type="button"
-      onClick={() => attachments.openFileDialog()}
-      title="Attach an image"
-      aria-label="Attach an image"
-    >
-      <ImagePlus className="size-4" />
-    </PromptInputButton>
-  );
-}
-
 export type ComposerProps = {
   vision: boolean;
   status: TurnStatus;
   busy: boolean;
-  /** Whether there is a transcript to download. */
-  canExport: boolean;
+  /** The draft, owned by the page so the welcome's prompts can fill it. */
+  value: string;
+  onChange: (text: string) => void;
   onSend: (input: SendInput) => Promise<void>;
-  /** Start a fresh conversation: the page keeps one transcript at a time. */
-  onNewChat: () => void;
-  /** Download the transcript as Markdown. */
-  onExport: () => void;
-  /** Page-owned controls drawn in the same row, before the send button. */
-  actions?: ReactNode;
-  /** Messages the companion queued for the next turn; zero hides the badge. */
-  pending?: number;
-  pendingTitle?: string;
-  pendingLabel?: string;
+  /** Guide the turn that is running without interrupting it. */
+  onSteer: (text: string) => void;
+  /** Give up on the turn that is running. */
+  onStop: () => void;
   onError: (message: string) => void;
 };
 
 /**
- * The composer: the AI Elements' PromptInput (textarea, attachments, submit)
- * with the two things this page adds — who is talking, and an image when the
- * model can see.
+ * The composer.
+ *
+ * The port's input: one rounded card with the companion's caret, a textarea
+ * that grows to a limit and no further, the image button the model's eyes earn,
+ * and a send button that becomes a stop button while a turn is running. Enter
+ * sends, Shift+Enter breaks a line, and an IME composition never sends: the
+ * key belongs to the reader until they finish the word.
  */
-export function Composer({
-  vision,
-  status,
-  busy,
-  canExport,
-  onSend,
-  onNewChat,
-  onExport,
-  actions,
-  pending = 0,
-  pendingTitle = "",
-  pendingLabel = "",
-  onError,
-}: ComposerProps) {
+export function Composer({ vision, status, busy, value, onChange, onSend, onSteer, onStop, onError }: ComposerProps) {
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  const fileRef = useRef<HTMLInputElement | null>(null);
+  const [image, setImage] = useState<SendInput["image"]>(null);
+
+  // The textarea grows with what is typed, up to the stylesheet's max-height;
+  // past that it scrolls, so the composer never eats the conversation.
+  useLayoutEffect(() => {
+    const element = inputRef.current;
+    if (!element) return;
+    element.style.height = "auto";
+    element.style.height = `${Math.min(element.scrollHeight, 140)}px`;
+  }, [value]);
+
+  // The page is the conversation: on load and after every turn, the caret is
+  // where a reader would put it.
+  useEffect(() => {
+    if (!busy) inputRef.current?.focus();
+  }, [busy]);
+
+  const canSend = !busy && (value.trim().length > 0 || image !== null);
+  // A message typed while the companion is answering is guidance for the turn
+  // that is running, not a new turn: it is queued and read at the next safe
+  // boundary, so nothing is interrupted and nothing is said twice.
+  const canSteer = busy && value.trim().length > 0;
+
+  const submit = () => {
+    if (!canSend) return;
+    const text = value;
+    const attached = image;
+    onChange("");
+    setImage(null);
+    void onSend({ text, image: attached });
+  };
+
+  const steer = () => {
+    if (!canSteer) return;
+    const text = value;
+    onChange("");
+    onSteer(text);
+  };
+
+  const attach = async (file: File | undefined) => {
+    if (!file) return;
+    if (file.size > MAX_IMAGE_BYTES) {
+      onError(`That image is larger than the ${Math.round(MAX_IMAGE_BYTES / (1024 * 1024))} MiB the page will attach.`);
+      return;
+    }
+    try {
+      const dataURL = await readAsDataURL(file);
+      const comma = dataURL.indexOf(",");
+      if (comma < 0) throw new Error("that file could not be read as an image");
+      const mimeType = /^data:([^;]+)/.exec(dataURL)?.[1] || file.type || "image/png";
+      setImage({ dataURL, base64: dataURL.slice(comma + 1), mimeType, name: file.name || "image" });
+    } catch (err) {
+      onError(err instanceof Error ? err.message : String(err));
+    }
+  };
+
   return (
-    <PromptInput
-      accept={vision ? "image/*" : undefined}
-      maxFiles={1}
-      maxFileSize={MAX_IMAGE_BYTES}
-      onError={(err) => onError(err.message)}
-      onSubmit={(message) => {
-        const image = pendingImageFrom(message.files[0]);
-        void onSend({ text: message.text, image });
-      }}
-    >
-      <PromptInputBody>
-        <PromptInputAttachments>{(file) => <PromptInputAttachment data={file} />}</PromptInputAttachments>
-        <PromptInputTextarea placeholder="Say something…" />
-      </PromptInputBody>
-      <PromptInputFooter>
-        <PromptInputTools>
-          {vision ? <AttachButton /> : null}
-        </PromptInputTools>
-        {/* The two actions a conversation has, beside the one that sends it: tiny,
-            icon-only, and the same size as the submit button they sit next to. */}
-        <div className="flex items-center gap-1">
-          {pending > 0 ? (
-            <span
-              className="inline-flex h-8 items-center gap-1 rounded-full bg-primary/10 px-2 text-xs text-primary"
-              title={pendingTitle}
-              aria-label={pendingLabel || pendingTitle}
-            >
-              <Sparkles className="size-3" />
-              {pending}
-            </span>
-          ) : null}
-          <PromptInputButton
+    <div className={`composer${image ? " composer--stacked" : ""}`}>
+      {image ? (
+        <div className="composer__attachment">
+          <img className="composer__thumb" src={image.dataURL} alt={image.name} />
+          <span className="composer__attachment-name">{image.name}</span>
+          <button
             type="button"
-            onClick={onNewChat}
-            disabled={busy}
-            title="Start a new conversation"
-            aria-label="New conversation"
+            className="composer__btn composer__btn--attach"
+            title="Remove the image"
+            aria-label="Remove the image"
+            onClick={() => setImage(null)}
           >
-            <SquarePen className="size-4" />
-          </PromptInputButton>
-          <PromptInputButton
-            type="button"
-            onClick={onExport}
-            disabled={!canExport}
-            title="Download this conversation as Markdown"
-            aria-label="Export conversation"
-          >
-            <Download className="size-4" />
-          </PromptInputButton>
-          {actions}
-          <PromptInputSubmit status={composerStatus(status)} disabled={busy} />
+            <X className="size-4" />
+          </button>
         </div>
-      </PromptInputFooter>
-    </PromptInput>
+      ) : null}
+      <div className="composer__row">
+        <span className="composer__caret" aria-hidden="true">
+          ›
+        </span>
+        <textarea
+          ref={inputRef}
+          className="composer__input"
+          rows={1}
+          value={value}
+          placeholder={busy ? "Steer the answer that is arriving…" : "Say something…"}
+          aria-label="Your message"
+          autoFocus
+          onChange={(event) => onChange(event.target.value)}
+          onKeyDown={(event) => {
+            const composing = event.nativeEvent.isComposing || event.keyCode === 229;
+            if (event.key !== "Enter" || event.shiftKey || composing) return;
+            event.preventDefault();
+            if (busy) steer();
+            else submit();
+          }}
+        />
+        {vision ? (
+          <>
+            <button
+              type="button"
+              className="composer__btn composer__btn--attach"
+              title="Attach an image"
+              aria-label="Attach an image"
+              onClick={() => fileRef.current?.click()}
+            >
+              <ImagePlus className="size-4" />
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/png,image/jpeg,image/gif,image/webp"
+              className="hidden"
+              tabIndex={-1}
+              aria-hidden="true"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                void attach(file);
+              }}
+            />
+          </>
+        ) : null}
+        <button
+          type="button"
+          className="composer__btn composer__btn--send"
+          title={busy ? "Steer this turn (Enter)" : `Send (${status === "error" ? "the last turn failed" : "Enter"})`}
+          aria-label={busy ? "Steer this turn" : "Send"}
+          disabled={busy ? !canSteer : !canSend}
+          onClick={busy ? steer : submit}
+        >
+          <ArrowUp className="size-4" strokeWidth={2.5} />
+        </button>
+        {busy ? (
+          <button
+            type="button"
+            className="composer__btn composer__btn--stop"
+            title="Cancel this turn"
+            aria-label="Cancel this turn"
+            onClick={onStop}
+          >
+            <Square className="size-4" />
+          </button>
+        ) : null}
+      </div>
+    </div>
   );
+}
+
+/** Read a file as a data URL, in the promise shape the composer awaits. */
+function readAsDataURL(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error ?? new Error("that file could not be read"));
+    reader.readAsDataURL(file);
+  });
 }

@@ -11,7 +11,7 @@
 
 import { useCallback, useRef, useState } from "react";
 
-import { postRun, type ContentPart, type RunPayload } from "@chat/lib/agui";
+import { postRun, postSteer, type ContentPart, type RunPayload } from "@chat/lib/agui";
 import { loadPersonId, loadThreadId, newThreadId, personProps, uuid } from "@chat/lib/identity";
 import { consumeSSE, type AGUIEvent } from "@chat/lib/sse";
 
@@ -39,6 +39,8 @@ export type ChatMessage = {
   parts: ChatPart[];
   /** The attached image, when the reader sent one. */
   image?: { url: string; name: string };
+  /** Guidance sent into a turn that was already running, not a new turn. */
+  steering?: boolean;
 };
 
 /** One exported turn: what the transcript keeps, tool traffic excluded. */
@@ -64,6 +66,10 @@ export type UseEidosChat = {
   status: TurnStatus;
   running: boolean;
   send: (input: SendInput) => Promise<void>;
+  /** Guide the turn that is running; the run is not interrupted. */
+  steer: (text: string) => Promise<void>;
+  /** Give up on the turn that is running: the page stops waiting for it. */
+  stop: () => void;
   /** Start a new conversation: a new thread, an empty page. */
   reset: () => void;
   /** Record a failure the transport surfaced, as a message in the list. */
@@ -111,6 +117,12 @@ export function useEidosChat(): UseEidosChat {
   const [status, setStatus] = useState<TurnStatus>("idle");
 
   const runningRef = useRef(false);
+  // The turn in flight, so the composer's stop button can end it; and whether
+  // the end was the reader's own doing, which is not a failure to report.
+  const controllerRef = useRef<AbortController | null>(null);
+  // The run id the turn was started with: the host keys steering by it.
+  const runRef = useRef<string>("");
+  const stoppedRef = useRef(false);
   // The assistant message being streamed into, and the tool call being filled.
   const assistantRef = useRef<string | null>(null);
   const toolRef = useRef<string | null>(null);
@@ -318,6 +330,7 @@ export function useEidosChat(): UseEidosChat {
       if (!caption && !image) return;
 
       runningRef.current = true;
+      stoppedRef.current = false;
       closeAssistant();
       setStatus("sending");
 
@@ -344,9 +357,11 @@ export function useEidosChat(): UseEidosChat {
             { type: "text", text: caption },
           ]
         : caption;
+      const runId = uuid();
+      runRef.current = runId;
       const payload: RunPayload = {
         threadId,
-        runId: uuid(),
+        runId,
         messages: [{ id: uuid(), role: "user", content }],
         tools: [],
         context: [],
@@ -355,6 +370,7 @@ export function useEidosChat(): UseEidosChat {
       };
 
       const controller = new AbortController();
+      controllerRef.current = controller;
       try {
         const response = await postRun(payload, {
           signal: controller.signal,
@@ -371,21 +387,60 @@ export function useEidosChat(): UseEidosChat {
         });
         closeAssistant();
       } catch (err) {
-        console.error("eidos:", err);
         const aborted = err instanceof Error && err.name === "AbortError";
-        noteError(
-          aborted
-            ? "The connection stopped responding, so the turn was cancelled. Try again."
-            : err instanceof Error
-              ? err.message
-              : String(err),
-        );
+        if (stoppedRef.current) {
+          // The reader stopped it: keep what the companion had already said and
+          // say nothing about a failure that was asked for.
+          closeAssistant();
+          setStatus("idle");
+        } else {
+          console.error("eidos:", err);
+          noteError(
+            aborted
+              ? "The connection stopped responding, so the turn was cancelled. Try again."
+              : err instanceof Error
+                ? err.message
+                : String(err),
+          );
+        }
       } finally {
         runningRef.current = false;
+        controllerRef.current = null;
+        stoppedRef.current = false;
       }
     },
     [closeAssistant, handleEvent, noteError, threadId],
   );
+
+  // Steering: the reader's guidance joins the turn that is running instead of
+  // starting a new one. The host queues it and the framework appends it at the
+  // next safe boundary, so the companion finishes the call it was making and
+  // then reads what was said (Decision 99's runner, trpc-agent-go's steer).
+  const steer = useCallback(
+    async (text: string) => {
+      const message = text.trim();
+      if (!message || !runningRef.current) return;
+      try {
+        await postSteer(runRef.current, message);
+        setMessages((previous) => [
+          ...previous,
+          { id: uuid(), role: "user", parts: [{ kind: "text", text: message }], steering: true },
+        ]);
+      } catch (err) {
+        console.error("eidos:", err);
+        noteError(err instanceof Error ? err.message : String(err));
+      }
+    },
+    [noteError],
+  );
+
+  // Aborting also cancels the run server-side (the AG-UI handler cancels on
+  // context done), so the thread is free for the next message.
+  const stop = useCallback(() => {
+    if (!runningRef.current) return;
+    stoppedRef.current = true;
+    controllerRef.current?.abort();
+  }, []);
 
   const reset = useCallback(() => {
     if (runningRef.current) return;
@@ -406,6 +461,8 @@ export function useEidosChat(): UseEidosChat {
     status,
     running: status === "sending" || status === "thinking" || status === "waiting",
     send,
+    steer,
+    stop,
     reset,
     noteError,
   };

@@ -14,6 +14,8 @@
  */
 
 export const AGUI_PATH = "/agui";
+/** Where a reader's mid-turn guidance is delivered to the run in flight. */
+export const STEER_PATH = "/api/steer";
 export const ADMIN_TOKEN_KEY = "eidos.adminToken";
 
 /** One content part of an AG-UI message. */
@@ -106,4 +108,40 @@ export async function postRun(payload: RunPayload, options: PostRunOptions = {})
     throw new Error(text || `HTTP ${response.status}`);
   }
   throw new Error("could not start the turn");
+}
+
+/**
+ * Steer the turn that is running.
+ *
+ * The host hands the text to the run's queue, and the framework appends it as a
+ * user message at the next safe boundary — after a tool round finishes and
+ * before the next model request. Nothing is interrupted: the companion finishes
+ * the call it was making and then reads the guidance.
+ *
+ * A run that has already ended cannot be steered; the host says so with a 404,
+ * and the page tells the reader to send it again rather than pretending the
+ * guidance landed.
+ */
+export async function postSteer(runId: string, text: string): Promise<void> {
+  const send = (token: string) =>
+    fetch(STEER_PATH, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { "X-Eidos-Token": token } : {}),
+      },
+      body: JSON.stringify({ runId, text }),
+    });
+
+  let response = await send(adminToken());
+  if (response.status === 401) {
+    const token = askAdminToken().trim();
+    if (token) response = await send(token);
+  }
+  if (response.ok) return;
+  const body = await response.text();
+  if (response.status === 404) {
+    throw new Error("that turn had already finished, so this was not delivered — send it again.");
+  }
+  throw new Error(body || `HTTP ${response.status}`);
 }

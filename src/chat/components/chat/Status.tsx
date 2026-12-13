@@ -1,5 +1,4 @@
 import type { TurnStatus } from "@chat/lib/useEidosChat";
-import { cn } from "@/lib/utils";
 
 /** The status word for a turn. */
 export function statusLabel(status: TurnStatus): string {
@@ -13,42 +12,26 @@ export function statusLabel(status: TurnStatus): string {
     case "error":
       return "error";
     default:
-      return "idle";
+      return "ready";
   }
 }
 
-export type TurnStatusLineProps = {
-  status: TurnStatus;
-  className?: string;
-};
-
 /**
- * The turn's state, at the foot of the conversation: a quiet line under the
- * newest message, drawn only while something is happening or right after it went
- * wrong. An idle page says nothing at all — the conversation is the page, and a
- * status that always reads "idle" is furniture.
+ * The turn's state, where the port draws it: a dot and a word on the left of
+ * the toolbar above the composer. An idle page reads "ready" rather than going
+ * blank, because the toolbar is a row of controls and a hole in it reads as a
+ * missing control.
  */
-export function TurnStatusLine({ status, className }: TurnStatusLineProps) {
-  if (status === "idle") return null;
+export function TurnStatus({ status }: { status: TurnStatus }) {
+  const busy = status === "sending" || status === "thinking" || status === "waiting";
   const failed = status === "error";
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className={cn(
-        "flex items-center gap-2 px-1 pt-1 text-xs",
-        failed ? "text-destructive" : "text-ink-dim",
-        className,
-      )}
-    >
-      {!failed && (
-        <span
-          aria-hidden="true"
-          className="size-2 shrink-0 rounded-full bg-primary"
-          style={{ animation: "breathe 3.2s ease-in-out infinite" }}
-        />
-      )}
+    <span className="chat-status" role="status" aria-live="polite">
+      <span
+        className={`chat-status__dot${busy ? " chat-status__dot--busy" : ""}${failed ? " chat-status__dot--error" : ""}`}
+        aria-hidden="true"
+      />
       {statusLabel(status)}
-    </div>
+    </span>
   );
 }

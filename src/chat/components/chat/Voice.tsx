@@ -1,6 +1,5 @@
 import { Loader2, Square, Volume2, VolumeX } from "lucide-react";
 
-import { PromptInputButton } from "@/components/ai-elements/prompt-input";
 import { cn } from "@/lib/utils";
 import type { VoiceState } from "@chat/lib/voice";
 
@@ -15,15 +14,16 @@ import type { VoiceState } from "@chat/lib/voice";
 export function VoiceToggle({ enabled, onToggle }: { enabled: boolean; onToggle: () => void }) {
   const label = enabled ? "Turn the companion's voice off" : "Hear the companion's replies";
   return (
-    <PromptInputButton
+    <button
       type="button"
+      className="chat-toolbar__btn"
       onClick={onToggle}
       aria-pressed={enabled}
       aria-label={label}
       title={label}
     >
       {enabled ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
-    </PromptInputButton>
+    </button>
   );
 }
 
@@ -56,8 +56,7 @@ export function VoicePlayButton({ state, onPlay }: { state: VoiceState; onPlay: 
       aria-label={label}
       title={label}
       className={cn(
-        "inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors",
-        "hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "chat-toolbar__btn w-fit",
         state === "muted" && "opacity-60",
       )}
     >
