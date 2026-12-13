@@ -87,7 +87,7 @@ export function voiceCacheKey(text: string, model: string, voiceId: string): str
  * that decides *whether* and *what* to fetch is testable without a browser.
  */
 export class VoiceSession {
-  private readonly settings: VoiceSettings;
+  private settings: VoiceSettings;
   private readonly deps: Required<Pick<VoiceDeps, "cache">> & VoiceDeps;
   private readonly states = new Map<string, VoiceState>();
   private on = false;
@@ -110,6 +110,15 @@ export class VoiceSession {
   setEnabled(on: boolean): void {
     this.on = on;
     if (!on) this.states.clear();
+  }
+
+  /**
+   * setSettings updates the pair the cache keys by. The host's model arrives
+   * with /api/info, after the page's first render; the session outlives that so
+   * the cache and the controls are not thrown away when it lands.
+   */
+  setSettings(settings: VoiceSettings): void {
+    this.settings = { ...settings };
   }
 
   /** stateFor is what one reply's play control shows. */
@@ -202,6 +211,12 @@ export class VoiceSession {
     } catch {
       this.states.set(messageId, "idle");
       return { state: "stopped" };
+    }
+    if (chunks.length === 0) {
+      // The host answered 200 and sent nothing. There is no audio to play, and
+      // calling it "playing" would be a lie the control could never leave.
+      this.states.set(messageId, "muted");
+      return { state: "muted" };
     }
     const blob = new Blob(chunks as BlobPart[], { type: contentType });
     this.deps.cache.set(key, { blob, contentType });

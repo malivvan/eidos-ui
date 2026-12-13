@@ -191,6 +191,39 @@ describe("VoiceSession", () => {
     expect(seen).toEqual([1, 2]);
   });
 
+  it("mutes an answer that carries no audio at all", async () => {
+    const session = new VoiceSession(settings, { fetch: async () => audioResponse([]) });
+    session.setEnabled(true);
+    const outcome = await session.speak("m1", "hello");
+    expect(outcome).toEqual({ state: "muted" });
+    expect(session.stateFor("m1")).toBe("muted");
+  });
+
+  it("keys the cache by the pair in force at the time, and keeps it across a change", async () => {
+    let calls = 0;
+    const session = new VoiceSession(settings, {
+      fetch: async () => {
+        calls++;
+        return audioResponse([new Uint8Array([1])]);
+      },
+    });
+    session.setEnabled(true);
+    await session.speak("m1", "hello");
+    expect(calls).toBe(1);
+
+    // /api/info landing changes the model: a different pair is a different key,
+    // so the same text is fetched again rather than replaying the wrong key.
+    session.setSettings({ model: "other-model", voiceId: settings.voiceId });
+    await session.speak("m1", "hello");
+    expect(calls).toBe(2);
+
+    // Back to the first pair: its audio is still cached.
+    session.setSettings(settings);
+    const again = await session.speak("m1", "hello");
+    expect(again).toMatchObject({ state: "audio", cached: true });
+    expect(calls).toBe(2);
+  });
+
   it("asks for nothing when the reply has no text", async () => {
     const calls: Call[] = [];
     const session = new VoiceSession(settings, { fetch: stubFetch(() => audioResponse([new Uint8Array([1])]), calls) });
