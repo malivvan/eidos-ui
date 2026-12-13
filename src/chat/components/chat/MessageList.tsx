@@ -3,6 +3,8 @@ import { Reasoning, ReasoningContent, ReasoningTrigger } from "@/components/ai-e
 import { Tool, ToolContent, ToolHeader, ToolInput, ToolOutput } from "@/components/ai-elements/tool";
 import type { ToolUIPart } from "@/lib/ai-types";
 import type { ChatMessage, ToolCall } from "@chat/lib/useEidosChat";
+import type { VoiceState } from "@chat/lib/voice";
+import { VoicePlayButton } from "@chat/components/chat/Voice";
 
 /** The status a tool card shows for a call that is still streaming or finished. */
 function toolState(call: ToolCall): ToolUIPart["state"] {
@@ -26,6 +28,14 @@ function ToolCallCard({ call }: { call: ToolCall }) {
 
 export type MessageListProps = {
   messages: ChatMessage[];
+  /**
+   * Voice, offered only while the page's switch is on: each companion reply
+   * gets a play control. Absent means no control and no request.
+   */
+  voice?: {
+    stateFor: (messageId: string) => VoiceState;
+    play: (messageId: string, text: string) => void;
+  };
 };
 
 /**
@@ -34,7 +44,7 @@ export type MessageListProps = {
  * and tool cards. Tool traffic is shown but never becomes part of the exported
  * transcript.
  */
-export function MessageList({ messages }: MessageListProps) {
+export function MessageList({ messages, voice }: MessageListProps) {
   return (
     <div className="flex flex-col gap-6 py-6">
       {messages.map((message) => {
@@ -54,6 +64,7 @@ export function MessageList({ messages }: MessageListProps) {
             </Message>
           );
         }
+        const spoken = textOf(message);
         return (
           <Message from="assistant" key={message.id}>
             {message.parts.map((part, index) => {
@@ -77,6 +88,12 @@ export function MessageList({ messages }: MessageListProps) {
                 </MessageContent>
               );
             })}
+            {voice && spoken.trim() ? (
+              <VoicePlayButton
+                state={voice.stateFor(message.id)}
+                onPlay={() => voice.play(message.id, spoken)}
+              />
+            ) : null}
           </Message>
         );
       })}

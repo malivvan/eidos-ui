@@ -6,6 +6,7 @@ import {
   ConversationScrollButton,
 } from "@/components/ai-elements/conversation";
 import { Composer } from "@chat/components/chat/Composer";
+import { VoiceToggle } from "@chat/components/chat/Voice";
 import { EventLogButton } from "@chat/components/chat/EventLog";
 import { MessageList } from "@chat/components/chat/MessageList";
 import { TurnStatusLine } from "@chat/components/chat/Status";
@@ -14,6 +15,7 @@ import { exportConversation } from "@chat/lib/export";
 import { companionName, useCompanionInfo } from "@chat/lib/info";
 import { pendingBadge, pendingTitle, useProactivePending } from "@chat/lib/proactive";
 import { useEidosChat } from "@chat/lib/useEidosChat";
+import { useVoice } from "@chat/lib/useVoice";
 
 /**
  * The chat page: one conversation with the companion, on the AG-UI endpoint.
@@ -29,6 +31,9 @@ export default function App() {
   const info = useCompanionInfo();
   const chat = useEidosChat();
   const pending = useProactivePending();
+  // Voice is the page's own choice for this visit: off on every load, and off
+  // means no speak request at all.
+  const voice = useVoice(info?.model ?? "");
 
   const name = companionName(info);
   const vision = info?.vision === true;
@@ -44,7 +49,7 @@ export default function App() {
           {chat.messages.length === 0 ? (
             <Welcome name={name} vision={vision} />
           ) : (
-            <MessageList messages={chat.messages} />
+            <MessageList messages={chat.messages} voice={voice.enabled ? voice : undefined} />
           )}
           <TurnStatusLine status={chat.status} />
         </ConversationContent>
@@ -65,7 +70,12 @@ export default function App() {
           onExport={() => {
             void exportConversation({ threadId: chat.threadId, info, messages: chat.transcript });
           }}
-          actions={<EventLogButton events={chat.events} />}
+          actions={
+            <>
+              <VoiceToggle enabled={voice.enabled} onToggle={voice.toggle} />
+              <EventLogButton events={chat.events} />
+            </>
+          }
           onError={chat.noteError}
         />
       </div>
