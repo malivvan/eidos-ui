@@ -7,7 +7,7 @@ it.
 ## What this repository is
 
 The web interface of [eidos](https://github.com/malivvan/eidos), as one Vite +
-React + TypeScript + Tailwind 4 + shadcn/ui project with seven entries. It builds
+React + TypeScript + Tailwind 4 + shadcn/ui project with eight entries. It builds
 into a single self-contained bundle and publishes it as one zip. The eidos Go
 binary embeds that zip; it never reads this repository's source.
 
@@ -35,13 +35,14 @@ npm publish step: the zip is the deliverable.
 index.html    -> src/chat       the conversation page            served at /
 cortex.html   -> src/cortex     the cortex view                  served at /cortex/
 memory.html   -> src/memory     the memory browser               served at /memory/
+metrics.html  -> src/metrics    the brain metrics + telemetry    served at /metrics/
 people.html   -> src/people     the people view                  served at /people/
 ontology.html -> src/ontology   the ontology page                served at /ontology/
 settings.html -> src/settings   the operator console             served at /settings/
 tools.html    -> src/tools      the tool catalog + MCP servers   served at /tools/
 ```
 
-- `src/chat`, `src/cortex`, `src/memory`, `src/people`, `src/ontology`, `src/settings`, `src/tools` are the seven apps. An app
+- `src/chat`, `src/cortex`, `src/memory`, `src/metrics`, `src/people`, `src/ontology`, `src/settings`, `src/tools` are the eight apps. An app
   may import the shared layer (`@`) and its own alias; **no app imports another**.
 - `src/lib` is the shared layer: `client.ts` (fetches against `document.baseURI`),
   `i18n.ts`, `theme.ts`, `frame.ts` (the framed pages and their relative links),
@@ -70,14 +71,14 @@ tools.html    -> src/tools      the tool catalog + MCP servers   served at /tool
   a CDN reference fails `npm run build` via `scripts/check-assets.mjs`. A page
   must render offline from the bundle.
 - **Relative, mounted-relative URLs.** The framed pages (cortex, memory,
-  people, ontology, settings, tools) resolve assets through Vite's `base: "./"` and API calls through
+  metrics, people, ontology, settings, tools) resolve assets through Vite's `base: "./"` and API calls through
   `apiUrl()` in `src/lib/client.ts`, never an absolute `/api/...`; they must work
   under any prefix. The chat is served at the site root by contract and calls
   `/agui`, `/api/info`, `/api/conversations` and `/api/proactive` there.
 - **The host owns the API and the semantics.** The console renders the operation
   schema the host sends and posts it back; it re-implements no validation, cap,
   drift gate or event behaviour. The cortex view reads; it writes nothing.
-- **One language and one theme across all seven pages**, stored under
+- **One language and one theme across all eight pages**, stored under
   `cortex.view.mode` / `cortex.view.lang` (with a one-release fallback to
   `cortex.liveview.*`).
 - **`dist/` and `release/` are generated.** Never hand-edit them; regenerate with
@@ -92,8 +93,8 @@ tools.html    -> src/tools      the tool catalog + MCP servers   served at /tool
 Binding decisions for this project. Each is deliberately numbered; a later
 decision may supersede one, but only by saying so and editing the entry.
 
-1. **A separate repository, one project, seven entries.** The frontend is
-   `github.com/malivvan/eidos-ui`, independent of the eidos Go repository. Seven
+1. **A separate repository, one project, eight entries.** The frontend is
+   `github.com/malivvan/eidos-ui`, independent of the eidos Go repository. Eight
    HTML entries share one install, one build, one design system and one output
    directory (`dist/`). The host's boundary is the release zip and the API; it
    has no copy of this source.
@@ -101,15 +102,15 @@ decision may supersede one, but only by saying so and editing the entry.
 2. **The shared layer, not shared apps.** The i18n and theme stores, the top bar
    and toggles, the fetch helpers, the content column and the frame's page table
    are shared (`@`, `src/lib`, `src/components`). Apps do not import each
-   other's modules: an app's alias (`@chat`, `@cortex`, `@memory`, `@people`, `@ontology`, `@settings`, `@tools`)
+   other's modules: an app's alias (`@chat`, `@cortex`, `@memory`, `@metrics`, `@people`, `@ontology`, `@settings`, `@tools`)
    says which half an import is from, so a dependency that crosses apps is
    visible in review.
 
 3. **The mount contract.** A framed page is served under a prefix and resolves
    everything against it: Vite emits relative asset URLs; the cortex view's
    `<base href="/" data-cortex-base>` is rewritten by its host with the mount
-   prefix; the memory page, the people view, the ontology page, the console and
-   the tools page rely on their mounts ending in `/`; and `src/lib/client.ts` makes a base a directory before
+   prefix; the memory, metrics, people, ontology, settings and tools pages rely on
+   their mounts ending in `/`; and `src/lib/client.ts` makes a base a directory before
    resolving `api/...`
    so a page reached without its trailing slash cannot fall out of its mount.
    Their API URLs are built from `document.baseURI`. The chat is the exception
@@ -125,7 +126,7 @@ decision may supersede one, but only by saying so and editing the entry.
 5. **Bundling stays on Vite/rolldown.** `npm run build` is `tsc -b`, then
    `vite build`, then the asset check. esbuild was considered for the `bundle`
    step and deliberately rejected: Tailwind 4's pipeline is a Vite plugin, the
-   seven HTML entries and the pinned `three` chunk are Vite's code-splitting, and
+   eight HTML entries and the pinned `three` chunk are Vite's code-splitting, and
    a second bundler would duplicate a working configuration and produce a
    differently shaped bundle from the one every test and host already exercises.
    The release needs a zip of the *tested* build, not a second build.
@@ -156,8 +157,8 @@ decision may supersede one, but only by saying so and editing the entry.
 
 9. **The host embeds the zip; the source stays here.** In the eidos repository,
    `internal/ui` carries one file, `eidos-ui.zip`, and serves it through
-   `archive/zip` as an `fs.FS`; `server/chat`, `server/cortex`, `server/memory`, `server/people`,
-   `server/ontology`, `server/settings` and `server/tools` serve one entry each. `make ui` in that repository rebuilds
+   `archive/zip` as an `fs.FS`; `server/chat`, `server/cortex`, `server/memory`, `server/metrics`,
+   `server/people`, `server/ontology`, `server/settings` and `server/tools` serve one entry each. `make ui` in that repository rebuilds
    from this project and refreshes the zip. Nothing in Go reads this tree, and
    `dist/` is not committed here: the zip is the handover.
 
@@ -168,16 +169,16 @@ decision may supersede one, but only by saying so and editing the entry.
     live in the host. A page may explain or present a rule; it must not become a
     second implementation of it.
 
-11. **The frame and the view bar.** The top bar names the seven pages in one
-    order — **Chat** (`/`), **Cortex** (`/cortex/`), **Memory** (`/memory/`),
-    **People** (`/people/`), **Ontology** (`/ontology/`), **Tools** (`/tools/`)
+11. **The frame.** The top bar names the seven framed pages in one order —
+    **Memory** (`/memory/`), **Graph** (`/cortex/`), **People** (`/people/`),
+    **Ontology** (`/ontology/`), **Tools** (`/tools/`), **Metrics** (`/metrics/`)
     and **Settings** (`/settings/`) — and links between them relatively, so a
-    host prefix keeps working. The chat draws no bar of its own; the six framed
-    pages draw the same one. The cortex view's five readings (Graph, Changes,
-    Activity, Recalls, Analysis) live in one centred view bar fed by one list, so
-    the bar and the collapsed menu cannot disagree; below 1280px the bar hides and
-    the menu carries the views. A view is a route of its own, so Back and deep
-    links work.
+    host prefix keeps working. The chat lives at the site root reached through
+    the wordmark and draws no bar of its own; the seven framed pages draw the
+    same one, with the collapsed menu below 1280px. The Cortex page is one
+    graph view (Activity and Recalls open as drawers); the Ontology and Metrics
+    readings are top-level pages, and the old Cortex sub-routes redirect to
+    them or to the Graph drawer.
 
 12. **One theme, one language, across pages.** Both choices persist in
     `localStorage` under `cortex.view.mode` / `cortex.view.lang`, are applied
@@ -359,9 +360,9 @@ draws; they are not re-litigated here, only kept:
   graph.
 - **Administration is the console** (53, 64): operations are a declarative
   schema rendered as forms, not a CLI in the browser.
-- **The frame has six points** (64, 66, extended by this repository): the cortex
-  view, the memory page, the people view, the ontology page, the settings console
-  and the tools page, each a page of its own with a relative link to its
-  siblings; the chat is the root page.
+- **The frame has seven points** (64, 66, extended by this repository): the
+  cortex view, the memory page, the metrics page, the people view, the ontology
+  page, the tools page and the settings console, each a page of its own with a
+  relative link to its siblings; the chat is the root page.
 - **The library view is gone** (67): the graph is the reading room; do not
   reintroduce a second renderer of the same snapshot behind a `?view=` switch.

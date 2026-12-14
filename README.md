@@ -1,41 +1,43 @@
 # eidos-ui
 
-The web interface of [eidos](https://github.com/malivvan/eidos): seven
+The web interface of [eidos](https://github.com/malivvan/eidos): eight
 single-page apps in one Vite + React + TypeScript + Tailwind 4 + shadcn/ui
 project, built into one self-contained bundle and shipped as one release zip.
 
 This repository is the frontend's own home (`github.com/malivvan/eidos-ui`),
-on the `master` branch. Until it is extracted, it lives at `frontend/` in the
-eidos tree; its `.github/workflows` are written as if this directory were the
-repository root, which is where they move when it becomes one. The Go host has
-no copy of this source: it embeds the release zip, in
-`internal/ui/eidos-ui.zip`.
+on the `master` branch. It is a standalone project; the Go host has no copy of
+this source: it embeds the release zip, in `internal/ui/eidos-ui.zip`.
 
-## The seven pages
+## The eight pages
 
 | Entry | App (`src/…`) | Mounted at | What it is |
 |---|---|---|---|
 | `index.html` | `chat` | `/` | the conversation with the companion: AG-UI streaming over `/agui`, the name from `/api/info`, the Markdown transcript export, image input when the model accepts it, the proactive-message badge, and the shared planner/executor activity strip with cache/token metrics |
-| `cortex.html` | `cortex` | `/cortex/` | the cortex view: the brain's graph, changes, activity, recalls and analysis behind one centred view bar; the graph defaults to linked nodes only and keeps unstored data untouched |
+| `cortex.html` | `cortex` | `/cortex/` | the cortex view: the brain drawn as a graph, with the live rail, explore/inspector panels, and Activity and Recalls opening as drawers; the graph defaults to linked nodes only and keeps unstored data untouched |
 | `memory.html` | `memory` | `/memory/` | the memory page: the exposed review/pending queues, a full memory detail, compose and classify, the cortex ask search, and the memory/knowledge/conflict/state curation operations in one place |
 | `people.html` | `people` | `/people/` | the people view: the roster of people the graph knows, their interpersonal trust edges, consent records, the sharing policy and the memories that mention them; a person's page is `?id=<node or profile key>` |
 | `ontology.html` | `ontology` | `/ontology/` | the ontology page: the declared model and its versions, plus the graph's instances grouped by type; the old entity view lives here and each instance links into the Cortex inspector |
-| `tools.html` | `tools` | `/tools/` | the tools page: the agent's builtin tool catalog, every configured MCP server with its running state, and Add / Remove / Test connection |
+| `tools.html` | `tools` | `/tools/` | the tools page: the agent's builtin tool catalog grouped by purpose, every configured MCP server with its running state, and Add / Remove / Edit / Discover / Restart / Test / Call / Log |
+| `metrics.html` | `metrics` | `/metrics/` | the metrics page: the brain in numbers (Overview and Explore) plus the persisted runtime telemetry and correlated logs (Runtime and Logs) with request/trace filters |
 | `settings.html` | `settings` | `/settings/` | the settings console: the host's operations in four sections (Identity, Sharing & Consent, Appearance, Destructive Actions), plus the classification review queue and the consolidated five-role Models section (companion, planner, executor, listener, speaker); interpersonal operations live in People and memory operations live in Memory, and every operation that removes data is run from Destructive Actions |
 
-The cortex view's five readings are Graph (the default), Changes, Activity,
-Recalls and Analysis; the ontology and entity views are a top-level page now.
-The memory page has Browse, Search, Write and Curation; the ontology page has
-Model, Instances and Versions, with a plain-language guide above them. The
+The cortex view is one graph page; Activity and Recalls open as drawers over
+it, and the old `/cortex/activity`, `/cortex/recalls`, `/cortex/analysis`,
+`/cortex/ontology` and `/cortex/entity` routes redirect to the Graph drawer, the
+Metrics page or the Ontology page. The memory page has Browse, Search, Write
+and Curation; the ontology page has Model, Instances and Versions, with a
+plain-language guide above them; the metrics page has Overview, Runtime, Logs
+and Explore. The
 settings console adds two surfaces that are not host groups:
 **Classification** (`?tab=classification`) reads `confidentiality.review` and
 classifies one memory per card through `confidentiality.classify`; **Destructive
 Actions** (`?tab=destructive`) collects every operation whose effect removes or
 irreversibly overwrites data, each behind friction scaled to its blast radius —
 a plain yes-popup for a small or rebuildable blast radius, a typed challenge for
-a large or blind one. The top bar names the pages in one order — Chat, Cortex, Memory, People, Ontology, Tools, Settings — and links
-between them with paths relative to each page's mount; the chat draws no bar
-itself. Below 1280px the cortex view's view bar collapses into the top bar's menu.
+a large or blind one. The top bar names the framed pages in one order — Memory, Graph, People,
+Ontology, Tools, Metrics, Settings — and links between them with paths relative
+to each page's mount; the wordmark returns to the chat at the site root, and the
+chat draws no bar itself. Below 1280px the top bar collapses into its menu.
 
 ## Moved operations
 
@@ -60,17 +62,18 @@ the removal controls that left them.
 
 ### Removed operations
 
-Two operations keep their host wiring and are deliberately offered **nowhere** in
-the UI:
+Two operations are deliberately offered **nowhere** in the UI:
 
 | Operation | What it does | Why it has no control |
 |---|---|---|
 | `memory.clear` | clears every memory | the blast radius is the whole memory store, which no page-level confirmation can scope |
 | `memory.prune` | prunes memories by age or byte budget | the selection is blind until it has run, and the result cannot be reviewed before the delete |
 
-They are not moved to Destructive Actions and not stubbed anywhere; the command
-line still has them. This is a deliberate policy removal, recorded in
-`src/lib/destructive.ts` (`REMOVED_OPERATION_IDS`) and pinned by tests.
+They are not moved to Destructive Actions and not stubbed anywhere. The host
+no longer declares either as a console operation (`memory.clear`'s underlying
+`ClearMemories` remains for the recall bridge, while `memory.prune` was retired)
+and the CLI has no per-store commands. The ids stay in `src/lib/destructive.ts`
+(`REMOVED_OPERATION_IDS`) as a defensive guard and are pinned by tests.
 
 ## Destructive actions
 
@@ -112,8 +115,8 @@ release/eidos-ui_v<version>.zip.sha256   its checksum (sha256sum format)
 Inside the zip:
 
 ```
-index.html      cortex.html      memory.html      ontology.html
-people.html     settings.html   tools.html
+index.html      cortex.html      memory.html      metrics.html
+ontology.html   people.html     settings.html   tools.html
 assets/         the hashed JS, CSS, fonts and language chunks
 manifest.json   name, version, commit, builtAt, entries, mounts
 ```
@@ -126,11 +129,11 @@ entries expect to be mounted:
 ```json
 {
   "name": "eidos-ui",
-  "version": "0.4.0",
+  "version": "0.9.0",
   "commit": "…",
   "builtAt": "…",
-  "entries": ["index.html", "cortex.html", "memory.html", "ontology.html", "people.html", "settings.html", "tools.html"],
-  "mounts": { "chat": "/", "cortex": "/cortex/", "memory": "/memory/", "ontology": "/ontology/", "people": "/people/", "settings": "/settings/", "tools": "/tools/" }
+  "entries": ["index.html", "cortex.html", "memory.html", "ontology.html", "people.html", "settings.html", "tools.html", "metrics.html"],
+  "mounts": { "chat": "/", "cortex": "/cortex/", "memory": "/memory/", "metrics": "/metrics/", "ontology": "/ontology/", "people": "/people/", "settings": "/settings/", "tools": "/tools/" }
 }
 ```
 
@@ -145,9 +148,10 @@ families) are absent.
 The cortex view carries `<base href="/" data-cortex-base>`; its host rewrites
 that tag with the prefix it stripped (the cortex view is mounted with its
 `/cortex` prefix removed), so the page resolves its assets, its routes and its
-API against `/cortex/`. The console and the tools page have no `<base>` tag
-because their mounts always end in `/`, and `src/lib/client.ts` treats a page's
-base as a directory, so `api/manage` cannot fall out of `/settings/`.
+API against `/cortex/`. The other framed pages (memory, people, ontology, tools, metrics and settings)
+have no `<base>` tag because their mounts always end in `/`, and
+`src/lib/client.ts` treats a page's base as a directory, so `api/manage` cannot
+fall out of `/settings/`.
 
 ### How eidos serves it
 
@@ -155,9 +159,10 @@ base as a directory, so `api/manage` cannot fall out of `/settings/`.
 |---|---|---|
 | `/` (and the router's NotFound fallback) | `server/chat` | `index.html` |
 | `/cortex/*` (prefix stripped, `<base>` rewritten) | `server/cortex` | `cortex.html` |
-| `/memory/*` | `server/memory` (host follow-up) | `memory.html` |
-| `/people/*` | `server/people` (added in the host for v0.3.0) | `people.html` |
-| `/ontology/*` | `server/ontology` (host follow-up) | `ontology.html` |
+| `/memory/*` | `server/memory` | `memory.html` |
+| `/metrics/*` | `server/metrics` | `metrics.html` |
+| `/people/*` | `server/people` | `people.html` |
+| `/ontology/*` | `server/ontology` | `ontology.html` |
 | `/settings/*` | `server/settings` | `settings.html` |
 | `/tools/*` | `server/tools` | `tools.html` |
 
@@ -169,8 +174,7 @@ in the eidos repository (`npm ci && npm run bundle`, then the zip is copied to
 When the operator token is set, every framed page and every write endpoint is
 behind it. The host's gate (`internal/access`) answers the browser with a small
 sign-in form and trades the token for an HttpOnly `eidos_admin` cookie, so the
-cortex view, the console and the tools page never see or store the token
-themselves. The chat's `/agui` run and `/api/reflect` are the exception: they are
+framed pages never see or store the token themselves. The chat's `/agui` run and `/api/reflect` are the exception: they are
 guarded per request, so the chat sends `X-Eidos-Token` from
 `localStorage.eidos.adminToken` and prompts once on a 401. Read endpoints stay
 open, which is why the host binds to loopback by default.
@@ -182,6 +186,7 @@ src/
 ├── chat/          the conversation page
 ├── cortex/        the cortex view (api/, components/, connection/, lib/, pages/)
 ├── memory/        the memory page (components/, lib/, pages/)
+├── metrics/       the metrics page (api/, components/, lib/, pages/)
 ├── ontology/      the ontology page (api/, components/, lib/, pages/)
 ├── people/        the people view (components/, lib/, pages/)
 ├── settings/      the console (lib/, pages/)
@@ -208,6 +213,7 @@ half an import belongs to:
 | `@chat` | `src/chat` |
 | `@cortex` | `src/cortex` |
 | `@memory` | `src/memory` |
+| `@metrics` | `src/metrics` |
 | `@ontology` | `src/ontology` |
 | `@people` | `src/people` |
 | `@settings` | `src/settings` |
@@ -239,16 +245,18 @@ binary for bundling (present on GitHub's ubuntu runners and most machines).
 npm ci
 npm run dev         # http://localhost:46379 — every entry, by its path
 npm run typecheck   # tsc -b --noEmit
-npm test            # vitest run (44 test files, node environment)
+npm test            # vitest run (node environment, pure-logic tests)
 npm run build       # tsc -b + vite build + the self-containment check -> dist/
 npm run bundle      # build + manifest + release/eidos-ui_v<version>.zip + sha256
 ```
 
-The dev server proxies per path: `/agui`, `/api/info`, `/api/conversations`,
-`/cortex`, `/memory`, `/people`, `/ontology`, `/settings` and `/tools` go to a running `eidos serve`
-(`EIDOS_PORT`, default 8080); the rest of `/api` goes to the cortex API's own
-dev server (`CORTEX_VIEW_PORT`, default 46377). `eidos serve` is the integration
-path: it mounts all seven pages at their real URLs.
+The dev server proxies per path: `/agui`, `/api/info`, `/api/stats`,
+`/api/steer`, `/api/subagents`, `/api/conversations`, `/api/proactive`,
+`/api/voice`, `/cortex`, `/memory`, `/metrics`, `/people`, `/ontology`,
+`/settings` and `/tools` go to a running `eidos serve` (`EIDOS_PORT`, default
+8080); the rest of `/api` goes to the cortex API's own dev server
+(`CORTEX_VIEW_PORT`, default 46377). `eidos serve` is the integration path: it
+mounts all eight pages at their real URLs.
 
 Vitest runs in a Node environment over `src/**/*.test.ts`, so the tests are pure
 logic — parsing, URL options, wire-shape mapping, formatting, state transitions —
