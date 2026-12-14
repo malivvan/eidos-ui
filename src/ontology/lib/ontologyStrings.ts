@@ -48,6 +48,7 @@ export interface OntologyText {
 
   // the review half of a draft
   toDecide: string;
+  toDecideHint: string;
   howMany: string;
   /** How many a capped list left out. */
   more: (n: number) => string;
@@ -138,6 +139,7 @@ export const ONTOLOGY_TEXT: Strings<OntologyText> = {
     found: "Summary",
 
     toDecide: "To decide",
+    toDecideHint: "Each group is a question the data cannot answer; open one to see what to decide and why",
     howMany: "Kinds",
     more: (n) => `+${nE(n)}`,
     against: "Against saved schema",
@@ -221,6 +223,7 @@ export const ONTOLOGY_TEXT: Strings<OntologyText> = {
     found: "概要",
 
     toDecide: "待决定",
+    toDecideHint: "每一组都是数据无法回答的问题；展开查看要决定什么以及原因",
     howMany: "类别",
     more: (n) => `+${nZ(n)}`,
     against: "对照已保存的模式",

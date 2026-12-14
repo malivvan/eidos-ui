@@ -152,9 +152,31 @@ export function OntologyPanel({ onVersionsSchema }: { onVersionsSchema?: (schema
               </div>
             )}
             {draft && draft.state === DRAFT_STATES.drafted && (
-              <p className="rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground">
-                {page.draftNotice}
-              </p>
+              <section
+                aria-label={page.draftTitle}
+                className="rounded-xl border px-4 py-3"
+                style={{
+                  borderColor: `color-mix(in oklab, ${pal.draft} 35%, var(--border))`,
+                  background: `color-mix(in oklab, ${pal.draft} 4%, var(--card))`,
+                }}
+                data-draft-guide
+              >
+                <h2 className="text-sm font-semibold" style={{ color: pal.draftInk }}>{page.draftTitle}</h2>
+                <p className="mt-1 max-w-prose text-xs leading-relaxed text-muted-foreground">{page.draftWhat}</p>
+                <p className="mt-1 max-w-prose text-xs leading-relaxed text-muted-foreground">{page.draftHow}</p>
+                {draft.notes?.length > 0 && (
+                  <div className="mt-2 border-t pt-2" style={{ borderColor: `color-mix(in oklab, ${pal.draft} 25%, var(--border))` }}>
+                    <h3 className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: pal.draftInk }}>
+                      {page.draftNotesTitle}
+                    </h3>
+                    <ul className="mt-1 list-disc space-y-0.5 pl-5 text-xs text-muted-foreground">
+                      {draft.notes.map((note, i) => (
+                        <li key={`${i}-${note}`}>{note}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </section>
             )}
             {parts.diagram && drawsDiagram(rep) && <Diagram rep={rep} pal={pal} sel={sel} onSelect={setSel} />}
             {band && <Outside band={band} pal={pal} />}

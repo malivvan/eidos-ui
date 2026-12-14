@@ -56,6 +56,7 @@ export function Decisions({ rep, pal }: { rep: OntologyDraftView; pal: OntologyP
       <h2 className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: pal.draftInk }}>
         {t.toDecide} · {num(rep.decisions_total, lang)}
       </h2>
+      <p className="mt-1 max-w-prose text-xs text-muted-foreground">{t.toDecideHint}</p>
       <div className="mt-2.5 flex flex-wrap gap-1.5" aria-label={t.howMany}>
         {groups.map((g) => (
           <Button key={g.kind} variant="outline" size="xs" className="h-auto min-h-6 whitespace-normal py-0.5 text-left font-normal" onClick={() => jump(g.kind)}>
@@ -90,10 +91,12 @@ export function Decisions({ rep, pal }: { rep: OntologyDraftView; pal: OntologyP
             </Button>
             {open && (
               <div className="pl-6">
+                {g.question && <p className="mt-1 max-w-prose text-xs leading-relaxed text-muted-foreground">{g.question}</p>}
                 <ul className="mt-2 space-y-2">
                   {shown.map((d, i) => (
                     <li key={`${d.target}-${i}`} className="border-l-2 pl-2.5">
                       <p className="font-mono text-xs font-semibold [overflow-wrap:anywhere]">{d.target}</p>
+                      {d.detail && <p className="mt-0.5 text-xs leading-relaxed text-foreground/80">{d.detail}</p>}
                       {d.evidence && <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground/80 tabular-nums">{d.evidence}</p>}
                     </li>
                   ))}

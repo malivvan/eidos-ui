@@ -12,6 +12,10 @@ export interface OntologyPageText {
   startDraft: string;
   controlsHint: string;
   draftNotice: string;
+  draftTitle: string;
+  draftWhat: string;
+  draftHow: string;
+  draftNotesTitle: string;
   retry: string;
   instancesTitle: string;
   instancesDescription: string;
@@ -57,6 +61,12 @@ export const ONTOLOGY_PAGE_TEXT: Strings<OntologyPageText> = {
       "This is the saved vocabulary. Switch Draft on to derive a proposal from what this brain already holds; nothing here is saved.",
     draftNotice:
       "Draft derived from the store, not saved. Review the decisions and changes below; registering it is the host's job (ontology_save).",
+    draftTitle: "Draft — nothing has been saved",
+    draftWhat:
+      "This is a vocabulary proposed from the records this brain already holds. It is a review aid, not a schema in effect.",
+    draftHow:
+      "Start with the questions under To decide: each group explains a choice the data cannot make on its own, and each item gives the reason and its evidence. Adjust Threshold to hide rare types. When the draft is what you want, it must be registered through the host's ontology_save — this page never writes.",
+    draftNotesTitle: "Derivation notes",
     retry: "Try again",
     instancesTitle: "Instances",
     instancesDescription:
@@ -97,6 +107,10 @@ export const ONTOLOGY_PAGE_TEXT: Strings<OntologyPageText> = {
     startDraft: "从大脑推导模型",
     controlsHint: "这是已保存的词汇。打开“草案”即可从大脑已有记录推导提议；这里不会保存任何内容。",
     draftNotice: "草案从存储推导，尚未保存。请检查下面的决策与变更；注册它是宿主的职责（ontology_save）。",
+    draftTitle: "草案——尚未保存",
+    draftWhat: "这是根据大脑已有记录推导出的词汇提议，只是供审阅的参考，并非已生效或已保存的模式。",
+    draftHow: "先看“待决定”下面的问题：每一组说明数据无法替你作出的选择，每条问题都给出原因与证据。可用“阈值”隐藏少见类型。确认要保留时，需要通过宿主的 ontology_save 注册——本页面不会写入。",
+    draftNotesTitle: "推导说明",
     retry: "重试",
     instancesTitle: "实例",
     instancesDescription: "选择类型，再选择一条记录，查看它的图谱关系、来源记录与历史。",
