@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Check, ChevronDown, Copy, Loader2 } from "lucide-react";
 
+import { useNow } from "@chat/lib/useNow";
+import { formatDurationSeconds, toolElapsedSeconds } from "@chat/lib/stats";
 import type { ToolCall } from "@chat/lib/useEidosChat";
 
 /** The argument keys a call is "about", most specific first. */
@@ -42,18 +44,19 @@ function lineCount(text: string): number {
 type Tone = "running" | "done";
 
 /**
- * A tool call, as one card.
+ * A tool call, as one compact action row.
  *
- * The port's card: an icon tile for the outcome, the tool's name with the
- * argument it is about, a badge that says running or done, a copy action, and a
- * body that folds away. It opens itself while the call is running — output that
- * is arriving is the thing being watched — and folds once the call is done,
- * unless the reader opened or closed it themselves.
+ * The port's card in Reasonix Studio's dense form: one line with the outcome
+ * icon, the tool's name, the argument it is about, its line-count (or "args"
+ * while running), a live seconds counter, the running/done badge, copy and
+ * expand controls. The body opens while the call runs and folds when done
+ * unless the reader toggled it themselves.
  */
 export function ToolCard({ call }: { call: ToolCall }) {
   const [open, setOpen] = useState(false);
   const [touched, setTouched] = useState(false);
   const [copied, setCopied] = useState(false);
+  const now = useNow(!call.done);
 
   const expanded = touched ? open : !call.done;
   const tone: Tone = call.done ? "done" : "running";
@@ -64,6 +67,11 @@ export function ToolCard({ call }: { call: ToolCall }) {
       ? `${lineCount(output)} ${lineCount(output) === 1 ? "line" : "lines"}`
       : "no output"
     : "args";
+  const elapsedSeconds = toolElapsedSeconds(call, now);
+  const duration =
+    call.startedAt && (!call.done || elapsedSeconds > 0)
+      ? formatDurationSeconds(elapsedSeconds)
+      : "";
 
   const copy = async () => {
     const text = output || call.args;
@@ -103,13 +111,12 @@ export function ToolCard({ call }: { call: ToolCall }) {
         <span className={`tool-card__ico${tone === "running" ? " tool-card__spin" : ""}`}>
           <ToolIcon tone={tone} />
         </span>
-        <div className="tool-card__main">
-          <div className="tool-card__title">
-            <span className="tool-card__name">{call.name}</span>
-            {subject ? <span className="tool-card__subject">{subject}</span> : null}
-          </div>
-          <div className="tool-card__meta">{meta}</div>
-        </div>
+        <span className="tool-card__title">
+          <span className="tool-card__name">{call.name}</span>
+          {subject ? <span className="tool-card__subject">{subject}</span> : null}
+          <span className="tool-card__meta">{meta}</span>
+          {duration ? <span className="tool-card__elapsed">{duration}</span> : null}
+        </span>
         <span className="tool-card__badge">{tone}</span>
         <div className="tool-card__actions">
           <button

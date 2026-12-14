@@ -51,7 +51,11 @@ export default defineConfig({
       // transcript export are the chat's; the rest of `/api` is the cortex view's.
       "/agui": { target: eidos, changeOrigin: false },
       "/api/info": { target: eidos, changeOrigin: false },
+      "/api/stats": { target: eidos, changeOrigin: false },
       "/api/conversations": { target: eidos, changeOrigin: false },
+      "/api/steer": { target: eidos, changeOrigin: false },
+      "/api/proactive": { target: eidos, changeOrigin: false },
+      "/api/voice": { target: eidos, changeOrigin: false },
       "/api": { target: cortex, changeOrigin: false },
       "/cortex": { target: eidos, changeOrigin: false },
       "/memory": { target: eidos, changeOrigin: false },

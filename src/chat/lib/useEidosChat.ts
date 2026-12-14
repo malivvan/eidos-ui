@@ -14,6 +14,7 @@ import { useCallback, useRef, useState } from "react";
 import { postRun, postSteer, type ContentPart, type RunPayload } from "@chat/lib/agui";
 import { loadPersonId, loadThreadId, newThreadId, personProps, uuid } from "@chat/lib/identity";
 import { consumeSSE, type AGUIEvent } from "@chat/lib/sse";
+import { addStreamedText, EMPTY_TURN_METRICS, type TurnMetrics } from "@chat/lib/stats";
 
 /** How long the stream may be completely silent before the turn is cancelled. */
 export const SILENCE_LIMIT_MS = 60_000;
@@ -26,6 +27,9 @@ export type ToolCall = {
   args: string;
   done: boolean;
   result?: string;
+  /** Wall-clock instants, for the live seconds counter on the action row. */
+  startedAt?: number;
+  endedAt?: number;
 };
 
 export type ChatPart =
@@ -65,6 +69,8 @@ export type UseEidosChat = {
   events: AGUIEvent[];
   status: TurnStatus;
   running: boolean;
+  /** Counters for the current (or last) turn: timing and streamed output. */
+  turnMetrics: TurnMetrics;
   send: (input: SendInput) => Promise<void>;
   /** Guide the turn that is running; the run is not interrupted. */
   steer: (text: string) => Promise<void>;
@@ -115,8 +121,13 @@ export function useEidosChat(): UseEidosChat {
   const [transcript, setTranscript] = useState<TranscriptTurn[]>([]);
   const [events, setEvents] = useState<AGUIEvent[]>([]);
   const [status, setStatus] = useState<TurnStatus>("idle");
+  const [turnMetrics, setTurnMetrics] = useState<TurnMetrics>(EMPTY_TURN_METRICS);
 
   const runningRef = useRef(false);
+  // A non-assistant TEXT_MESSAGE stream (the AG-UI echo of a mid-turn steer)
+  // belongs to the reader, not to the companion: the page already shows the
+  // steering bubble it sent, so the echo is ignored while it is in flight.
+  const foreignMessageRef = useRef<string | null>(null);
   // The turn in flight, so the composer's stop button can end it; and whether
   // the end was the reader's own doing, which is not a failure to report.
   const controllerRef = useRef<AbortController | null>(null);
@@ -181,6 +192,8 @@ export function useEidosChat(): UseEidosChat {
       if (!delta) return;
       ensureAssistant();
       streamedText.current += delta;
+      const at = Date.now();
+      setTurnMetrics((previous) => addStreamedText(previous, delta, at));
       updateAssistant((message) => {
         const parts = [...message.parts];
         const last = parts[parts.length - 1];
@@ -238,6 +251,10 @@ export function useEidosChat(): UseEidosChat {
     );
   }, []);
 
+  const markTurnEnded = useCallback(() => {
+    setTurnMetrics((previous) => (previous.endedAt ? previous : { ...previous, endedAt: Date.now() }));
+  }, []);
+
   const handleEvent = useCallback(
     (event: AGUIEvent) => {
       appendEvent(event);
@@ -246,16 +263,46 @@ export function useEidosChat(): UseEidosChat {
         case "RUN_STARTED":
           setStatus("thinking");
           break;
-        case "TEXT_MESSAGE_START":
-        case "TEXT_MESSAGE_CONTENT":
-        case "TEXT_MESSAGE_CHUNK":
+        case "TEXT_MESSAGE_START": {
+          const role = text(event.role);
+          const messageId = text(event.messageId);
+          if (role && role !== "assistant") {
+            // Steering echo: the host translates a consumed queued user
+            // message as a user-role TEXT_MESSAGE stream. It is the reader's
+            // own words, already shown locally.
+            foreignMessageRef.current = messageId || "__foreign__";
+            break;
+          }
+          foreignMessageRef.current = null;
           markReasoningDone();
           ensureAssistant();
           appendText(text(event.delta));
           break;
-        case "TEXT_MESSAGE_END":
+        }
+        case "TEXT_MESSAGE_CONTENT":
+        case "TEXT_MESSAGE_CHUNK": {
+          const role = text(event.role);
+          const messageId = text(event.messageId);
+          if ((role && role !== "assistant") || (foreignMessageRef.current && (!messageId || messageId === foreignMessageRef.current))) {
+            break;
+          }
+          markReasoningDone();
+          ensureAssistant();
+          appendText(text(event.delta));
+          break;
+        }
+        case "TEXT_MESSAGE_END": {
+          const messageId = text(event.messageId);
+          if (foreignMessageRef.current && (!messageId || messageId === foreignMessageRef.current)) {
+            foreignMessageRef.current = null;
+            break;
+          }
+          if (text(event.role) && text(event.role) !== "assistant") {
+            break;
+          }
           closeAssistant();
           break;
+        }
         case "REASONING_START":
         case "REASONING_MESSAGE_START":
         case "THINKING_TEXT_MESSAGE_START":
@@ -281,6 +328,7 @@ export function useEidosChat(): UseEidosChat {
             name: text(event.toolCallName) || "tool",
             args: "",
             done: false,
+            startedAt: Date.now(),
           };
           setMessages((previous) => [...previous, { id, role: "assistant", parts: [{ kind: "tool", call }] }]);
           break;
@@ -292,25 +340,41 @@ export function useEidosChat(): UseEidosChat {
           break;
         }
         case "TOOL_CALL_END":
-          updateTool((call) => ({ ...call, done: true }));
+          updateTool((call) => ({ ...call, done: true, endedAt: call.endedAt ?? Date.now() }));
           break;
         case "TOOL_CALL_RESULT":
-          updateTool((call) => ({ ...call, done: true, result: text(event.content) }));
+          updateTool((call) => ({
+            ...call,
+            done: true,
+            endedAt: call.endedAt ?? Date.now(),
+            result: text(event.content),
+          }));
           break;
         case "RUN_ERROR":
           ensureAssistant();
           appendText(text(event.message) || "The run failed.");
           setStatus("error");
+          markTurnEnded();
           break;
         case "RUN_FINISHED":
           closeAssistant();
           setStatus("idle");
+          markTurnEnded();
           break;
         default:
           break;
       }
     },
-    [appendEvent, appendReasoning, appendText, closeAssistant, ensureAssistant, markReasoningDone, updateTool],
+    [
+      appendEvent,
+      appendReasoning,
+      appendText,
+      closeAssistant,
+      ensureAssistant,
+      markReasoningDone,
+      markTurnEnded,
+      updateTool,
+    ],
   );
 
   const noteError = useCallback(
@@ -318,8 +382,9 @@ export function useEidosChat(): UseEidosChat {
       ensureAssistant();
       appendText(message);
       setStatus("error");
+      markTurnEnded();
     },
-    [appendText, ensureAssistant],
+    [appendText, ensureAssistant, markTurnEnded],
   );
 
   const send = useCallback(
@@ -331,7 +396,12 @@ export function useEidosChat(): UseEidosChat {
 
       runningRef.current = true;
       stoppedRef.current = false;
+      foreignMessageRef.current = null;
       closeAssistant();
+      setTurnMetrics({
+        ...EMPTY_TURN_METRICS,
+        startedAt: Date.now(),
+      });
       setStatus("sending");
 
       setMessages((previous) => [
@@ -393,6 +463,7 @@ export function useEidosChat(): UseEidosChat {
           // say nothing about a failure that was asked for.
           closeAssistant();
           setStatus("idle");
+          markTurnEnded();
         } else {
           console.error("eidos:", err);
           noteError(
@@ -402,6 +473,7 @@ export function useEidosChat(): UseEidosChat {
                 ? err.message
                 : String(err),
           );
+          markTurnEnded();
         }
       } finally {
         runningRef.current = false;
@@ -409,7 +481,7 @@ export function useEidosChat(): UseEidosChat {
         stoppedRef.current = false;
       }
     },
-    [closeAssistant, handleEvent, noteError, threadId],
+    [closeAssistant, handleEvent, markTurnEnded, noteError, threadId],
   );
 
   // Steering: the reader's guidance joins the turn that is running instead of
@@ -426,6 +498,7 @@ export function useEidosChat(): UseEidosChat {
           ...previous,
           { id: uuid(), role: "user", parts: [{ kind: "text", text: message }], steering: true },
         ]);
+        setTranscript((turns) => [...turns, { role: "user", content: message }]);
       } catch (err) {
         console.error("eidos:", err);
         noteError(err instanceof Error ? err.message : String(err));
@@ -460,6 +533,7 @@ export function useEidosChat(): UseEidosChat {
     events,
     status,
     running: status === "sending" || status === "thinking" || status === "waiting",
+    turnMetrics,
     send,
     steer,
     stop,

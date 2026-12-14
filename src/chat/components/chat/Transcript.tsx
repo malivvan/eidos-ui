@@ -45,19 +45,16 @@ export function Transcript({ messages, streaming, voice }: TranscriptProps) {
         if (message.role === "user") {
           return (
             <div className="msg msg--user" key={message.id}>
-              <span className="msg__caret" aria-hidden="true">
-                ›
-              </span>
               <div className="msg__body">
+                {message.steering ? (
+                  <span className="msg__steer" title="Delivered into the turn that was already running">
+                    ↪ steering this answer
+                  </span>
+                ) : null}
                 {message.image ? (
                   <img className="msg__image" src={message.image.url} alt={message.image.name || "attached image"} />
                 ) : null}
                 <div className="msg__text">{textOf(message)}</div>
-                {message.steering ? (
-                  <span className="msg__note" title="Delivered into the turn that was already running">
-                    steering this answer
-                  </span>
-                ) : null}
               </div>
             </div>
           );

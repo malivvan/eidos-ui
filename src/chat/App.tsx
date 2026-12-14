@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 
 import { Composer } from "@chat/components/chat/Composer";
 import { EventLogButton } from "@chat/components/chat/EventLog";
+import { RuntimeStatsBar } from "@chat/components/chat/RuntimeStatsBar";
 import { TurnStatus } from "@chat/components/chat/Status";
 import { Transcript } from "@chat/components/chat/Transcript";
 import { VoiceToggle } from "@chat/components/chat/Voice";
@@ -14,6 +15,7 @@ import { exportConversation } from "@chat/lib/export";
 import { companionName, useCompanionInfo } from "@chat/lib/info";
 import { pendingBadge, pendingTitle, useProactivePending } from "@chat/lib/proactive";
 import { useEidosChat } from "@chat/lib/useEidosChat";
+import { useRuntimeStats } from "@chat/lib/useRuntimeStats";
 import { useVoice } from "@chat/lib/useVoice";
 
 /**
@@ -33,6 +35,7 @@ import { useVoice } from "@chat/lib/useVoice";
 export default function App() {
   const info = useCompanionInfo();
   const chat = useEidosChat();
+  const stats = useRuntimeStats(chat.running);
   const pending = useProactivePending();
   // The draft lives here so the welcome's three starting lines can fill it;
   // the composer still owns the caret, the image and the send.
@@ -74,7 +77,8 @@ export default function App() {
 
       <div className="chat-footer">
         <div className="chat-toolbar">
-          <TurnStatus status={chat.status} />
+          <TurnStatus status={chat.status} metrics={chat.turnMetrics} />
+          <RuntimeStatsBar stats={stats} metrics={chat.turnMetrics} running={chat.running} />
           <span className="chat-toolbar__spacer" />
           {pending > 0 ? (
             <span className="chat-toolbar__badge" title={pendingTitle(pending)} aria-label={pendingBadge(pending)}>

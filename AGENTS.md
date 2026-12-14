@@ -295,6 +295,23 @@ decision may supersede one, but only by saying so and editing the entry.
     vanish. The page also gained the stop control the design implies: a turn the
     reader cancels is not an error, so it keeps what was said and reports
     nothing.
+    **Amended 2026-12-14 (Reasonix Studio density and live readouts).** The chat
+    page now follows Reasonix Studio's dense action-row chat rather than the old
+    served page: the reader's turns are right-aligned warm bubbles (no caret
+    glyph), a tool call is one compact line — status icon, name, subject,
+    line-count or `args` notice **in the first line**, live seconds counter,
+    running/done badge, copy and chevron — and the body folds below it. A running
+    tool call and the turn status show wall-clock seconds counting up. The
+    toolbar above the composer carries a runtime readout strip: tokens/second
+    (live estimate from streamed text while running, the provider's last-call
+    value once settled), cache percentage and context percentage, each with a
+    hover card showing the deeper numbers (last prompt/cached/completion tokens,
+    cumulative cache accounting, window occupancy and model), fed by the host's
+    read-only `GET /api/stats`. A user-role `TEXT_MESSAGE_*` stream from the host
+    (the AG-UI echo of a consumed steer) is ignored by the hook as a companion
+    answer because the page already shows its own steering bubble; an accepted
+    steer also enters the exported transcript, and the dev proxy routes
+    `/api/steer`, `/api/stats`, `/api/proactive` and `/api/voice` to eidos.
 
 ## Inherited product decisions
 
