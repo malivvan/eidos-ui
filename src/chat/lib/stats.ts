@@ -28,7 +28,6 @@ export type ModelCallStats = {
 };
 
 export type RuntimeStats = {
-  model?: string;
   contextWindow?: number;
   cache?: CacheStats;
   lastCall?: ModelCallStats | null;
@@ -190,7 +189,6 @@ export function parseStats(value: unknown): RuntimeStats | null {
   const optionalNumber = (input: unknown) =>
     typeof input === "number" && Number.isFinite(input) ? input : undefined;
   const result: RuntimeStats = {};
-  if (typeof raw.model === "string") result.model = raw.model;
   const window = optionalNumber(raw.contextWindow);
   if (window !== undefined) result.contextWindow = window;
   if (raw.cache && typeof raw.cache === "object") {

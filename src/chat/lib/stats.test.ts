@@ -59,7 +59,6 @@ describe("token estimates and throughput", () => {
 describe("host readouts", () => {
   it("reads cache and context percentages from the newest call", () => {
     const stats = parseStats({
-      model: "glm-test",
       contextWindow: 10000,
       cache: { calls: 2, promptTokens: 1000, cachedTokens: 250, completionTokens: 50, hitRate: 0.25 },
       lastCall: {

@@ -36,7 +36,6 @@ describe("buildTranscript", () => {
       companion: "anima",
       release: "v0.27.0",
       threadId: "t-1",
-      model: "z-ai/glm",
       exportedAt: "2026-11-20T09:05:00.000Z",
       messages,
     });
@@ -44,7 +43,7 @@ describe("buildTranscript", () => {
     expect(transcript).toContain("- **Companion:** anima");
     expect(transcript).toContain("- **Release:** v0.27.0");
     expect(transcript).toContain("- **Thread:** t-1");
-    expect(transcript).toContain("- **Model:** z-ai/glm");
+    expect(transcript).not.toContain("- **Model:**");
     expect(transcript).toContain("- **Exported:** 2026-11-20T09:05:00.000Z");
     expect(transcript).toContain("- **Turns:** 2");
     // The reader is "You"; the companion speaks under its own name.
@@ -57,7 +56,6 @@ describe("buildTranscript", () => {
       companion: "anima",
       release: "unknown",
       threadId: "t-2",
-      model: "unknown",
       exportedAt: "2026-11-20T09:05:00.000Z",
       messages: [],
     });

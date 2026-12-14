@@ -31,7 +31,7 @@ export type ChatVoice = {
   play: (messageId: string, text: string) => void;
 };
 
-export function useVoice(model: string): ChatVoice {
+export function useVoice(): ChatVoice {
   const [enabled, setEnabled] = useState(false);
   const [, setTick] = useState(0);
   const rerender = useCallback(() => setTick((tick) => tick + 1), []);
@@ -54,7 +54,7 @@ export function useVoice(model: string): ChatVoice {
       // The host applies the voice itself and settings are restart-to-apply, so
       // one page load sees one voice; the id is part of the key for the day the
       // host tells the page which voice it is.
-      { model, voiceId: "" },
+      { model: "", voiceId: "" },
       {
         token: adminToken,
         askToken: () => askAdminToken(),
@@ -68,12 +68,6 @@ export function useVoice(model: string): ChatVoice {
     );
   }
   const session = sessionRef.current;
-
-  // The model arrives with /api/info, after the first render. The session
-  // outlives that, so a reply already cached is not thrown away when it lands.
-  useEffect(() => {
-    session.setSettings({ model, voiceId: "" });
-  }, [session, model]);
 
   /** Stop whatever is audible; callers decide which control that was. */
   const stopAudio = useCallback(() => {

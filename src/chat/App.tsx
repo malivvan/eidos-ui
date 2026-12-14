@@ -25,8 +25,8 @@ import { useVoice } from "@chat/lib/useVoice";
  * transcript, a toolbar that says what the turn is doing, and the composer. It
  * owns five things: who the companion is (`/api/info`), the person key this
  * browser speaks with, whether the companion queued something for the next turn
- * (`/api/proactive`), the draft the welcome's prompts can fill, and the
- * transcript to export. The hook owns the turn itself.
+ * (`/api/proactive`), the draft the composer edits, and the transcript to
+ * export. The hook owns the turn itself.
  *
  * The layout and its stylesheet are a port of reasonix's served chat
  * (`internal/serve/index.html`), carried onto eidos's own architecture: the
@@ -37,12 +37,11 @@ export default function App() {
   const chat = useEidosChat();
   const stats = useRuntimeStats(chat.running);
   const pending = useProactivePending();
-  // The draft lives here so the welcome's three starting lines can fill it;
-  // the composer still owns the caret, the image and the send.
+  // The composer's draft lives here so a new conversation can clear it.
   const [draft, setDraft] = useState("");
   // Voice is the page's own choice for this visit: off on every load, and off
   // means no speak request at all.
-  const voice = useVoice(info?.model ?? "");
+  const voice = useVoice();
 
   const name = companionName(info);
   const vision = info?.vision === true;
@@ -57,13 +56,7 @@ export default function App() {
       <StickToBottom className="chat-transcript" initial="smooth" resize="smooth" role="log">
         <StickToBottom.Content className={`chat-column${empty ? " chat-column--welcome" : ""}`}>
           {empty ? (
-            <Welcome
-              name={name}
-              model={info?.model ?? ""}
-              version={info?.version ?? ""}
-              vision={vision}
-              onExample={setDraft}
-            />
+            <Welcome name={name} />
           ) : (
             <Transcript
               messages={chat.messages}

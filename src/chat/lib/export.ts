@@ -65,7 +65,6 @@ export async function exportConversation(input: ExportInput): Promise<void> {
     companion,
     release,
     threadId: input.threadId,
-    model: input.info?.model || "unknown",
     exportedAt: now.toISOString(),
     messages: input.messages,
   });

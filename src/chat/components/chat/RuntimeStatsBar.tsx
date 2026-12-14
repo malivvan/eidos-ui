@@ -134,7 +134,6 @@ export function RuntimeStatsBar({ stats, metrics, running }: RuntimeStatsBarProp
           ) : (
             <span>No context window declared in Settings</span>
           )}
-          {stats?.model ? <span>Model: {stats.model}</span> : null}
           {cacheCall?.at ? <span>From the last model call at {cacheCall.at}</span> : null}
         </span>
       </span>

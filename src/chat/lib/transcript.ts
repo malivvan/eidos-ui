@@ -34,7 +34,6 @@ export function buildTranscript(input: {
   companion: string;
   release: string;
   threadId: string;
-  model: string;
   exportedAt: string;
   messages: TranscriptMessage[];
 }): string {
@@ -44,7 +43,6 @@ export function buildTranscript(input: {
     `- **Companion:** ${input.companion}`,
     `- **Release:** ${input.release}`,
     `- **Thread:** ${input.threadId}`,
-    `- **Model:** ${input.model}`,
     `- **Exported:** ${input.exportedAt}`,
     `- **Turns:** ${input.messages.length}`,
     "",

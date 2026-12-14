@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 export type CompanionInfo = {
   name?: string;
   version?: string;
-  model?: string;
   vision?: boolean;
 };
 
