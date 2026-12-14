@@ -37,6 +37,7 @@ import {
 import { groupLabel, SETTINGS_TEXT } from "@settings/lib/strings";
 import { ClassificationPage } from "@settings/pages/ClassificationPage";
 import { DestructivePage } from "@settings/pages/DestructivePage";
+import { ModelsPage } from "@settings/pages/ModelsPage";
 
 export function ConsolePage() {
   const t = useText(SETTINGS_TEXT);
@@ -119,18 +120,30 @@ export function ConsolePage() {
             <section key={block.group} id={`settings-${slug(block.group)}`}>
               <h3 className="mb-2 text-sm font-semibold">{groupLabel(t, block.group)}</h3>
               <div className="space-y-4">
-                {block.operations.map((operation) => (
-                  <OperationForm
-                    key={operation.id}
-                    operation={operation}
-                    runner={consoleApi.run}
-                    t={t}
-                    outcome={outcomes[operation.id]}
-                    onOutcome={(next) =>
-                      setOutcomes((current) => ({ ...current, [operation.id]: next }))
-                    }
-                  />
-                ))}
+                {block.operations.map((operation) =>
+                  operation.id === "settings.save.models" ? (
+                    <ModelsPage
+                      key={operation.id}
+                      operation={operation}
+                      runner={consoleApi.run}
+                      outcome={outcomes[operation.id]}
+                      onOutcome={(next) =>
+                        setOutcomes((current) => ({ ...current, [operation.id]: next }))
+                      }
+                    />
+                  ) : (
+                    <OperationForm
+                      key={operation.id}
+                      operation={operation}
+                      runner={consoleApi.run}
+                      t={t}
+                      outcome={outcomes[operation.id]}
+                      onOutcome={(next) =>
+                        setOutcomes((current) => ({ ...current, [operation.id]: next }))
+                      }
+                    />
+                  ),
+                )}
               </div>
             </section>
           ),

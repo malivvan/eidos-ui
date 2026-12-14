@@ -8,10 +8,17 @@
 // person panel call the same operations. This file stays as the console's own
 // entry point for them.
 
-import { postJSON } from "@/lib/client";
+import { getJSON, postJSON } from "@/lib/client";
 import type { AskAnswer } from "@/lib/cortex-types";
+import type { ModelsResponse } from "@settings/lib/models";
 
 export { consoleApi } from "@/lib/manage";
+
+/** The Models section's read: stored five-role setup, presets and model ids. */
+export const modelsApi = {
+  get: (signal?: AbortSignal): Promise<ModelsResponse> =>
+    getJSON<ModelsResponse>("api/models", undefined, signal),
+};
 
 /**
  * The one read the Destructive Actions delete form needs and the console does

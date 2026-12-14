@@ -111,6 +111,52 @@ export interface BehaviorText {
   done: string;
 }
 
+export interface ModelsText {
+  loading: string;
+  save: string;
+  saving: string;
+  saved: string;
+  restartNote: string;
+  textGroup: string;
+  speechGroup: string;
+  companion: string;
+  companionHelp: string;
+  planner: string;
+  plannerHelp: string;
+  executor: string;
+  executorHelp: string;
+  listener: string;
+  listenerHelp: string;
+  speaker: string;
+  speakerHelp: string;
+  enabled: string;
+  provider: string;
+  providerPlaceholder: string;
+  baseUrl: string;
+  apiKey: string;
+  apiKeyStored: string;
+  apiKeyMissing: string;
+  apiKeyKeep: string;
+  apiKeyEnter: string;
+  model: string;
+  modelPlaceholder: string;
+  variant: string;
+  variantInherit: string;
+  fallbacks: string;
+  fallbacksHint: string;
+  fallbacksPlaceholder: string;
+  contextWindow: string;
+  contextWindowPlaceholder: string;
+  advanced: string;
+  voiceId: string;
+  voiceIdPlaceholder: string;
+  language: string;
+  languagePlaceholder: string;
+  guardian: string;
+  guardianHelp: string;
+  listingError: string;
+}
+
 export interface SettingsText {
   title: string;
   description: string;
@@ -131,6 +177,9 @@ export interface SettingsText {
   confirm: string;
   cancel: string;
   readOnlyHint: string;
+
+  /** The consolidated five-role Models section. */
+  models: ModelsText;
 
   /** The four section rail's labels and blurbs. */
   sections: Record<SettingsSection, string>;
@@ -206,6 +255,57 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
     confirm: "Run it",
     cancel: "Cancel",
     readOnlyHint: "A rejected input is shown here, with the reason the host gave.",
+    models: {
+      loading: "Reading the model setup…",
+      save: "Save models",
+      saving: "Saving…",
+      saved: "Saved. Restart the server to apply.",
+      restartNote:
+        "One setup for all five roles. Empty key boxes keep the stored secret; the models, provider endpoints and speech services are built at startup.",
+      textGroup: "Text models",
+      speechGroup: "Speech services",
+      companion: "Companion",
+      companionHelp:
+        "The main chat model: the only model that speaks to the person. It may dispatch the planner/executor or use tools itself.",
+      planner: "Planner",
+      plannerHelp:
+        "Drafts structured plans for larger changes (for example on a codebase); may be more expensive and need not be uncensored.",
+      executor: "Executor",
+      executorHelp:
+        "Carries out assigned work under the same permissions and tools; usually a cheaper, faster model.",
+      listener: "Listener (speech to text)",
+      listenerHelp:
+        "Transcribes audio into text for the companion. fish.audio is the default; OpenAI-compatible speech endpoints are also supported.",
+      speaker: "Speaker (text to speech)",
+      speakerHelp:
+        "Speaks the companion's answers aloud. fish.audio is the default; OpenAI-compatible speech endpoints are also supported.",
+      enabled: "Enabled",
+      provider: "Provider",
+      providerPlaceholder: "Choose a provider",
+      baseUrl: "Base URL",
+      apiKey: "API key",
+      apiKeyStored: "a key is stored",
+      apiKeyMissing: "nothing stored yet",
+      apiKeyKeep: "leave empty to keep the stored key",
+      apiKeyEnter: "enter the provider key",
+      model: "Model",
+      modelPlaceholder: "model id",
+      variant: "Variant",
+      variantInherit: "inherit",
+      fallbacks: "Fallback models",
+      fallbacksHint: "comma separated",
+      fallbacksPlaceholder: "model ids tried in order",
+      contextWindow: "Context window (tokens)",
+      contextWindowPlaceholder: "0 = auto",
+      advanced: "Advanced",
+      voiceId: "Voice id",
+      voiceIdPlaceholder: "provider voice id",
+      language: "Language",
+      languagePlaceholder: "auto",
+      guardian: "Guardian model reviewer",
+      guardianHelp: "Asks the model for a risk verdict above the permission policy; off by default.",
+      listingError: "Could not list the endpoint's models",
+    },
     sections: {
       identity: "Identity",
       sharing: "Sharing & Consent",
@@ -433,6 +533,57 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
     confirm: "运行",
     cancel: "取消",
     readOnlyHint: "被拒绝的输入会显示在这里，并附上宿主给出的原因。",
+    models: {
+      loading: "正在读取模型设置…",
+      save: "保存模型",
+      saving: "正在保存…",
+      saved: "已保存。重启服务器后生效。",
+      restartNote:
+        "五种角色共用一套设置。密钥留空会保留已保存的密钥；模型、提供商端点与语音服务在启动时构建。",
+      textGroup: "文本模型",
+      speechGroup: "语音服务",
+      companion: "同伴（Companion）",
+      companionHelp:
+        "主聊天模型：唯一与用户对话的模型。它可以调度规划者/执行者，也可以自己调用工具。",
+      planner: "规划者（Planner）",
+      plannerHelp:
+        "为较大的改动（例如代码库）起草结构化计划；可以更贵，不要求无审查。",
+      executor: "执行者（Executor）",
+      executorHelp:
+        "在相同权限与工具下执行委派的工作；通常选用更便宜、更快的模型。",
+      listener: "倾听者（语音转文字）",
+      listenerHelp:
+        "把音频转写为文字供同伴使用。默认 fish.audio，也支持 OpenAI 兼容的语音接口。",
+      speaker: "说话者（文字转语音）",
+      speakerHelp:
+        "把同伴的回答读出来。默认 fish.audio，也支持 OpenAI 兼容的语音接口。",
+      enabled: "启用",
+      provider: "提供商",
+      providerPlaceholder: "选择提供商",
+      baseUrl: "接口地址",
+      apiKey: "API 密钥",
+      apiKeyStored: "已保存密钥",
+      apiKeyMissing: "尚未保存",
+      apiKeyKeep: "留空以保留已保存的密钥",
+      apiKeyEnter: "输入提供商密钥",
+      model: "模型",
+      modelPlaceholder: "模型 ID",
+      variant: "方言",
+      variantInherit: "继承",
+      fallbacks: "备用模型",
+      fallbacksHint: "逗号分隔",
+      fallbacksPlaceholder: "按顺序尝试的模型 ID",
+      contextWindow: "上下文窗口（tokens）",
+      contextWindowPlaceholder: "0 = 自动",
+      advanced: "高级",
+      voiceId: "音色 ID",
+      voiceIdPlaceholder: "提供商音色 ID",
+      language: "语言",
+      languagePlaceholder: "自动",
+      guardian: "守护模型审查",
+      guardianHelp: "在权限策略之上请求模型给出风险判断；默认关闭。",
+      listingError: "无法列出该端点的模型",
+    },
     sections: {
       identity: "身份",
       sharing: "分享与同意",
