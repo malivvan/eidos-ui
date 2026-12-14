@@ -27,7 +27,7 @@ export const CLASSIFY_OPERATION = "confidentiality.classify";
 /** The tag the host puts on a memory that needs review. */
 export const CLASSIFICATION_TAG = "needs-classification";
 
-/** The console tab the review queue lives on (?tab=classification). */
+/** The Memory page's tab for the review queue (?tab=classification). */
 export const CLASSIFICATION_TAB = "classification";
 
 /**

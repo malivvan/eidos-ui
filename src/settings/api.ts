@@ -3,10 +3,9 @@
 // asked for relative to the page's base — the console is mounted under a prefix
 // (/settings/) and the page resolves every URL against it.
 //
-// The client and the classification helpers live in the shared layer
-// (lib/manage, lib/classification) because the people view and the graph's
-// person panel call the same operations. This file stays as the console's own
-// entry point for them.
+// The client lives in the shared layer (lib/manage) because the people view,
+// memory page and graph's person panel call the same operations. This file
+// stays as the console's own entry point for them.
 
 import { getJSON, postJSON } from "@/lib/client";
 import type { AskAnswer } from "@/lib/cortex-types";
@@ -37,12 +36,3 @@ export type {
   OperationRunner,
 } from "@/lib/manage";
 
-export {
-  CLASSIFY_OPERATION,
-  REVIEW_OPERATION,
-  classify,
-  classifyArgs,
-  reviewQueue,
-  reviewRows,
-} from "@/lib/classification";
-export type { ClassifyPayload, ReviewMemory } from "@/lib/classification";

@@ -26,13 +26,13 @@ const HOST: ConsoleOperation[] = [
   op("embed.backfill", "embeddings"),
   op("settings.get", "settings"),
   op("settings.save.sharing", "Sharing"),
-  op("settings.save.models", "Models"),
+  op("settings.save.models", "models"),
   op("settings.save.memory", "Memory & sessions"),
   op("settings.save.embeddings", "Embeddings"),
 ];
 
 describe("what left the console", () => {
-  it("moves relationships, consent, the sharing knob and every memory operation", () => {
+  it("moves relationships, consent, the sharing knob and every memory/confidentiality operation", () => {
     expect(isMovedOperation(op("rel.meet", "relationships"))).toBe(true);
     expect(isMovedOperation(op("rel.unknown", "somewhere"))).toBe(true);
     expect(isMovedOperation(op("consent.grant", "confidentiality"))).toBe(true);
@@ -40,18 +40,17 @@ describe("what left the console", () => {
     expect(isMovedOperation(op("memory.remember", "memory"))).toBe(true);
     expect(isMovedOperation(op("episode.archive", "episode"))).toBe(true);
     expect(isMovedOperation(op("embed.backfill", "embeddings"))).toBe(true);
-    expect(isMovedOperation(op("settings.save.models", "Models"))).toBe(false);
+    expect(isMovedOperation(op("confidentiality.review", "confidentiality"))).toBe(true);
+    expect(isMovedOperation(op("confidentiality.classify", "confidentiality"))).toBe(true);
+    expect(isMovedOperation(op("confidentiality.bulkDefault", "confidentiality"))).toBe(true);
+    expect(isMovedOperation(op("settings.save.models", "models"))).toBe(false);
     expect(isMovedOperation(op("settings.save.memory", "Memory & sessions"))).toBe(false);
     expect(isMovedOperation(op("settings.save.embeddings", "Embeddings"))).toBe(false);
-    expect(isMovedOperation(op("confidentiality.review", "confidentiality"))).toBe(false);
   });
 
   it("keeps the operations the console still owns", () => {
     expect(visibleOperations(HOST).map((operation) => operation.id)).toEqual([
       "identity.update",
-      "confidentiality.review",
-      "confidentiality.classify",
-      "confidentiality.bulkDefault",
       "settings.get",
       "settings.save.models",
       "settings.save.memory",
@@ -61,26 +60,25 @@ describe("what left the console", () => {
 });
 
 describe("section placement", () => {
-  it("names the four sections in rail order, Destructive Actions last", () => {
-    expect(SETTINGS_SECTIONS).toEqual(["identity", "sharing", "appearance", "destructive"]);
+  it("names the four sections in rail order, Models after Identity", () => {
+    expect(SETTINGS_SECTIONS).toEqual(["identity", "models", "appearance", "destructive"]);
   });
 
-  it("places the host's groups in the three configuration sections", () => {
+  it("places the host's groups in the configuration sections", () => {
     expect(sectionOfGroup("identity")).toBe("identity");
-    expect(sectionOfGroup("Models")).toBe("identity");
+    expect(sectionOfGroup("models")).toBe("models");
+    expect(sectionOfGroup("Models")).toBe("models");
     expect(sectionOfGroup("Server")).toBe("identity");
-    expect(sectionOfGroup("confidentiality")).toBe("sharing");
-    expect(sectionOfGroup("relationships")).toBe("sharing");
-    expect(sectionOfGroup("memory")).toBe("identity");
-    expect(sectionOfGroup("Memory & sessions")).toBe("identity");
     expect(sectionOfGroup("something-new")).toBe("identity");
   });
 
-  it("sends old memory and people tabs to their feature homes", () => {
+  it("sends old memory, classification and people tabs to their feature homes", () => {
     expect(movedTarget("memory")).toBe("memory");
     expect(movedTarget("episode")).toBe("memory");
     expect(movedTarget("conflicts")).toBe("memory");
     expect(movedTarget("embeddings")).toBe("memory");
+    expect(movedTarget("classification")).toBe("memory");
+    expect(movedTarget("confidentiality")).toBe("memory");
     expect(movedTarget("relationships")).toBe("people");
     expect(movedTarget("sharing")).toBe("people");
     expect(movedTarget("Sharing")).toBe("people");
@@ -93,9 +91,10 @@ describe("section placement", () => {
 
   it("reads surviving section links and leaves moved tabs to the card", () => {
     expect(sectionForKey("identity")).toBe("identity");
-    expect(sectionForKey("classification")).toBe("sharing");
+    expect(sectionForKey("models")).toBe("models");
     expect(sectionForKey("appearance")).toBe("appearance");
     expect(sectionForKey("destructive")).toBe("destructive");
+    expect(sectionForKey("classification")).toBeNull();
     expect(sectionForKey("memory")).toBeNull();
     expect(sectionForKey("relationships")).toBeNull();
     expect(sectionForKey("")).toBeNull();
@@ -103,39 +102,24 @@ describe("section placement", () => {
 });
 
 describe("the section contents", () => {
-  it("places groups in host order and gives the review queue its own block", () => {
-    const sections = sectionsFor(HOST, { classification: true });
+  it("places the host's groups in order, with Models in its own section", () => {
+    const sections = sectionsFor(HOST);
     expect(sections.identity.map((block) => block.group)).toEqual([
       "identity",
       "settings",
-      "Models",
       "Memory & sessions",
       "Embeddings",
     ]);
-    expect(sections.sharing.map((block) => block.group)).toEqual(["confidentiality", "classification"]);
-    expect(sections.sharing[0]?.operations.map((operation) => operation.id)).toEqual([
-      "confidentiality.bulkDefault",
-    ]);
-    expect(sections.sharing[1]).toMatchObject({ group: "classification", classification: true, operations: [] });
+    expect(sections.models.map((block) => block.group)).toEqual(["models"]);
+    expect(sections.models[0]?.operations.map((operation) => operation.id)).toEqual(["settings.save.models"]);
     expect(sections.appearance).toEqual([]);
-  });
-
-  it("keeps the generic classification forms when the review queue is not offered", () => {
-    const sections = sectionsFor(HOST, { classification: false });
-    expect(sections.sharing.map((block) => block.group)).toEqual(["confidentiality"]);
-    expect(sections.sharing[0]?.operations.map((operation) => operation.id)).toEqual([
-      "confidentiality.review",
-      "confidentiality.classify",
-      "confidentiality.bulkDefault",
-    ]);
   });
 
   it("never draws an operation this release deliberately removed", () => {
     const sections = sectionsFor(
       [op("memory.clear", "memory"), op("memory.prune", "memory"), op("identity.update", "identity")],
-      { classification: false },
     );
-    const drawn = [...sections.identity, ...sections.sharing, ...sections.destructive].flatMap((block) =>
+    const drawn = [...sections.identity, ...sections.models, ...sections.destructive].flatMap((block) =>
       block.operations.map((operation) => operation.id),
     );
     expect(drawn).toEqual(["identity.update"]);
@@ -143,15 +127,12 @@ describe("the section contents", () => {
   });
 
   it("collects the destructive operations in their own section, in host order", () => {
-    const sections = sectionsFor(
-      [
-        op("wm.clear", "recovery"),
-        op("memory.delete", "memory"),
-        op("lifeboat.flush", "lifeboat"),
-        op("proactive.discard_message", "proactive"),
-      ],
-      { classification: false },
-    );
+    const sections = sectionsFor([
+      op("wm.clear", "recovery"),
+      op("memory.delete", "memory"),
+      op("lifeboat.flush", "lifeboat"),
+      op("proactive.discard_message", "proactive"),
+    ]);
     expect(sections.destructive).toHaveLength(1);
     expect(sections.destructive[0]?.group).toBe("destructive-actions");
     expect(sections.destructive[0]?.operations.map((operation) => operation.id)).toEqual([
@@ -161,31 +142,23 @@ describe("the section contents", () => {
       "proactive.discard_message",
     ]);
     expect(sections.identity).toEqual([]);
-    expect(sections.sharing).toEqual([]);
+    expect(sections.models).toEqual([]);
   });
 
   it("draws no heading for a group emptied by the move", () => {
-    const sections = sectionsFor([op("rel.meet", "relationships")], { classification: false });
+    const sections = sectionsFor([op("rel.meet", "relationships")]);
     expect(sections.identity).toEqual([]);
-    expect(sections.sharing).toEqual([]);
-  });
-
-  it("places the review queue in Sharing & Consent wherever the host grouped it", () => {
-    const sections = sectionsFor(
-      [op("confidentiality.review", "queue"), op("confidentiality.classify", "queue")],
-      { classification: true },
-    );
-    expect(sections.sharing).toEqual([{ group: "classification", operations: [], classification: true }]);
-    expect(sections.identity).toEqual([]);
+    expect(sections.models).toEqual([]);
   });
 
   it("opens the first section with content, falling back to appearance", () => {
-    expect(firstSectionWithContent(sectionsFor(HOST, { classification: true }))).toBe("identity");
-    // Appearance always has the theme and language controls, so it is chosen
-    // before the destructive section even when that one is populated.
-    expect(sectionsFor(HOST, { classification: false }).destructive).toEqual([]);
-    const onlyMemory = sectionsFor([op("memory.remember", "memory")], { classification: false });
+    expect(firstSectionWithContent(sectionsFor(HOST))).toBe("identity");
+    expect(firstSectionWithContent(sectionsFor([op("settings.save.models", "models")]))).toBe("models");
+    const onlyModels = sectionsFor([op("settings.save.models", "models"), op("identity.update", "identity")]);
+    expect(firstSectionWithContent(onlyModels)).toBe("identity");
+    expect(sectionsFor([op("rel.meet", "relationships")]).destructive).toEqual([]);
+    const onlyMemory = sectionsFor([op("memory.remember", "memory")]);
     expect(firstSectionWithContent(onlyMemory)).toBe("appearance");
-    expect(firstSectionWithContent(sectionsFor([], { classification: false }))).toBe("appearance");
+    expect(firstSectionWithContent(sectionsFor([]))).toBe("appearance");
   });
 });

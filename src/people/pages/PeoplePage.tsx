@@ -84,7 +84,7 @@ function PeopleRoster({ data }: { data: PeopleData }) {
         {!data.errors.graph && (
           <p className="text-center text-sm">
             <a
-              href="../settings/?tab=classification"
+              href="../memory/?tab=classification"
               className="text-primary underline decoration-primary/30 underline-offset-2 hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               {t.classificationLink}

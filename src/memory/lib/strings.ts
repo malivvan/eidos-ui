@@ -1,7 +1,7 @@
 import type { Strings } from "@/lib/i18n";
 import type { MemoryCurationGroup, MemorySource } from "@/lib/memory";
 
-export type MemoryTab = "browse" | "search" | "write" | "curation";
+export type MemoryTab = "browse" | "search" | "write" | "curation" | "classification";
 
 export interface MemoryText {
   title: string;
@@ -121,6 +121,27 @@ export interface MemoryText {
   copyId: string;
   copied: string;
 
+  /** The classification review queue (Memory tab classification). */
+  classificationTitle: string;
+  classificationDescription: string;
+  classificationLoading: string;
+  classificationError: string;
+  classificationEmpty: string;
+  classificationEmptyHint: string;
+  classificationCurrent: string;
+  classificationShowMore: string;
+  classificationShowLess: string;
+  classificationLevel: string;
+  classificationLevelPlaceholder: string;
+  classificationSubjects: string;
+  classificationSubjectsPlaceholder: string;
+  classificationConsent: string;
+  classificationClassify: string;
+  classificationClassifying: string;
+  classificationLevelRequired: string;
+  classificationRemaining: (n: number) => string;
+  classificationClassifiedNotice: (name: string, value: string) => string;
+
   types: Record<string, string>;
   tiers: Record<string, string>;
   importance: Record<string, string>;
@@ -143,7 +164,7 @@ const en: MemoryText = {
   loading: "Reading the memory surfaces…",
   loadError: "The memory surfaces could not be read",
   retry: "Try again",
-  tabs: { browse: "Browse", search: "Search", write: "Write", curation: "Curation" },
+  tabs: { browse: "Browse", search: "Search", write: "Write", curation: "Curation", classification: "Classification" },
 
   browseTitle: "Browse memories",
   browseDescription: "The rows the host exposes, newest first.",
@@ -269,6 +290,27 @@ const en: MemoryText = {
   copyId: "Copy id",
   copied: "Copied",
 
+  classificationTitle: "Review queue",
+  classificationDescription:
+    "Every memory the host tagged needs-classification. Each card shows what the memory says and the level it carries now; setting a level takes it out of the queue.",
+  classificationLoading: "Reading the review queue…",
+  classificationError: "The review queue could not be read",
+  classificationEmpty: "Every memory is classified.",
+  classificationEmptyHint: "Nothing on this brain is tagged needs-classification.",
+  classificationCurrent: "Current level",
+  classificationShowMore: "Show full content",
+  classificationShowLess: "Show less",
+  classificationLevel: "Confidentiality",
+  classificationLevelPlaceholder: "Choose a level",
+  classificationSubjects: "People this is about",
+  classificationSubjectsPlaceholder: "profile ids, comma separated",
+  classificationConsent: "Requires consent",
+  classificationClassify: "Classify",
+  classificationClassifying: "Classifying…",
+  classificationLevelRequired: "Choose a confidentiality level first.",
+  classificationRemaining: (n) => `${n} ${n === 1 ? "memory" : "memories"} awaiting review`,
+  classificationClassifiedNotice: (name, value) => `Classified as ${name} · ${value}.`,
+
   types: {
     event: "Event",
     conversation: "Conversation",
@@ -297,7 +339,7 @@ const zh: MemoryText = {
   loading: "正在读取记忆界面…",
   loadError: "无法读取记忆界面",
   retry: "重试",
-  tabs: { browse: "浏览", search: "搜索", write: "写入", curation: "管理" },
+  tabs: { browse: "浏览", search: "搜索", write: "写入", curation: "管理", classification: "待分类" },
 
   browseTitle: "浏览记忆",
   browseDescription: "宿主暴露的记忆行，最新的在前。",
@@ -417,6 +459,27 @@ const zh: MemoryText = {
   curationMovedOpen: "打开破坏性操作",
   copyId: "复制 ID",
   copied: "已复制",
+
+  classificationTitle: "待分类队列",
+  classificationDescription:
+    "宿主标记为 needs-classification 的所有记忆。每张卡片显示记忆内容及其当前等级；设定等级后它就会离开队列。",
+  classificationLoading: "正在读取待分类队列…",
+  classificationError: "无法读取待分类队列",
+  classificationEmpty: "所有记忆都已分类。",
+  classificationEmptyHint: "这张大脑上没有标记 needs-classification 的记忆。",
+  classificationCurrent: "当前等级",
+  classificationShowMore: "显示完整内容",
+  classificationShowLess: "收起",
+  classificationLevel: "保密等级",
+  classificationLevelPlaceholder: "选择等级",
+  classificationSubjects: "相关的联系人",
+  classificationSubjectsPlaceholder: "联系人 ID，逗号分隔",
+  classificationConsent: "需要同意",
+  classificationClassify: "完成分类",
+  classificationClassifying: "正在分类…",
+  classificationLevelRequired: "请先选择一个保密等级。",
+  classificationRemaining: (n) => `${n} 条记忆待分类`,
+  classificationClassifiedNotice: (name, value) => `已分类为 ${name} · ${value}。`,
 
   types: {
     event: "事件",

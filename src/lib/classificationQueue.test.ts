@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { classify, reviewQueue, type OperationRunner } from "./api";
-import { REVIEW_RESULT } from "@/lib/classificationFixtures";
+import { classify, reviewQueue } from "./classification";
+import type { OperationRunner } from "./manage";
+import { REVIEW_RESULT } from "./classificationFixtures";
 
 // The calls below go through an injected runner instead of the network. The
-// runner is the same consoleApi.run the Settings forms use; what is pinned here
+// runner is the same page-bound operation runner the Memory page uses; what is pinned here
 // is the operation ids and the wire argument names, because those are the
 // contract the eidos host answers (and this repository never reads its Go tree).
 

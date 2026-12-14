@@ -155,7 +155,9 @@ describe("the operation map", () => {
     expect(isMemoryOperation({ id: "memory.pending" })).toBe(true);
     expect(isMemoryOperation({ id: "behavior.decide" })).toBe(true);
     expect(isMemoryOperation({ id: "proactive.schedule" })).toBe(true);
-    expect(isMemoryOperation({ id: "confidentiality.classify" })).toBe(false);
+    expect(isMemoryOperation({ id: "confidentiality.classify" })).toBe(true);
+    expect(isMemoryOperation({ id: "confidentiality.review" })).toBe(true);
+    expect(isMemoryOperation({ id: "confidentiality.bulkDefault" })).toBe(true);
     expect(isMemoryOperation({ id: "settings.save.memory" })).toBe(false);
     // A removal is not this page's operation: Settings → Destructive Actions
     // owns every control that destroys data, and two are not offered at all.

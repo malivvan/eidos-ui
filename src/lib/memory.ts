@@ -200,6 +200,9 @@ export const MEMORY_OPERATION_IDS: ReadonlySet<string> = new Set([
   "memory.pending",
   "memory.accept",
   "memory.reject",
+  "confidentiality.review",
+  "confidentiality.classify",
+  "confidentiality.bulkDefault",
   "episode.record",
   "episode.archive",
   "episode.restore",
@@ -294,7 +297,7 @@ export function movedDestructiveGroup(id: string): MemoryCurationGroup | null {
 
 /** Which human-intent group a curation operation belongs to. */
 export function curationGroupOf(id: string): MemoryCurationGroup {
-  if (id === "memory.accept" || id === "memory.reject") return "review";
+  if (id === "memory.accept" || id === "memory.reject" || id === "confidentiality.bulkDefault") return "review";
   if (id === "knowledge.learn") return "knowledge";
   if (id.startsWith("conflict.")) return "conflicts";
   if (id === "opinion.opine" || id.startsWith("behavior.")) return "behavior";
@@ -325,7 +328,9 @@ export function memoryCurationOperations(
     if (
       operation.id === "memory.remember" ||
       operation.id === "memory.update" ||
-      operation.id === "memory.pending"
+      operation.id === "memory.pending" ||
+      operation.id === "confidentiality.review" ||
+      operation.id === "confidentiality.classify"
     ) {
       continue;
     }

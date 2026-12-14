@@ -5,20 +5,20 @@
 // or a lifeboat is — that is the whole point of the schema, and it is why a new
 // operation is a data entry on the host's side and no change here.
 //
-// The console is four sections (Identity · Sharing & Consent · Appearance ·
-// Destructive Actions) rather than one tab per host group. The host's groups still name
+// The console is four sections (Identity · Models · Appearance · Destructive
+// Actions) rather than one tab per host group. The host's groups still name
 // themselves inside a section, and the section mapping is the pure rules in
-// lib/sections. Interpersonal operations live in People; memory, episode,
-// knowledge, conflict, behavior and companion-state operations live in Memory.
-// They are filtered out here rather than duplicated or stubbed. An old tab for
-// one of those moved groups lands on a short card that leads to its home.
+// lib/sections. Interpersonal operations live in People; memory, classification,
+// confidentiality, episode, knowledge, conflict, behavior and companion-state
+// operations live in Memory. They are filtered out here rather than duplicated
+// or stubbed. An old tab for one of those moved groups lands on a short card
+// that leads to its home.
 
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { Empty, Page, PageHeader } from "@/components/page";
 import { OperationForm, type Outcome } from "@/components/manage/OperationForm";
 import { Button } from "@/components/ui/button";
-import { hasClassification } from "@/lib/classification";
 import { LANGS, useLang, useSetLang, useText } from "@/lib/i18n";
 import { curationGroupForHostGroup } from "@/lib/memory";
 import { setMode, useMode } from "@/lib/theme";
@@ -35,7 +35,6 @@ import {
   type SettingsSection,
 } from "@settings/lib/sections";
 import { groupLabel, SETTINGS_TEXT } from "@settings/lib/strings";
-import { ClassificationPage } from "@settings/pages/ClassificationPage";
 import { DestructivePage } from "@settings/pages/DestructivePage";
 import { ModelsPage } from "@settings/pages/ModelsPage";
 
@@ -45,8 +44,7 @@ export function ConsolePage() {
   const [loadError, setLoadError] = useState("");
   const [outcomes, setOutcomes] = useState<Record<string, Outcome>>({});
   // The section is in the address (?tab=identity), so a link opens the console
-  // on one section. A host group or the old classification tab still resolves
-  // to the section that holds it.
+  // on one section. A host group or an old moved tab still resolves to a page.
   const [params, setParams] = useSearchParams();
 
   useEffect(() => {
@@ -61,15 +59,7 @@ export function ConsolePage() {
     return () => controller.abort();
   }, []);
 
-  // The review queue is a page-owned editor for two operations the host already
-  // declares; it is offered only when both are present, and its generic forms
-  // are not drawn beside it.
-  const offerClassification =
-    schema?.available === true && hasClassification(schema?.operations ?? []);
-  const sections = useMemo(
-    () => sectionsFor(schema?.operations ?? [], { classification: offerClassification }),
-    [schema, offerClassification],
-  );
+  const sections = useMemo(() => sectionsFor(schema?.operations ?? []), [schema]);
   const named = params.get("tab") ?? "";
   const moved = movedTarget(named);
   const requested = moved ? null : sectionForKey(named);
@@ -78,7 +68,9 @@ export function ConsolePage() {
     moved === "memory"
       ? named === "memory"
         ? "../memory/"
-        : `../memory/?tab=curation&group=${encodeURIComponent(curationGroupForHostGroup(named))}`
+        : named === "classification" || named === "confidentiality"
+          ? "../memory/?tab=classification"
+          : `../memory/?tab=curation&group=${encodeURIComponent(curationGroupForHostGroup(named))}`
       : moved === "people"
         ? named === "consent"
           ? "../people/#consent"
@@ -113,41 +105,37 @@ export function ConsolePage() {
   } else {
     body = (
       <div className="space-y-6">
-        {sections[section].map((block) =>
-          block.classification ? (
-            <ClassificationPage key={block.group} />
-          ) : (
-            <section key={block.group} id={`settings-${slug(block.group)}`}>
-              <h3 className="mb-2 text-sm font-semibold">{groupLabel(t, block.group)}</h3>
-              <div className="space-y-4">
-                {block.operations.map((operation) =>
-                  operation.id === "settings.save.models" ? (
-                    <ModelsPage
-                      key={operation.id}
-                      operation={operation}
-                      runner={consoleApi.run}
-                      outcome={outcomes[operation.id]}
-                      onOutcome={(next) =>
-                        setOutcomes((current) => ({ ...current, [operation.id]: next }))
-                      }
-                    />
-                  ) : (
-                    <OperationForm
-                      key={operation.id}
-                      operation={operation}
-                      runner={consoleApi.run}
-                      t={t}
-                      outcome={outcomes[operation.id]}
-                      onOutcome={(next) =>
-                        setOutcomes((current) => ({ ...current, [operation.id]: next }))
-                      }
-                    />
-                  ),
-                )}
-              </div>
-            </section>
-          ),
-        )}
+        {sections[section].map((block) => (
+          <section key={block.group} id={`settings-${slug(block.group)}`}>
+            <h3 className="mb-2 text-sm font-semibold">{groupLabel(t, block.group)}</h3>
+            <div className="space-y-4">
+              {block.operations.map((operation) =>
+                operation.id === "settings.save.models" ? (
+                  <ModelsPage
+                    key={operation.id}
+                    operation={operation}
+                    runner={consoleApi.run}
+                    outcome={outcomes[operation.id]}
+                    onOutcome={(next) =>
+                      setOutcomes((current) => ({ ...current, [operation.id]: next }))
+                    }
+                  />
+                ) : (
+                  <OperationForm
+                    key={operation.id}
+                    operation={operation}
+                    runner={consoleApi.run}
+                    t={t}
+                    outcome={outcomes[operation.id]}
+                    onOutcome={(next) =>
+                      setOutcomes((current) => ({ ...current, [operation.id]: next }))
+                    }
+                  />
+                ),
+              )}
+            </div>
+          </section>
+        ))}
       </div>
     );
   }
@@ -161,10 +149,7 @@ export function ConsolePage() {
           className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0"
         >
           {SETTINGS_SECTIONS.map((item) => {
-            const count = sections[item].reduce(
-              (total, block) => total + block.operations.length + (block.classification ? 1 : 0),
-              0,
-            );
+            const count = sections[item].reduce((total, block) => total + block.operations.length, 0);
             const active = !moved && item === section;
             return (
               <button

@@ -1,37 +1,37 @@
-// The settings console's four sections, and which host groups belong to each.
+// The settings console's sections, and which host groups belong to each.
 //
 // The host still declares operations and their groups; this module is the one
 // place that says where a group is drawn and which operations have left the
 // console for a feature home. Nothing here validates or renames an operation:
-// the host's schema remains the contract. Memory operations belong to the
-// Memory page, and the old group links to them resolve to that page rather than
-// leaving an empty heading behind.
+// the host's schema remains the contract. Memory operations — including the
+// classification review queue and its confidentiality operations — belong to
+// the Memory page, and the old group links to them resolve to that page rather
+// than leaving an empty heading behind.
 //
 // Destructive Actions is the one section that is not a host group: it collects
 // every operation whose effect removes or irreversibly overwrites data, wherever
 // the host lists it (lib/destructive is the list). An ordinary form never draws
 // those operations, so they exist in exactly one place.
 
-import { CLASSIFICATION_TAB, CLASSIFY_OPERATION, REVIEW_OPERATION } from "@/lib/classification";
 import { DESTRUCTIVE_GROUP, isRemovedOperation, partitionDestructive } from "@/lib/destructive";
 import type { ConsoleOperation } from "@/lib/manage";
 import { isMemoryOperation } from "@/lib/memory";
 
-export type SettingsSection = "identity" | "sharing" | "appearance" | "destructive";
+export type SettingsSection = "identity" | "models" | "appearance" | "destructive";
 
-/** The rail's order: configuration, then what is protected. */
+/** The rail's order: identity, model setup, appearance, then what is protected. */
 export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   "identity",
-  "sharing",
+  "models",
   "appearance",
   "destructive",
 ];
 
-/** The groups that belong to Identity. Everything else but Sharing is configuration. */
-const IDENTITY_GROUPS = new Set(["identity", "models", "server", "settings", "system"]);
+/** The groups that belong to Identity. Model setup is its own section. */
+const IDENTITY_GROUPS = new Set(["identity", "server", "settings", "system"]);
 
-/** The groups that belong to Sharing & Consent. */
-const SHARING_GROUPS = new Set(["confidentiality", "consent", "sharing", "relationships", "classification"]);
+/** The groups that belong to Models. */
+const MODELS_GROUPS = new Set(["models"]);
 
 /**
  * Operations that left the console for their feature home. They are not
@@ -40,7 +40,7 @@ const SHARING_GROUPS = new Set(["confidentiality", "consent", "sharing", "relati
  *   rel.*                       People operations / trust edges
  *   consent.*                   the consent panel on the People roster
  *   settings.save.sharing       the sharing-policy card on the People roster
- *   memory.*, episode.*, ...    the Memory page (lib/memory's explicit id set)
+ *   memory.*, confidentiality.*, episode.*, ...   the Memory page (lib/memory's id set)
  *
  * The whole `relationships` group is filtered even if a host renames an
  * operation, and the `Sharing` group is filtered because its only knob is the
@@ -74,6 +74,7 @@ export function isMovedOperation(operation: Pick<ConsoleOperation, "id" | "group
   if (MOVED_GROUPS.has(group)) return true;
   if (MOVED_OPERATION_IDS.has(operation.id)) return true;
   if (isMemoryOperation(operation)) return true;
+  if (operation.id.startsWith("confidentiality.")) return true;
   return operation.id.startsWith("rel.") || operation.id.startsWith("consent.");
 }
 
@@ -89,8 +90,8 @@ export function visibleOperations(operations: readonly ConsoleOperation[]): Cons
 /** Which section a host group is drawn in. Unknown groups join Identity. */
 export function sectionOfGroup(group: string): SettingsSection {
   const key = normalize(group);
+  if (MODELS_GROUPS.has(key)) return "models";
   if (IDENTITY_GROUPS.has(key)) return "identity";
-  if (SHARING_GROUPS.has(key)) return "sharing";
   return "identity";
 }
 
@@ -117,6 +118,8 @@ const MOVED_MEMORY_KEYS = new Set([
   "recovery",
   "action-log",
   "proactive",
+  "classification",
+  "confidentiality",
 ]);
 
 const MOVED_PEOPLE_KEYS = new Set(["relationships", "sharing", "Sharing", "consent"]);
@@ -129,43 +132,31 @@ export function movedTarget(key: string): MovedTarget | null {
   return null;
 }
 
-/** The section a deep link names: a section, a host group, or the queue's old tab. */
+/** The section a deep link names: a section or a host group. */
 export function sectionForKey(key: string): SettingsSection | null {
   const name = normalize(key);
   if (!name) return null;
   if (movedTarget(key)) return null;
   if ((SETTINGS_SECTIONS as readonly string[]).includes(name)) return name as SettingsSection;
-  if (name === CLASSIFICATION_TAB) return "sharing";
   return sectionOfGroup(name);
 }
 
-/** One host group's operations, or the classification queue's own block. */
+/** One host group's operations. */
 export interface SettingsBlock {
-  /** The host's group, or CLASSIFICATION_TAB for the review queue. */
+  /** The host's group. */
   group: string;
   operations: ConsoleOperation[];
-  /** Whether this block is the review queue's page-owned editor. */
-  classification?: boolean;
 }
 
 export type SettingsSections = Record<SettingsSection, SettingsBlock[]>;
 
-export interface SectionsOptions {
-  /** Whether the host offers both operations the review queue needs. */
-  classification: boolean;
-}
-
 /**
- * The host's operations, grouped and placed. Groups keep the host's order;
- * the classification block follows the confidentiality group it belongs to.
- * A group left with no operations (the consent-only part of confidentiality,
- * for instance) is not drawn at all, so no heading points at nothing.
+ * The host's operations, grouped and placed. Groups keep the host's order; a
+ * group left with no operations is not drawn at all, so no heading points at
+ * nothing.
  */
-export function sectionsFor(
-  operations: readonly ConsoleOperation[],
-  options: SectionsOptions,
-): SettingsSections {
-  const out: SettingsSections = { identity: [], sharing: [], appearance: [], destructive: [] };
+export function sectionsFor(operations: readonly ConsoleOperation[]): SettingsSections {
+  const out: SettingsSections = { identity: [], models: [], appearance: [], destructive: [] };
   const visible = visibleOperations(operations);
 
   // Destructive operations are drawn by the page-owned Destructive Actions
@@ -191,21 +182,9 @@ export function sectionsFor(
   }
 
   for (const block of ordered) {
-    const operationsInBlock = block.operations.filter((operation) => {
-      if (!options.classification) return true;
-      // The review queue's page-owned editor stands for these two operations;
-      // drawing the generic forms too would be a second classification path.
-      return operation.id !== REVIEW_OPERATION && operation.id !== CLASSIFY_OPERATION;
-    });
-    if (operationsInBlock.length > 0) {
-      out[sectionOfGroup(block.group)].push({ group: block.group, operations: operationsInBlock });
+    if (block.operations.length > 0) {
+      out[sectionOfGroup(block.group)].push({ group: block.group, operations: block.operations });
     }
-  }
-
-  // The queue is its own editor wherever the host grouped its two operations,
-  // so it is placed once in Sharing & Consent rather than under the group.
-  if (options.classification) {
-    out.sharing.push({ group: CLASSIFICATION_TAB, operations: [], classification: true });
   }
 
   return out;

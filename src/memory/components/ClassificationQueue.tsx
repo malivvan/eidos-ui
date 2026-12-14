@@ -3,9 +3,9 @@
 // The host lists every memory it tagged `needs-classification`; this page shows
 // one card per memory so a reviewer can read it and set its level without
 // handling raw memory ids. It is a reader of two operations the host already
-// declares — no new endpoint, no rule of its own — and it lives on the settings
-// console's own tab, next to the forms that used to be the only way to classify
-// a memory.
+// declares — no new endpoint, no rule of its own — and it lives on the Memory
+// page, where the review queue and the per-memory classification controls
+// already live.
 //
 // The level names and numbers come from the shared scale (lib/confidentiality),
 // so a card says the same thing here that any other page would say about the
@@ -28,8 +28,9 @@ import {
 } from "@/lib/confidentiality";
 import { isAbort } from "@/lib/client";
 import { useLang, useText } from "@/lib/i18n";
+import type { OperationRunner } from "@/lib/manage";
 import { cn } from "@/lib/utils";
-import { classify, reviewQueue } from "@settings/api";
+import { classify, reviewQueue } from "@/lib/classification";
 import {
   contentNeedsExpansion,
   currentLevel,
@@ -42,10 +43,11 @@ import {
   subjectText,
   type ReviewMemory,
 } from "@/lib/classification";
-import { SETTINGS_TEXT } from "@settings/lib/strings";
+import { MEMORY_TEXT } from "@memory/lib/strings";
+import type { MemoryData } from "@memory/lib/useMemoryData";
 
-export function ClassificationPage() {
-  const t = useText(SETTINGS_TEXT);
+export function ClassificationQueue({ data }: { data: MemoryData }) {
+  const t = useText(MEMORY_TEXT);
   const lang = useLang();
   const [rows, setRows] = useState<ReviewMemory[] | null>(null);
   const [error, setError] = useState("");
@@ -54,24 +56,25 @@ export function ClassificationPage() {
   useEffect(() => {
     const controller = new AbortController();
     setError("");
-    reviewQueue({ signal: controller.signal })
+    reviewQueue({ signal: controller.signal }, data.runner)
       .then(setRows)
       .catch((err: unknown) => {
         if (isAbort(err)) return;
         setError(errorMessage(err));
       });
     return () => controller.abort();
-  }, []);
+  }, [data.runner]);
 
   /** A classified memory leaves the queue, and the header says what it became. */
   const adopt = (id: string, confidentiality: number) => {
     setRows((current) => (current ? current.filter((row) => row.id !== id) : current));
     setNotice(
-      t.classifiedNotice(
+      t.classificationClassifiedNotice(
         confidentialityName(lang, confidentiality),
         confidentialityNumber(confidentiality),
       ),
     );
+    data.reload();
   };
 
   let body;
@@ -85,7 +88,7 @@ export function ClassificationPage() {
     body = (
       <div className="space-y-3">
         {rows.map((memory) => (
-          <ReviewCard key={memory.id} memory={memory} onClassified={adopt} />
+          <ReviewCard key={memory.id} memory={memory} run={data.runner} onClassified={adopt} />
         ))}
       </div>
     );
@@ -98,7 +101,7 @@ export function ClassificationPage() {
           <h2 className="text-sm font-semibold">{t.classificationTitle}</h2>
           {rows !== null && !error && (
             <p className="text-xs font-medium tabular-nums text-muted-foreground">
-              {t.remaining(rows.length)}
+              {t.classificationRemaining(rows.length)}
             </p>
           )}
         </div>
@@ -123,12 +126,14 @@ export function ClassificationPage() {
 /** One memory: what it says, what it is tagged as, and the level it carries now. */
 function ReviewCard({
   memory,
+  run,
   onClassified,
 }: {
   memory: ReviewMemory;
+  run: OperationRunner;
   onClassified: (id: string, confidentiality: number) => void;
 }) {
-  const t = useText(SETTINGS_TEXT);
+  const t = useText(MEMORY_TEXT);
   const lang = useLang();
   const [expanded, setExpanded] = useState(false);
   const long = contentNeedsExpansion(memory.content);
@@ -148,18 +153,22 @@ function ReviewCard({
     if (inFlight.current) return;
     const value = levelValue(levelChoice);
     if (value === undefined) {
-      setError(t.levelRequired);
+      setError(t.classificationLevelRequired);
       return;
     }
     inFlight.current = true;
     setBusy(true);
     setError("");
-    classify({
-      id: memory.id,
-      confidentiality: value,
-      subjectRefs: parseSubjects(subjects),
-      explicitConsentRequired: consent,
-    })
+    classify(
+      {
+        id: memory.id,
+        confidentiality: value,
+        subjectRefs: parseSubjects(subjects),
+        explicitConsentRequired: consent,
+      },
+      {},
+      run,
+    )
       .then(() => onClassified(memory.id, value))
       .catch((err: unknown) => setError(errorMessage(err)))
       .finally(() => {
@@ -200,7 +209,7 @@ function ReviewCard({
           aria-expanded={expanded}
           onClick={() => setExpanded((current) => !current)}
         >
-          {expanded ? t.showLess : t.showMore}
+          {expanded ? t.classificationShowLess : t.classificationShowMore}
         </Button>
       )}
 
@@ -234,12 +243,12 @@ function ReviewCard({
       >
         <label className="w-40 min-w-0">
           <span className="mb-1 block text-xs font-medium text-muted-foreground">
-            {t.level}
+            {t.classificationLevel}
             <span className="ml-1 text-destructive">*</span>
           </span>
           <Select value={levelChoice} onValueChange={setLevelChoice} disabled={busy}>
             <SelectTrigger className="w-full">
-              <SelectValue placeholder={t.levelPlaceholder} />
+              <SelectValue placeholder={t.classificationLevelPlaceholder} />
             </SelectTrigger>
             <SelectContent>
               {CLASSIFICATION_LEVELS.map((item) => (
@@ -252,10 +261,10 @@ function ReviewCard({
         </label>
 
         <label className="min-w-48 flex-[2]">
-          <span className="mb-1 block text-xs font-medium text-muted-foreground">{t.subjects}</span>
+          <span className="mb-1 block text-xs font-medium text-muted-foreground">{t.classificationSubjects}</span>
           <Input
             value={subjects}
-            placeholder={t.subjectsPlaceholder}
+            placeholder={t.classificationSubjectsPlaceholder}
             disabled={busy}
             autoComplete="off"
             spellCheck={false}
@@ -267,7 +276,7 @@ function ReviewCard({
         <div className="flex h-8 items-center gap-2">
           <Switch id={consentId} checked={consent} disabled={busy} onCheckedChange={setConsent} />
           <label htmlFor={consentId} className="text-xs text-muted-foreground">
-            {t.consent}
+            {t.classificationConsent}
           </label>
         </div>
 
@@ -276,10 +285,10 @@ function ReviewCard({
           size="sm"
           className="ml-auto"
           disabled={busy}
-          aria-label={`${t.classify}: ${memory.content.slice(0, 80)}`}
+          aria-label={`${t.classificationClassify}: ${memory.content.slice(0, 80)}`}
         >
           {busy && <Loader2 aria-hidden className="animate-spin motion-reduce:animate-none" />}
-          {busy ? t.classifying : t.classify}
+          {busy ? t.classificationClassifying : t.classificationClassify}
         </Button>
       </form>
 

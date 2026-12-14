@@ -204,34 +204,6 @@ export interface SettingsText {
   languageChoice: string;
   /** The tab names when a host's group name is not one of the known ones. */
   groups: Record<string, string>;
-
-  /** The classification review queue (?tab=classification). */
-  classificationTitle: string;
-  classificationDescription: string;
-  classificationLoading: string;
-  classificationError: string;
-  classificationEmpty: string;
-  classificationEmptyHint: string;
-  /** The label on the level a row currently carries. */
-  classificationCurrent: string;
-  copyId: string;
-  copied: string;
-  showMore: string;
-  showLess: string;
-
-  /** The one-row form. */
-  level: string;
-  levelPlaceholder: string;
-  subjects: string;
-  subjectsPlaceholder: string;
-  consent: string;
-  classify: string;
-  classifying: string;
-  levelRequired: string;
-  /** The header's remaining count. */
-  remaining: (n: number) => string;
-  /** The confirmation after one memory leaves the queue. */
-  classifiedNotice: (name: string, value: string) => string;
 }
 
 export const SETTINGS_TEXT: Strings<SettingsText> = {
@@ -308,13 +280,13 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
     },
     sections: {
       identity: "Identity",
-      sharing: "Sharing & Consent",
+      models: "Models",
       appearance: "Appearance",
       destructive: "Destructive Actions",
     },
     sectionDescriptions: {
       identity: "Who the companion is, what it talks to, and how it runs.",
-      sharing: "What a memory is worth and when explicit consent is required.",
+      models: "The five model roles — companion, planner, executor, listener and speaker — and how each connects.",
       appearance: "How the pages look and which language they speak.",
       destructive: "Operations that remove data, each behind the friction its blast radius deserves.",
     },
@@ -459,28 +431,6 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
     appearanceNote: "Choosing here is the same choice as the top bar; it is kept under the shared keys and applied before the next page paints.",
     themeChoice: "Theme",
     languageChoice: "Language",
-    classificationTitle: "Review queue",
-    classificationDescription:
-      "Every memory the host tagged needs-classification. Each card shows what the memory says and the level it carries now; setting a level takes it out of the queue.",
-    classificationLoading: "Reading the review queue…",
-    classificationError: "The review queue could not be read",
-    classificationEmpty: "Every memory is classified.",
-    classificationEmptyHint: "Nothing on this brain is tagged needs-classification.",
-    classificationCurrent: "Current level",
-    copyId: "Copy memory id",
-    copied: "Copied",
-    showMore: "Show full content",
-    showLess: "Show less",
-    level: "Confidentiality",
-    levelPlaceholder: "Choose a level",
-    subjects: "People this is about",
-    subjectsPlaceholder: "profile ids, comma separated",
-    consent: "Requires consent",
-    classify: "Classify",
-    classifying: "Classifying…",
-    levelRequired: "Choose a confidentiality level first.",
-    remaining: (n) => `${n} ${n === 1 ? "memory" : "memories"} awaiting review`,
-    classifiedNotice: (name, value) => `Classified as ${name} · ${value}.`,
     groups: {
       identity: "Identity",
       confidentiality: "Confidentiality",
@@ -588,13 +538,13 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
     },
     sections: {
       identity: "身份",
-      sharing: "分享与同意",
+      models: "模型",
       appearance: "外观",
       destructive: "破坏性操作",
     },
     sectionDescriptions: {
       identity: "同伴是谁、它在和什么对话，以及它如何运行。",
-      sharing: "记忆值多少，以及何时需要明确同意。",
+      models: "五个模型角色——同伴、规划者、执行者、倾听者和说话者——以及各自的连接方式。",
       appearance: "页面的外观和语言。",
       destructive: "会移除数据的操作，每项都按其影响范围设置阻力。",
     },
@@ -725,28 +675,6 @@ export const SETTINGS_TEXT: Strings<SettingsText> = {
     appearanceNote: "在这里选择与顶栏是同一个选择；它保存在共享键中，并在下一个页面绘制前应用。",
     themeChoice: "主题",
     languageChoice: "语言",
-    classificationTitle: "待分类队列",
-    classificationDescription:
-      "宿主标记为 needs-classification 的所有记忆。每张卡片显示记忆内容及其当前等级；设定等级后它就会离开队列。",
-    classificationLoading: "正在读取待分类队列…",
-    classificationError: "无法读取待分类队列",
-    classificationEmpty: "所有记忆都已分类。",
-    classificationEmptyHint: "这张大脑上没有标记 needs-classification 的记忆。",
-    classificationCurrent: "当前等级",
-    copyId: "复制记忆 ID",
-    copied: "已复制",
-    showMore: "显示完整内容",
-    showLess: "收起",
-    level: "保密等级",
-    levelPlaceholder: "选择等级",
-    subjects: "相关的联系人",
-    subjectsPlaceholder: "联系人 ID，逗号分隔",
-    consent: "需要同意",
-    classify: "完成分类",
-    classifying: "正在分类…",
-    levelRequired: "请先选择一个保密等级。",
-    remaining: (n) => `${n} 条记忆待分类`,
-    classifiedNotice: (name, value) => `已分类为 ${name} · ${value}。`,
     groups: {
       identity: "身份",
       confidentiality: "保密",
