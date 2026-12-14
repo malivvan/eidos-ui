@@ -464,6 +464,17 @@ export function buildRoster(
   return [...rows.values()];
 }
 
+/**
+ * The people that can take part in a merge: every row with a profile id, in a
+ * stable name order. A node without a profile id (an unbound entity) cannot be
+ * addressed by rel.merge, so it is not offered as a source or a survivor.
+ */
+export function mergeCandidates(rows: readonly PersonRow[]): PersonRow[] {
+  return rows
+    .filter((row) => !!row.profileId)
+    .sort((a, b) => a.name.localeCompare(b.name) || a.key.localeCompare(b.key));
+}
+
 /** The kinds present across a roster, for the filter's choices. */
 export function rosterKinds(rows: readonly PersonRow[]): string[] {
   return sortKinds(rows.flatMap((row) => row.kinds));

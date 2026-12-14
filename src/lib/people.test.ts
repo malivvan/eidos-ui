@@ -14,6 +14,7 @@ import {
   isPersonNode,
   isProposedName,
   memoriesFor,
+  mergeCandidates,
   mergePerson,
   operatorGated,
   peopleOperations,
@@ -153,6 +154,9 @@ describe("people from the graph", () => {
 
   it("reads the profile id from the node id the brain writes", () => {
     expect(profileIdOfNode("person:ada")).toBe("ada");
+    expect(profileIdOfNode("person:rel-1745ffb0-f523-4b77-a805-b1c522735341")).toBe(
+      "rel-1745ffb0-f523-4b77-a805-b1c522735341",
+    );
     expect(profileIdOfNode("entity:ada")).toBeNull();
     expect(personNodes([
       { id: "person:ada", label: "Ada", type: "human" },
@@ -289,6 +293,18 @@ describe("the moved profile operations", () => {
 });
 
 describe("merging people", () => {
+  it("offers only rows with a profile id, in name order", () => {
+    const rows = buildRoster(
+      [
+        { id: "person:zeta", label: "Zeta", type: "human" },
+        { id: "person:rel-1", label: "malivvan", type: "human" },
+        { id: "entity:unbound", label: "Unbound", type: "entity" },
+      ],
+      [],
+    );
+    expect(mergeCandidates(rows).map((row) => row.profileId)).toEqual(["rel-1", "zeta"]);
+  });
+
   it("calls rel.merge with the source and survivor profile ids", async () => {
     const calls: Array<{ id: string; args: Record<string, unknown> }> = [];
     const runner = async (id: string, args: Record<string, unknown>) => {

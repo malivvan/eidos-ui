@@ -101,6 +101,19 @@ export interface PeopleText {
   mergeNoTargets: string;
   mergeConfirm: (from: string, into: string) => string;
 
+  /** The roster's own merge panel: fold one profile into another. */
+  mergeRosterTitle: string;
+  mergeRosterDescription: string;
+  mergeRosterFrom: string;
+  mergeRosterFromPlaceholder: string;
+  mergeRosterInto: string;
+  mergeRosterIntoPlaceholder: string;
+  mergeRosterAction: string;
+  mergeRosterChooseBoth: string;
+  mergeRosterDifferent: string;
+  mergeRosterNoCandidates: string;
+  mergeRosterDone: (from: string, into: string) => string;
+
   /** Consent, on a person and in the roster's panel. */
   consentTitle: string;
   consentDescription: string;
@@ -291,6 +304,18 @@ export const PEOPLE_TEXT: Strings<PeopleText> = {
     mergeNoTargets: "There is no other person with a profile id to merge into.",
     mergeConfirm: (from, into) =>
       `Merge ${from} into ${into}? ${from} will be retired; its facts, relationship and client keys move to ${into}.`,
+    mergeRosterTitle: "Merge people",
+    mergeRosterDescription:
+      "Fold one profile into another: its facts, relationship history and bound client keys move to the survivor, and the retired profile is removed. Anonymous profiles are the usual source.",
+    mergeRosterFrom: "Retire",
+    mergeRosterFromPlaceholder: "Choose the profile to retire",
+    mergeRosterInto: "Keep",
+    mergeRosterIntoPlaceholder: "Choose the survivor",
+    mergeRosterAction: "Merge profiles",
+    mergeRosterChooseBoth: "Choose both the profile to retire and the one to keep.",
+    mergeRosterDifferent: "Choose two different people to merge.",
+    mergeRosterNoCandidates: "At least two people with a profile id are needed to merge.",
+    mergeRosterDone: (from, into) => `Merged ${from} into ${into}.`,
 
     consentTitle: "Consent records",
     consentDescription:
@@ -473,6 +498,18 @@ export const PEOPLE_TEXT: Strings<PeopleText> = {
     mergeUnavailable: "此人没有联系人 ID，无法合并。",
     mergeNoTargets: "没有其他带联系人 ID 的人可以并入。",
     mergeConfirm: (from, into) => `把 ${from} 并入 ${into}？${from} 会被移除，其记忆、关系和客户端键会移到 ${into}。`,
+    mergeRosterTitle: "合并联系人",
+    mergeRosterDescription:
+      "把一个联系人并入另一个：其记忆、关系历史和绑定的客户端键会移到保留者，被并入的联系人随后移除。被合并的通常是匿名账号。",
+    mergeRosterFrom: "被并入",
+    mergeRosterFromPlaceholder: "选择要被并入的联系人",
+    mergeRosterInto: "保留",
+    mergeRosterIntoPlaceholder: "选择保留的联系人",
+    mergeRosterAction: "合并联系人",
+    mergeRosterChooseBoth: "请选择被并入者和保留者。",
+    mergeRosterDifferent: "请选择两个不同的联系人。",
+    mergeRosterNoCandidates: "至少需要两个带联系人 ID 的人才能合并。",
+    mergeRosterDone: (from, into) => `已将 ${from} 并入 ${into}。`,
 
     consentTitle: "同意记录",
     consentDescription: "所有涉及此人的授权与撤销，只读。撤销在名册的同意面板中记录。",

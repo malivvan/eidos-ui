@@ -37,6 +37,7 @@ import {
   formatTrust,
   isProposedName,
   memoriesFor,
+  mergeCandidates,
   mergePerson,
   operatorGated,
   rejectInterpersonal,
@@ -494,7 +495,7 @@ function MergePerson({ row, data }: { row: PersonRow; data: PeopleData }) {
 
   if (!row.profileId) return <Note>{t.mergeUnavailable}</Note>;
   const fromProfile = row.profileId;
-  const candidates = data.rows.filter((candidate) => candidate.profileId && candidate.profileId !== fromProfile);
+  const candidates = mergeCandidates(data.rows).filter((candidate) => candidate.profileId !== fromProfile);
   if (candidates.length === 0) return <Note>{t.mergeNoTargets}</Note>;
 
   const submit = (event: FormEvent<HTMLFormElement>) => {

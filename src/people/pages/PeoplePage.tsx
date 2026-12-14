@@ -20,6 +20,7 @@ import {
 import { AUTHORITY_TEXT, kindName } from "@/lib/peopleText";
 import { cn } from "@/lib/utils";
 import { ConsentPanel } from "@people/components/ConsentPanel";
+import { MergePeople } from "@people/components/MergePeople";
 import { PeopleOperations } from "@people/components/PeopleOperations";
 import { SharingPolicy } from "@people/components/SharingPolicy";
 import { usePeopleData, type PeopleData, type PeopleSources } from "@people/lib/usePeopleData";
@@ -279,6 +280,7 @@ function PeopleRoster({ data }: { data: PeopleData }) {
 
       {body}
 
+      <MergePeople data={data} />
       <SharingPolicy data={data} />
       <ConsentPanel data={data} />
       <PeopleOperations data={data} />
