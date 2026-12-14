@@ -271,7 +271,7 @@ export function bucketLabel(key: string, unit: BucketUnit, lang: Lang, long = fa
 
 // --- the page's state in the URL ---------------------------------------------
 
-export type AnalysisView = "overview" | "explore";
+export type AnalysisView = "overview" | "explore" | "telemetry" | "logs";
 
 /** The ranges the overview offers, in days; 0 is everything. */
 export const RANGES = [7, 30, 90, 0] as const;
@@ -326,8 +326,11 @@ export function readState(params: URLSearchParams): AnalysisState {
   };
   if (query.measure === "count") query.field = "";
   if (!query.bucket) query.bucket_field = "";
+  const viewParam = params.get("view");
+  const view: AnalysisView =
+    viewParam === "explore" ? "explore" : viewParam === "telemetry" ? "telemetry" : viewParam === "logs" ? "logs" : "overview";
   return {
-    view: params.get("view") === "explore" ? "explore" : "overview",
+    view,
     range: range !== null && (RANGES as readonly number[]).includes(days) ? (days as RangeDays) : DEFAULT_RANGE,
     query,
   };

@@ -22,7 +22,7 @@ export interface Loaded<T> {
  * keeps it on screen. A response that arrives for a question since replaced
  * is dropped. Nothing is read while `enabled` is false.
  */
-function useLoaded<T>(key: string, enabled: boolean, read: (signal: AbortSignal) => Promise<T>, every = 0): Loaded<T> {
+export function useLoaded<T>(key: string, enabled: boolean, read: (signal: AbortSignal) => Promise<T>, every = 0): Loaded<T> {
   const [state, setState] = useState<{ key: string; data: T | null; error: string | null }>({ key, data: null, error: null });
   const [loading, setLoading] = useState(false);
   const [nonce, setNonce] = useState(0);
