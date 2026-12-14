@@ -4,7 +4,7 @@
 // the range simply holds none — so one chart failing never blanks the rest.
 
 import { useMemo, type ReactNode } from "react";
-import type { AnalysisGraph, AnalysisOverview, AnalysisPoint, AnalysisRecalls, AnalysisSeries, AnalysisTypeCount } from "@cortex/api/analysis";
+import type { AnalysisGraph, AnalysisOverview, AnalysisPoint, AnalysisRecalls, AnalysisSeries, AnalysisTypeCount } from "@metrics/api/analysis";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -20,8 +20,8 @@ import {
   layOut,
   seriesColors,
   type RangeDays,
-} from "@cortex/lib/analysis";
-import type { AnalysisText } from "@cortex/lib/analysisStrings";
+} from "@metrics/lib/analysis";
+import type { AnalysisText } from "@metrics/lib/analysisStrings";
 import { localeOf, type Lang } from "@/lib/i18n";
 import { BarList, ChartCard, ChartEmpty, Stat, type Bar } from "./parts";
 import { ChartLegend, TimeChart, type TimeSeries } from "./TimeChart";

@@ -1,15 +1,17 @@
 // What the Analysis page says, in both languages.
 
-import type { BucketUnit, Measure, RowKind } from "@cortex/api/analysis";
+import type { BucketUnit, Measure, RowKind } from "@metrics/api/analysis";
 import type { Strings } from "@/lib/i18n";
 
 export interface AnalysisText {
   title: string;
+  description: string;
   source: string;
   overview: string;
   explore: string;
   loading: string;
   refresh: string;
+  prometheus: string;
   retry: string;
   readFailed: string;
 
@@ -120,12 +122,14 @@ export interface AnalysisText {
 
 export const ANALYSIS_TEXT: Strings<AnalysisText> = {
   en: {
-    title: "Analysis",
+    title: "Metrics",
+    description: "Brain activity, recall usage and the graph, with a builder for your own questions.",
     source: "Source",
     overview: "Overview",
     explore: "Explore",
     loading: "Reading the numbers",
     refresh: "Refresh",
+    prometheus: "Prometheus text",
     retry: "Try again",
     readFailed: "The numbers could not be read",
 
@@ -225,12 +229,14 @@ export const ANALYSIS_TEXT: Strings<AnalysisText> = {
     copyFailed: "The browser refused the copy; download instead.",
   },
   zh: {
-    title: "分析",
+    title: "指标",
+    description: "大脑活动、召回使用情况与图谱，并提供自定义问题的查询构建器。",
     source: "数据源",
     overview: "概览",
     explore: "探索",
     loading: "正在读取数字",
     refresh: "刷新",
+    prometheus: "Prometheus 数据",
     retry: "重试",
     readFailed: "数字没有读出来",
 

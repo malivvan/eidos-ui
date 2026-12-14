@@ -1,6 +1,5 @@
-// The graph page: the brain drawn. Moving to another view of it is the shell's
-// view bar (components/shell/ViewTabs), so this page draws the graph and
-// nothing else.
+// The graph page: the brain drawn. Activity and the recall log open as panels
+// of this view, so this page draws the graph and its overlays and nothing else.
 
 import { lazy, Suspense } from "react";
 import { Loader2 } from "lucide-react";

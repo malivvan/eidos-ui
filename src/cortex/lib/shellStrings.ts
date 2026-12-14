@@ -46,7 +46,7 @@ export const SHELL_TEXT: Strings<ShellText> = {
 
     source: (source) => `Source: ${source}.`,
     offline: "Offline",
-    offlineDetail: "Cannot reach the cortex view. Retrying.",
+    offlineDetail: "Cannot reach the graph view. Retrying.",
     connecting: "Connecting",
     connectingDetail: "Opening the live stream.",
     reconnecting: "Reconnecting",
@@ -73,7 +73,7 @@ export const SHELL_TEXT: Strings<ShellText> = {
 
     source: (source) => `数据源：${source}。`,
     offline: "离线",
-    offlineDetail: "连不上实时视图，正在重试。",
+    offlineDetail: "连不上图谱视图，正在重试。",
     connecting: "连接中",
     connectingDetail: "正在打开实时数据流。",
     reconnecting: "重连中",

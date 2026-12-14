@@ -7,7 +7,7 @@
 // URL options that open the page somewhere.
 
 import { useEffect, useRef } from "react";
-import { ChevronDown, ChevronUp, Layers, Loader2, Radio, Route, SlidersHorizontal, ScanSearch, X } from "lucide-react";
+import { Activity, ChevronDown, ChevronUp, History, Layers, Loader2, Radio, Route, SlidersHorizontal, ScanSearch, X } from "lucide-react";
 import { Empty } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { hoverIntent } from "@cortex/lib/graph/hover";
@@ -32,11 +32,13 @@ import { BottomSheet, Card, CardHeader, IconButton, useIsNarrow } from "./primit
 import { LiveDot, RailContent } from "./Rail";
 import { OPTS, isNarrow, useGraphUI } from "./state";
 import { Toolbar } from "./Toolbar";
+import { ActivityPanel } from "@cortex/components/feed/ActivityPanel";
+import { RecallsPanel } from "@cortex/components/recalls/RecallsPanel";
 import { useMerged } from "./hooks";
 
 const FIT_AT = OPTS.fit ? [400, 1600, 3400, 6000] : [400];
 
-/** The graph itself. Moving to another view of the brain is the shell's view bar. */
+/** The graph itself, with the Activity and Recalls panels opening over it. */
 export default function GraphView() {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
@@ -160,6 +162,10 @@ export default function GraphView() {
       if (e.key === "Escape") {
         if (typing) return void (t as HTMLElement).blur();
         const s = useGraphUI.getState();
+        if (s.panel) {
+          s.setGraphPanel(null);
+          return;
+        }
         s.set({ selected: null, selectedEdge: null, highlight: new Set(), preview: null, mobile: "none" });
         clearPath();
         return;
@@ -212,7 +218,40 @@ export default function GraphView() {
         <PathChip narrow={narrow} />
         <Toast narrow={narrow} />
       </div>
+      <GraphDrawer />
     </div>
+  );
+}
+
+function GraphDrawer() {
+  const panel = useGraphUI((s) => s.panel);
+  const setGraphPanel = useGraphUI((s) => s.setGraphPanel);
+  const t = useText(GRAPH_TEXT);
+  if (!panel) return null;
+  const title = panel === "activity" ? t.activity : t.recalls;
+  return (
+    <section
+      aria-label={title}
+      className="pointer-events-auto absolute inset-y-0 right-0 z-40 flex w-full max-w-6xl flex-col border-l bg-background shadow-2xl"
+    >
+      <header className="flex h-10 shrink-0 items-center gap-2 border-b px-3">
+        <h2 className="flex-1 text-sm font-medium">{title}</h2>
+        <div className="flex items-center gap-1" role="group" aria-label={t.activity + " / " + t.recalls}>
+          <Button variant={panel === "activity" ? "secondary" : "ghost"} size="sm" className="h-7 px-2" aria-pressed={panel === "activity"} onClick={() => setGraphPanel("activity")}>
+            {t.activity}
+          </Button>
+          <Button variant={panel === "recalls" ? "secondary" : "ghost"} size="sm" className="h-7 px-2" aria-pressed={panel === "recalls"} onClick={() => setGraphPanel("recalls")}>
+            {t.recalls}
+          </Button>
+        </div>
+        <Button variant="ghost" size="icon" className="-mr-1.5 size-7" onClick={() => setGraphPanel(null)} aria-label={t.close}>
+          <X className="size-4" />
+        </Button>
+      </header>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {panel === "activity" ? <ActivityPanel /> : <RecallsPanel />}
+      </div>
+    </section>
   );
 }
 
@@ -316,6 +355,8 @@ function DesktopChrome() {
 
 function MobileChrome() {
   const mobile = useGraphUI((s) => s.mobile);
+  const panel = useGraphUI((s) => s.panel);
+  const setGraphPanel = useGraphUI((s) => s.setGraphPanel);
   const set = useGraphUI((s) => s.set);
   const selected = useGraphUI((s) => s.selected);
   const selectedEdge = useGraphUI((s) => s.selectedEdge);
@@ -340,6 +381,10 @@ function MobileChrome() {
         <IconButton label={t.viewSettings} icon={<SlidersHorizontal />} active={mobile === "controls"} onClick={() => open("controls")} className="rounded-full" />
         <IconButton label={t.fitGraph} icon={<ScanSearch />} onClick={() => getScene()?.fit(700)} className="rounded-full" />
         <IconButton label={t.tracePath} icon={<Route />} onClick={() => { close(); startPathPick(); }} className="rounded-full" />
+      </Card>
+      <Card className="absolute bottom-16 left-1/2 z-10 -translate-x-1/2 flex-row gap-0.5 rounded-full p-1">
+        <IconButton label={t.activity} icon={<Activity />} active={panel === "activity"} onClick={() => setGraphPanel(panel === "activity" ? null : "activity")} className="rounded-full" />
+        <IconButton label={t.recalls} icon={<History />} active={panel === "recalls"} onClick={() => setGraphPanel(panel === "recalls" ? null : "recalls")} className="rounded-full" />
       </Card>
 
       <BottomSheet open={mobile === "inspector" && !!(selected || selectedEdge)} onClose={() => { clearSelection(); }} title={selected ? <NodeTitle id={selected} /> : t.relation}>

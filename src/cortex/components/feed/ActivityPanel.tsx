@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { ActivityRow } from "@cortex/components/feed/ActivityRow";
 import { Chip } from "@cortex/components/semantic";
-import { Empty, Page, PageHeader } from "@/components/page";
+import { Empty } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ACTIVITY_ORDER, activityUpTo, filterActivity } from "@cortex/lib/activity";
@@ -13,7 +13,7 @@ import { useNow } from "@/lib/useNow";
 import { useActivity, useCapabilities, useLive } from "@cortex/connection";
 
 /** Tool calls as they happen: what an agent read, wrote and linked. */
-export function ActivityPage() {
+export function ActivityPanel() {
   const events = useActivity();
   const caps = useCapabilities();
   const ready = useLive((s) => s.ready);
@@ -47,28 +47,25 @@ export function ActivityPage() {
   }
 
   return (
-    <Page>
-      <PageHeader
-        title={t.activityTitle}
-        actions={
-          caps.activity ? (
-            <Button variant="outline" size="sm" aria-pressed={pausedAt !== null} onClick={() => setPausedAt((p) => (p === null ? Date.now() : null))}>
-              {pausedAt === null ? <Pause aria-hidden /> : <Play aria-hidden />}
-              {pausedAt === null ? t.pauseLive : waiting > 0 ? t.resumeNew(waiting) : t.resumeLive}
-            </Button>
-          ) : undefined
-        }
-      />
-      {caps.activity && (
-        <ToggleGroup type="multiple" value={kinds} onValueChange={setKinds} variant="outline" size="sm" className="mb-5 flex-wrap justify-start" aria-label={t.filterByKind}>
-          {ACTIVITY_ORDER.map((k) => (
-            <ToggleGroupItem key={k} value={k} aria-label={semLabel(ACTIVITY_KINDS[k], lang)} className="gap-1.5 px-2.5">
-              <Chip s={ACTIVITY_KINDS[k]} className="bg-transparent px-0" />
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      )}
+    <div className="space-y-4 p-4 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        {caps.activity ? (
+          <ToggleGroup type="multiple" value={kinds} onValueChange={setKinds} variant="outline" size="sm" className="flex-wrap justify-start" aria-label={t.filterByKind}>
+            {ACTIVITY_ORDER.map((k) => (
+              <ToggleGroupItem key={k} value={k} aria-label={semLabel(ACTIVITY_KINDS[k], lang)} className="gap-1.5 px-2.5">
+                <Chip s={ACTIVITY_KINDS[k]} className="bg-transparent px-0" />
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        ) : <span />}
+        {caps.activity && (
+          <Button variant="outline" size="sm" aria-pressed={pausedAt !== null} onClick={() => setPausedAt((p) => (p === null ? Date.now() : null))}>
+            {pausedAt === null ? <Pause aria-hidden /> : <Play aria-hidden />}
+            {pausedAt === null ? t.pauseLive : waiting > 0 ? t.resumeNew(waiting) : t.resumeLive}
+          </Button>
+        )}
+      </div>
       {body}
-    </Page>
+    </div>
   );
 }

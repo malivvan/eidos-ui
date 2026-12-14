@@ -6,7 +6,6 @@ import { useCapabilities, useLive } from "@cortex/connection";
 import { Hint, SectionTitle, Segmented } from "./primitives";
 import { useGraphUI } from "./state";
 import type { ColorMode } from "@cortex/lib/graph/scene";
-import { pageShown } from "@cortex/lib/pages";
 import { GRAPH_TEXT } from "@cortex/lib/graphStrings";
 import { useText } from "@/lib/i18n";
 
@@ -83,8 +82,7 @@ export function ControlsContent() {
         options={[
           { value: "type", label: t.type },
           { value: "grade", label: t.grade },
-          // Colouring by recalls reads the recall log, which goes with the Recalls page when a host leaves it out.
-          ...(pageShown("/recalls") ? [{ value: "recalls" as const, label: t.recalls }] : []),
+          { value: "recalls", label: t.recalls },
         ]}
       />
       {colorMode === "grade" && !caps.grades && <p className="mt-1.5"><Hint tone="bad">{t.noGradesShort}</Hint></p>}

@@ -91,8 +91,8 @@ describe("the saved choice", () => {
 });
 
 describe("the frame's words", () => {
-  it("names both of the frame's pages in both languages", () => {
-    for (const dest of frameDestinations("cortex")) {
+  it("names every page of the frame in both languages", () => {
+    for (const dest of frameDestinations("graph")) {
       expect(VIEW_TEXT.en[dest.key]).toBeTruthy();
       expect(VIEW_TEXT.zh[dest.key]).toBeTruthy();
       expect(VIEW_TEXT.zh[dest.key]).not.toBe(VIEW_TEXT.en[dest.key]);

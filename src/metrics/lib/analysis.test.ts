@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AnalysisResult } from "@cortex/api/analysis";
+import type { AnalysisResult } from "@metrics/api/analysis";
 import {
   DEFAULT_QUERY,
   MAX_SERIES,

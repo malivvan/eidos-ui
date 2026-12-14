@@ -5,7 +5,7 @@
 
 import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { Check, Copy, Download, Loader2, RotateCcw } from "lucide-react";
-import type { AnalysisField, AnalysisFields, AnalysisResult, BucketUnit, Measure, RowKind } from "@cortex/api/analysis";
+import type { AnalysisField, AnalysisFields, AnalysisResult, BucketUnit, Measure, RowKind } from "@metrics/api/analysis";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -31,10 +31,10 @@ import {
   shapeOf,
   toCSV,
   type AnalysisState,
-} from "@cortex/lib/analysis";
-import type { AnalysisText } from "@cortex/lib/analysisStrings";
+} from "@metrics/lib/analysis";
+import type { AnalysisText } from "@metrics/lib/analysisStrings";
 import type { Lang } from "@/lib/i18n";
-import type { Loaded } from "@cortex/lib/useAnalysis";
+import type { Loaded } from "@metrics/lib/useAnalysis";
 import { cn } from "@/lib/utils";
 import { BarList, ChartCard, ChartEmpty } from "./parts";
 import { ChartLegend, TimeChart, type TimeSeries } from "./TimeChart";

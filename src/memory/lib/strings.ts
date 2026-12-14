@@ -226,13 +226,13 @@ const en: MemoryText = {
 
   searchTitle: "Search the brain",
   searchDescription:
-    "The cortex ask surface returns memories, passages and facts for a question. It is the same read the graph's Ask uses.",
+    "The graph's ask surface returns memories, passages and facts for a question. It is the same read the graph's Ask uses.",
   searchPlaceholder: "What does the brain know?",
   searchButton: "Search",
   searching: "Searching…",
   searchEmpty: "No results.",
   searchError: "The search failed",
-  searchUnavailable: "This host does not expose the cortex ask surface.",
+  searchUnavailable: "This host does not expose the ask surface.",
   searchNote:
     "The separate recall and knowledge_search tool endpoints are not exposed to this console; this search uses /cortex/api/ask. A dedicated memory search read is a follow-up.",
   searchMemories: "Memories",
@@ -376,13 +376,13 @@ const zh: MemoryText = {
   writeSaved: (id) => `已保存记忆 ${id}。`,
 
   searchTitle: "搜索大脑",
-  searchDescription: "cortex 的 ask 界面会针对问题返回记忆、段落和事实。它与图谱的 Ask 使用同一个读取。",
+  searchDescription: "图谱的 ask 界面会针对问题返回记忆、段落和事实。它与图谱的 Ask 使用同一个读取。",
   searchPlaceholder: "大脑知道什么？",
   searchButton: "搜索",
   searching: "正在搜索…",
   searchEmpty: "没有结果。",
   searchError: "搜索失败",
-  searchUnavailable: "此宿主没有暴露 cortex ask 界面。",
+  searchUnavailable: "此宿主没有暴露 ask 界面。",
   searchNote:
     "独立的 recall 与 knowledge_search 工具端点没有暴露给此控制台；这里使用 /cortex/api/ask。专门的记忆搜索读取是后续工作。",
   searchMemories: "记忆",

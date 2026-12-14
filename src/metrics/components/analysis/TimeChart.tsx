@@ -6,8 +6,8 @@
 // themes.
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import type { BucketUnit } from "@cortex/api/analysis";
-import { bucketLabel, formatTick, labelSlots, niceTicks } from "@cortex/lib/analysis";
+import type { BucketUnit } from "@metrics/api/analysis";
+import { bucketLabel, formatTick, labelSlots, niceTicks } from "@metrics/lib/analysis";
 import type { Lang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -250,7 +250,7 @@ export function TimeChart({ title, buckets, unit, series, mode, lang, format, ti
           {rows.length === 0 && <p className="tabular-nums text-muted-foreground">{format(0)}</p>}
           {rows.map((r) => (
             <p key={r.key} className="flex items-center gap-1.5 tabular-nums">
-              <span aria-hidden className="size-2 shrink-0 rounded-[2px]" style={{ background: r.color }} />
+              <span aria-hidden className="size-2 shrink-0 rounded-[var(--radius)]" style={{ background: r.color }} />
               {series.length > 1 && <span className="min-w-0 truncate text-muted-foreground">{r.label}</span>}
               <span className="ml-auto pl-3 font-medium">{r.value === null ? noValue : format(r.value)}</span>
             </p>
@@ -274,7 +274,7 @@ export function ChartLegend({ series }: { series: Pick<TimeSeries, "key" | "labe
     <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
       {series.map((s) => (
         <li key={s.key} className="flex min-w-0 items-center gap-1.5">
-          <span aria-hidden className="size-2.5 shrink-0 rounded-[3px]" style={{ background: s.color }} />
+          <span aria-hidden className="size-2.5 shrink-0 rounded-[var(--radius)]" style={{ background: s.color }} />
           <span className="truncate">{s.label}</span>
         </li>
       ))}

@@ -1,25 +1,25 @@
 // The words every eidos page's frame uses, in both languages.
 //
 // The theme and language toggles, and the top bar that holds them, are the
-// shared layer's (components/shell), so their copy is too: the cortex view, the
-// settings console and the tools page each mount the same pieces, and one table
-// means three pages cannot label the same button three ways. The chat draws no
-// frame. A page keeps its own strings for everything else — the cortex view's
-// SHELL_TEXT spreads this table in and adds its own.
+// shared layer's (components/shell), so their copy is too: every framed page
+// mounts the same pieces, and one table means no two pages can label the same
+// button two ways. The chat draws no frame. A page keeps its own strings for
+// everything else — the cortex view's SHELL_TEXT spreads this table in and adds
+// its own.
 
 import type { Lang, Strings } from "@/lib/i18n";
 
 export interface ViewText {
   /** The points of the frame (lib/frame), named as the bar shows them. */
-  chat: string;
-  cortex: string;
   memory: string;
+  graph: string;
   people: string;
   ontology: string;
-  settings: string;
   tools: string;
+  metrics: string;
+  settings: string;
 
-  /** The brand link's accessible name: it goes to the cortex view from either page. */
+  /** The brand link's accessible name: it goes to the conversation at the site root. */
   home: string;
   /** The menu button and the menu it opens. */
   menu: string;
@@ -38,15 +38,15 @@ export interface ViewText {
 
 export const VIEW_TEXT: Strings<ViewText> = {
   en: {
-    chat: "Chat",
-    cortex: "Cortex",
     memory: "Memory",
+    graph: "Graph",
     people: "People",
     ontology: "Ontology",
-    settings: "Settings",
     tools: "Tools",
+    metrics: "Metrics",
+    settings: "Settings",
 
-    home: "EIDOS, graph",
+    home: "EIDOS, chat",
     menu: "Menu",
     navigation: "Navigation",
 
@@ -59,15 +59,15 @@ export const VIEW_TEXT: Strings<ViewText> = {
     langName: { en: "English", zh: "中文" },
   },
   zh: {
-    chat: "对话",
-    cortex: "图谱",
     memory: "记忆",
+    graph: "图谱",
     people: "人物",
     ontology: "本体",
-    settings: "设置",
     tools: "工具",
+    metrics: "指标",
+    settings: "设置",
 
-    home: "EIDOS，图谱",
+    home: "EIDOS，对话",
     menu: "菜单",
     navigation: "导航",
 

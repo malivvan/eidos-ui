@@ -8,7 +8,6 @@ import { NO_FILTERS, type Filters, type GraphGroup } from "@cortex/lib/graph/mod
 import type { ColorMode } from "@cortex/lib/graph/scene";
 import type { Targets } from "@cortex/lib/graph/rail";
 import type { PathNote } from "@cortex/lib/graphStrings";
-import { pageShown } from "@cortex/lib/pages";
 
 export type ExploreMode = "find" | "ask" | "cypher";
 
@@ -29,6 +28,8 @@ export interface Panels {
 }
 
 export type MobilePanel = "none" | "inspector" | "rail" | "legend" | "controls" | "results" | "contract";
+
+export type GraphDrawerPanel = "activity" | "recalls";
 
 export type PathPick = "off" | "first" | "second";
 
@@ -99,7 +100,7 @@ export function readOptions(search: string) {
     flow: flag("flow"),
     fit: q.get("fit") !== "0",
     spin: Number.isFinite(spin) && spin > 0 ? spin : 0,
-    color: (q.get("color") === "grade" || (q.get("color") === "recalls" && pageShown("/recalls")) ? q.get("color") : "type") as ColorMode,
+    color: (q.get("color") === "grade" || q.get("color") === "recalls" ? q.get("color") : "type") as ColorMode,
     bg: /^[0-9a-f]{6}$/i.test(q.get("bg") ?? "") ? `#${q.get("bg")}` : null,
     q: q.get("q") ?? "",
     type: q.get("type") ?? "",
@@ -109,10 +110,10 @@ export function readOptions(search: string) {
     find: q.get("find") ?? "",
     ask: q.get("ask") ?? "",
     cypher: q.get("cypher") ?? "",
-    // Colouring by recalls and replaying one read the recall log, which goes
-    // with the Recalls page when a host leaves it out; a link that asks for
-    // either opens the graph without it.
-    replay: pageShown("/recalls") ? (q.get("replay") ?? "") : "",
+    // Colouring by recalls and replaying one read the recall log, which is
+    // part of the graph view now.
+    replay: q.get("replay") ?? "",
+    panel: q.get("panel") === "activity" || q.get("panel") === "recalls" ? (q.get("panel") as GraphDrawerPanel) : null,
   };
 }
 
@@ -146,12 +147,14 @@ export interface GraphUI {
 
   panels: Panels;
   mobile: MobilePanel;
+  panel: GraphDrawerPanel | null;
   toast: string;
   /** Bumped to ask the search box for focus. */
   focusSearch: number;
 
   set: (patch: Partial<GraphUI>) => void;
   setPanel: (name: keyof Panels, open: boolean) => void;
+  setGraphPanel: (panel: GraphDrawerPanel | null) => void;
   toggleType: (type: string) => void;
   togglePredicate: (predicate: string) => void;
   toggleGroup: (group: GraphGroup) => void;
@@ -196,6 +199,7 @@ export const useGraphUI = create<GraphUI>()((set, get) => ({
 
   panels: { ...defaultPanels(isNarrow()), ...stored.panels },
   mobile: "none",
+  panel: OPTS.panel,
   toast: "",
   focusSearch: 0,
 
@@ -204,6 +208,15 @@ export const useGraphUI = create<GraphUI>()((set, get) => ({
     const panels = { ...get().panels, [name]: open };
     set({ panels });
     persist(get());
+  },
+  setGraphPanel: (panel) => {
+    set({ panel });
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (panel) url.searchParams.set("panel", panel);
+      else url.searchParams.delete("panel");
+      window.history.replaceState(window.history.state, "", url.toString());
+    }
   },
   toggleType: (type) => {
     const f = get().filters;

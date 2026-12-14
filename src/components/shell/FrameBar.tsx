@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from "react";
-import { Brain, Database, Menu, MessageCircle, Network, SlidersHorizontal, Users, Wrench, type LucideIcon } from "lucide-react";
+import { Brain, ChartColumn, Database, Menu, Network, SlidersHorizontal, Users, Wrench, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { frameDestinations, type FramePage } from "@/lib/frame";
+import { CHAT_HREF, frameDestinations, type FramePage } from "@/lib/frame";
 import { useText } from "@/lib/i18n";
 import { VIEW_TEXT } from "@/lib/viewText";
 import { cn } from "@/lib/utils";
@@ -13,12 +13,13 @@ import { Wordmark } from "./Wordmark";
 /**
  * The top bar every page of the frame draws.
  *
- * eidos has seven pages a person moves between: the chat, the cortex view (a
- * reading of the brain), the memory browser, the people view, the ontology
- * page, the settings console and the tools page. They are separate apps, each
- * with a router of its own, so the bar that names them and lets a reader cross
- * between them is the shared layer's — one bar, one set of words, one place
- * where the links are resolved.
+ * eidos has seven framed pages a person moves between: memory, the graph (a
+ * reading of the brain), the people view, the ontology page, the tools page,
+ * the metrics page and the settings console; the conversation is the site root
+ * the wordmark returns to. They are separate apps, each with a router of its
+ * own, so the bar that names them and lets a reader cross between them is the
+ * shared layer's — one bar, one set of words, one place where the links are
+ * resolved.
  *
  * A page may add its own controls (the cortex view's counts) and its own menu
  * rows (its six views): everything else — the brand, the three points, the
@@ -67,13 +68,13 @@ const rowCurrent = "bg-accent text-accent-foreground";
 
 /** The mark each page carries in the menu. */
 const ICONS: Record<FramePage, LucideIcon> = {
-  chat: MessageCircle,
-  cortex: Brain,
   memory: Database,
+  graph: Brain,
   people: Users,
   ontology: Network,
-  settings: SlidersHorizontal,
   tools: Wrench,
+  metrics: ChartColumn,
+  settings: SlidersHorizontal,
 };
 
 export function FrameBar({ page, renderLink, controls, menuLeading, menuFooter }: FrameBarProps) {
@@ -95,7 +96,7 @@ export function FrameBar({ page, renderLink, controls, menuLeading, menuFooter }
   return (
     <header className="sticky top-0 z-30 flex h-12 shrink-0 items-center gap-2 border-b bg-card/90 px-3 backdrop-blur sm:px-4">
       {link({
-        href: destinations.find((d) => d.key === "cortex")?.href ?? "./",
+        href: CHAT_HREF,
         className: "mr-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
         current: false,
         children: (

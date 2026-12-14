@@ -4,7 +4,7 @@
 // folds into "other", how a number and a bucket are written, the page's state
 // in the URL, and the table as CSV.
 
-import type { AnalysisPoint, AnalysisQuery, AnalysisResult, AnalysisRow, BucketUnit, Measure, RowKind } from "@cortex/api/analysis";
+import type { AnalysisPoint, AnalysisQuery, AnalysisResult, AnalysisRow, BucketUnit, Measure, RowKind } from "@metrics/api/analysis";
 import { localeOf, type Lang } from "@/lib/i18n";
 
 // --- buckets -----------------------------------------------------------------

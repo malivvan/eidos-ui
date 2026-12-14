@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { isAbort } from "@cortex/api";
-import { analysisApi, type AnalysisFields, type AnalysisOverview, type AnalysisQuery, type AnalysisResult } from "@cortex/api/analysis";
+import { isAbort } from "@/lib/client";
+import { analysisApi, type AnalysisFields, type AnalysisOverview, type AnalysisQuery, type AnalysisResult } from "@metrics/api/analysis";
 import { incomplete, type AnalysisState, type RangeDays } from "./analysis";
 
 /** How often the overview is read again while the tab is in view. */

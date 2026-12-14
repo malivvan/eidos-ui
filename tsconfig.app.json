@@ -26,7 +26,8 @@
       "@ontology/*": ["./src/ontology/*"],
       "@people/*": ["./src/people/*"],
       "@settings/*": ["./src/settings/*"],
-      "@tools/*": ["./src/tools/*"]
+      "@tools/*": ["./src/tools/*"],
+      "@metrics/*": ["./src/metrics/*"]
     }
   },
   "include": ["src"]

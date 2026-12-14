@@ -223,6 +223,7 @@ export interface GraphText {
   colourBy: string;
   type: string;
   grade: string;
+  activity: string;
   recalls: string;
   noGradesShort: string;
   show: string;
@@ -466,6 +467,7 @@ const en: GraphText = {
   colourBy: "Colour entities by",
   type: "Type",
   grade: "Grade",
+  activity: "Activity",
   recalls: "Recalls",
   noGradesShort: "No grades",
   show: "Show",
@@ -705,6 +707,7 @@ const zh: GraphText = {
   colourBy: "实体着色依据",
   type: "类型",
   grade: "等级",
+  activity: "活动",
   recalls: "召回",
   noGradesShort: "无等级",
   show: "显示",

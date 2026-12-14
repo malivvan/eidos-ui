@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUp, Flame, RefreshCw } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { recallsApi, type RecallHit, type RecallVerdict } from "@cortex/api/recalls";
-import { Empty, Page, PageHeader } from "@/components/page";
+import { Empty } from "@/components/page";
 import { GoldenExport } from "@cortex/components/recalls/GoldenExport";
 import { ReadFailure } from "@cortex/components/recalls/Notices";
 import { RecallDetail, type DetailFilter } from "@cortex/components/recalls/RecallDetail";
@@ -102,7 +102,7 @@ function DetailPane({ detail, t, lang, markError, onMark, onFilter }: DetailPane
  * useful or noise; and the same log per record. The marks download as
  * recall-eval golden cases.
  */
-export function RecallsPage() {
+export function RecallsPanel() {
   const lang = useLang();
   const t = RECALLS_STRINGS[lang];
   const [params, setParams] = useSearchParams();
@@ -244,28 +244,23 @@ export function RecallsPage() {
   const detailPane = <DetailPane detail={detail} t={t} lang={lang} markError={markError} onMark={onMark} onFilter={onFilter} />;
 
   return (
-    <Page className="max-w-7xl">
-      <PageHeader
-        title={t.title}
-        description={
-          source && (
-            <span className="block truncate font-mono text-xs" title={source}>
-              {t.source}: {source}
-            </span>
-          )
-        }
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <GoldenExport source={source} t={t} />
-            <Button asChild variant="outline" size="sm">
-              <Link to={heatPath}>
-                <Flame aria-hidden />
-                {t.heat}
-              </Link>
-            </Button>
-          </div>
-        }
-      />
+    <div className="space-y-4 p-4 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {source ? (
+          <span className="block min-w-0 truncate font-mono text-xs text-muted-foreground" title={source}>
+            {t.source}: {source}
+          </span>
+        ) : <span />}
+        <div className="flex flex-wrap items-center gap-2">
+          <GoldenExport source={source} t={t} />
+          <Button asChild variant="outline" size="sm">
+            <Link to={heatPath}>
+              <Flame aria-hidden />
+              {t.heat}
+            </Link>
+          </Button>
+        </div>
+      </div>
       <Tabs value={opts.view} onValueChange={(v) => setOpts({ ...opts, view: v === "records" ? "records" : "timeline" })}>
         <TabsList>
           <TabsTrigger value="timeline">{t.timeline}</TabsTrigger>
@@ -343,6 +338,6 @@ export function RecallsPage() {
           </SheetContent>
         </Sheet>
       )}
-    </Page>
+    </div>
   );
 }

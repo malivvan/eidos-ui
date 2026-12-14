@@ -1,4 +1,4 @@
-import { Orbit, Radio, ScanSearch, ShieldCheck, SlidersHorizontal, Route, Tag, Layers } from "lucide-react";
+import { Activity, History, Orbit, Radio, ScanSearch, ShieldCheck, SlidersHorizontal, Route, Tag, Layers } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
@@ -42,6 +42,8 @@ export function Toolbar() {
   const labels = useGraphUI((s) => s.labels);
   const pick = useGraphUI((s) => s.pick);
   const path = useGraphUI((s) => s.path);
+  const panel = useGraphUI((s) => s.panel);
+  const setGraphPanel = useGraphUI((s) => s.setGraphPanel);
   const set = useGraphUI((s) => s.set);
   const pathActive = pick !== "off" || !!path;
   const t = useText(GRAPH_TEXT);
@@ -63,6 +65,9 @@ export function Toolbar() {
       )}
       <IconButton label={panels.legend ? t.hideKey : t.showKey} icon={<Layers />} active={panels.legend} onClick={() => setPanel("legend", !panels.legend)} />
       <IconButton label={panels.rail ? t.hideLive : t.showLive} icon={<Radio />} active={panels.rail} onClick={() => setPanel("rail", !panels.rail)} />
+      <span aria-hidden className="mx-1.5 my-0.5 h-px bg-border" />
+      <IconButton label={t.activity} icon={<Activity />} active={panel === "activity"} onClick={() => setGraphPanel(panel === "activity" ? null : "activity")} />
+      <IconButton label={t.recalls} icon={<History />} active={panel === "recalls"} onClick={() => setGraphPanel(panel === "recalls" ? null : "recalls")} />
     </div>
   );
 }

@@ -1,8 +1,8 @@
 {
   "name": "eidos-ui",
   "private": true,
-  "version": "0.6.3",
-  "description": "The seven web pages of eidos: the chat, the cortex view, the memory page, the people view, the ontology page, the settings console and the tools page.",
+  "version": "0.7.0",
+  "description": "The eight web pages of eidos: the chat, the graph view, the memory page, the people view, the ontology page, the tools page, the metrics page and the settings console.",
   "license": "MIT",
   "type": "module",
   "engines": {

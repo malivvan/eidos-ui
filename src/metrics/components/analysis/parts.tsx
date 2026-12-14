@@ -3,7 +3,7 @@
 // as.
 
 import type { ReactNode } from "react";
-import { OTHER_COLOR, SERIES_COLORS } from "@cortex/lib/analysis";
+import { OTHER_COLOR, SERIES_COLORS } from "@metrics/lib/analysis";
 import { cn } from "@/lib/utils";
 
 export function ChartCard({ title, note, action, footer, className, children }: { title: string; note?: ReactNode; action?: ReactNode; footer?: ReactNode; className?: string; children: ReactNode }) {

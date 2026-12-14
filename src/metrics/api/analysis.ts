@@ -152,13 +152,13 @@ export function browserZone(): string {
 
 export const analysisApi = {
   overview: (days: number, o: Opts = {}) =>
-    getJSON<AnalysisOverview>("api/analysis/overview", { days: String(days), tz: browserZone() }, o.signal),
+    getJSON<AnalysisOverview>("../cortex/api/analysis/overview", { days: String(days), tz: browserZone() }, o.signal),
 
-  fields: (collection: string, o: Opts = {}) => getJSON<AnalysisFields>("api/analysis/fields", { collection }, o.signal),
+  fields: (collection: string, o: Opts = {}) => getJSON<AnalysisFields>("../cortex/api/analysis/fields", { collection }, o.signal),
 
   query: (q: AnalysisQuery, o: Opts = {}) =>
     getJSON<AnalysisResult>(
-      "api/analysis/query",
+      "../cortex/api/analysis/query",
       {
         of: q.of,
         collection: q.collection,

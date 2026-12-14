@@ -1,29 +1,27 @@
-// The analysis page: the brain in numbers. An overview of charts that needs
-// no configuration, and a builder over aggregate_metadata. Which view, which
-// range and the whole of a builder question live in the address, so what is on
-// screen is a link.
+// The metrics page: the brain in numbers. An overview of charts that needs no
+// configuration, and a builder over aggregate_metadata. Which view, which range
+// and the whole of a builder question live in the address, so what is on screen
+// is a link.
 
 import { useCallback, useMemo } from "react";
 import { RefreshCw } from "lucide-react";
 import { useSearchParams } from "react-router";
 import { Empty, Page, PageHeader } from "@/components/page";
-import { Explore } from "@cortex/components/analysis/Explore";
-import { Overview, OverviewSkeleton, RangeControl } from "@cortex/components/analysis/Overview";
+import { Explore } from "@metrics/components/analysis/Explore";
+import { Overview, OverviewSkeleton, RangeControl } from "@metrics/components/analysis/Overview";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { readState, writeState, type AnalysisState } from "@cortex/lib/analysis";
-import { ANALYSIS_TEXT } from "@cortex/lib/analysisStrings";
+import { readState, writeState, type AnalysisState } from "@metrics/lib/analysis";
+import { ANALYSIS_TEXT } from "@metrics/lib/analysisStrings";
 import { useLang } from "@/lib/i18n";
-import { useAnswer, useFields, useOverview } from "@cortex/lib/useAnalysis";
+import { useAnswer, useFields, useOverview } from "@metrics/lib/useAnalysis";
 import { cn } from "@/lib/utils";
-import { useLive } from "@cortex/connection";
 
-export function AnalysisPage() {
+export function MetricsPage() {
   const lang = useLang();
   const t = ANALYSIS_TEXT[lang];
   const [params, setParams] = useSearchParams();
   const state = useMemo(() => readState(params), [params]);
-  const source = useLive((s) => s.source);
 
   const update = useCallback(
     (patch: Partial<AnalysisState>) => setParams((current) => writeState({ ...readState(current), ...patch }, current), { replace: true }),
@@ -88,18 +86,17 @@ export function AnalysisPage() {
     <Page className="max-w-7xl">
       <PageHeader
         title={t.title}
-        description={
-          source && (
-            <span className="block truncate font-mono text-xs" title={source}>
-              {t.source}: {source}
-            </span>
-          )
-        }
+        description={t.description}
         actions={
-          <Button variant="outline" size="sm" onClick={exploring ? answer.reload : overview.reload} disabled={exploring ? answer.loading : overview.loading}>
-            <RefreshCw aria-hidden className={cn((exploring ? answer.loading : overview.loading) && "animate-spin")} />
-            {t.refresh}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" asChild>
+              <a href="../metrics" target="_blank" rel="noreferrer">{t.prometheus}</a>
+            </Button>
+            <Button variant="outline" size="sm" onClick={exploring ? answer.reload : overview.reload} disabled={exploring ? answer.loading : overview.loading}>
+              <RefreshCw aria-hidden className={cn((exploring ? answer.loading : overview.loading) && "animate-spin")} />
+              {t.refresh}
+            </Button>
+          </div>
         }
       />
       {body}

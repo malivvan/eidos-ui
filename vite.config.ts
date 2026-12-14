@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vitest/config";
 
-// One package, seven entries. The chat (`index.html`) is the companion's
+// One package, eight entries. The chat (`index.html`) is the companion's
 // conversation page, served at `/`; the cortex view (`cortex.html`) is the graph
 // console, served under `/cortex/` with the `<base data-cortex-base>` tag its
 // host rewrites; the memory page (`memory.html`) is the memory browser, served
@@ -12,7 +12,8 @@ import { defineConfig } from "vitest/config";
 // model and instance browser, served under `/ontology/`; the settings console
 // (`settings.html`) is the operator's page of forms, served under `/settings/`;
 // the tools page (`tools.html`) is the tool catalog and the MCP server list,
-// served under `/tools/`. All seven are built into ./dist, which `npm run
+// served under `/tools/`; the metrics page (`metrics.html`) is the brain in
+// numbers, served under `/metrics/`. All eight are built into ./dist, which `npm run
 // bundle` packs into the release zip the eidos host embeds (`internal/ui` in
 // that repository).
 //
@@ -39,6 +40,7 @@ export default defineConfig({
       "@chat": path.resolve(import.meta.dirname, "src/chat"),
       "@cortex": path.resolve(import.meta.dirname, "src/cortex"),
       "@memory": path.resolve(import.meta.dirname, "src/memory"),
+      "@metrics": path.resolve(import.meta.dirname, "src/metrics"),
       "@ontology": path.resolve(import.meta.dirname, "src/ontology"),
       "@people": path.resolve(import.meta.dirname, "src/people"),
       "@settings": path.resolve(import.meta.dirname, "src/settings"),
@@ -59,6 +61,7 @@ export default defineConfig({
       "/api": { target: cortex, changeOrigin: false },
       "/cortex": { target: eidos, changeOrigin: false },
       "/memory": { target: eidos, changeOrigin: false },
+      "/metrics": { target: eidos, changeOrigin: false },
       "/people": { target: eidos, changeOrigin: false },
       "/ontology": { target: eidos, changeOrigin: false },
       "/settings": { target: eidos, changeOrigin: false },
@@ -75,6 +78,7 @@ export default defineConfig({
         chat: path.resolve(import.meta.dirname, "index.html"),
         cortex: path.resolve(import.meta.dirname, "cortex.html"),
         memory: path.resolve(import.meta.dirname, "memory.html"),
+        metrics: path.resolve(import.meta.dirname, "metrics.html"),
         ontology: path.resolve(import.meta.dirname, "ontology.html"),
         people: path.resolve(import.meta.dirname, "people.html"),
         settings: path.resolve(import.meta.dirname, "settings.html"),
