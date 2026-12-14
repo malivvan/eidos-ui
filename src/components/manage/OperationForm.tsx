@@ -260,6 +260,38 @@ function FieldControl({
           />
         </label>
       );
+    case "checklist": {
+      const options = field.options ?? [];
+      const selected = new Set(
+        String(value ?? "")
+          .split(",")
+          .map((part) => part.trim())
+          .filter(Boolean),
+      );
+      return (
+        <fieldset className="block min-w-0 sm:col-span-2">
+          {label}
+          <div className="mt-1 flex flex-wrap gap-x-4 gap-y-2">
+            {options.map((option) => (
+              <label key={option} className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                <input
+                  type="checkbox"
+                  className="size-3.5 accent-primary"
+                  checked={selected.has(option)}
+                  onChange={(event) => {
+                    const next = new Set(selected);
+                    if (event.target.checked) next.add(option);
+                    else next.delete(option);
+                    onChange(options.filter((name) => next.has(name)).join(", "));
+                  }}
+                />
+                <span className="font-mono">{option}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      );
+    }
     case "number":
       return (
         <label className="block min-w-0">
@@ -346,6 +378,15 @@ export function encodeOperation(operation: ConsoleOperation, values: Values): Re
       continue;
     }
     const text = (value ?? "").trim();
+    if (field.type === "checklist") {
+      args[field.name] = text
+        ? text
+            .split(",")
+            .map((part) => part.trim())
+            .filter(Boolean)
+        : [];
+      continue;
+    }
     if (text === "") continue;
     switch (field.type) {
       case "strings":

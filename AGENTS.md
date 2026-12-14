@@ -328,6 +328,15 @@ decision may supersede one, but only by saying so and editing the entry.
     `stallBound` to 55s), and the 15s heartbeat keeps a live prefill from
     tripping the watchdog before the server's diagnosis arrives.
 
+22. **The Settings console renders a checklist field for per-tool enable maps.**
+    The schema-driven console gained one field type beyond text/textarea/number/
+    bool/select/strings: `checklist`, which draws the field's `options` as a row
+    of checkboxes and submits the selected names as an array (an empty selection
+    is sent as `[]`, never omitted). The host's `fileToolsEnabled` knob uses it;
+    unknown field types still degrade to text. New governance group labels
+    (Network, Filesystem, Approval, Terminal, Agent) are in the console's strings
+    table, while the host remains the owner of every knob and rule.
+
 ## Inherited product decisions
 
 These come from the eidos AGENTS.md and describe the interface this project

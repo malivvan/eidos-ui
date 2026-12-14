@@ -13,7 +13,7 @@ import { getJSON, postJSON } from "@/lib/client";
 export interface ConsoleField {
   name: string;
   label: string;
-  /** text | textarea | number | bool | select | strings */
+  /** text | textarea | number | bool | select | strings | checklist */
   type: string;
   required?: boolean;
   placeholder?: string;
