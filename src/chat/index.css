@@ -439,6 +439,44 @@
   color: var(--chat-ok);
 }
 
+.tool-card__plan {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.tool-card__plan-objective {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tool-card__plan-actions {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.tool-card__action--text {
+  width: auto;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+.tool-card__plan-error {
+  max-width: 40%;
+  color: var(--destructive);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .tool-card__spin {
   animation: chat-spin 0.9s linear infinite;
 }

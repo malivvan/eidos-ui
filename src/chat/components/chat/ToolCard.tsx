@@ -3,10 +3,11 @@ import { Check, ChevronDown, Copy, Loader2 } from "lucide-react";
 
 import { useNow } from "@chat/lib/useNow";
 import { formatDurationSeconds, toolElapsedSeconds } from "@chat/lib/stats";
+import { decidePlan, planFromToolOutput, type PlanDecision } from "@chat/lib/plan";
 import type { ToolCall } from "@chat/lib/useEidosChat";
 
 /** The argument keys a call is "about", most specific first. */
-const SUBJECT_KEYS = ["cmd", "command", "path", "file", "query", "q", "url", "prompt", "input", "topic", "situation", "name"];
+const SUBJECT_KEYS = ["cmd", "command", "path", "file", "query", "q", "url", "prompt", "input", "topic", "situation", "name", "task", "objective", "role"];
 
 /** Trim a one-line summary of an argument to the width the head has room for. */
 export function compactText(text: string, max = 90): string {
@@ -56,12 +57,23 @@ export function ToolCard({ call }: { call: ToolCall }) {
   const [open, setOpen] = useState(false);
   const [touched, setTouched] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [planState, setPlanState] = useState<"idle" | "accept" | "reject" | "error">("idle");
+  const [planError, setPlanError] = useState("");
   const now = useNow(!call.done);
 
   const expanded = touched ? open : !call.done;
   const tone: Tone = call.done ? "done" : "running";
   const subject = toolSubject(call.args);
   const output = call.result ?? "";
+  const plan = call.done ? planFromToolOutput(call.name, output) : null;
+  const decided =
+    planState === "accept" || planState === "reject"
+      ? planState
+      : plan?.status === "accepted"
+        ? "accept"
+        : plan?.status === "rejected"
+          ? "reject"
+          : null;
   const meta = call.done
     ? output
       ? `${lineCount(output)} ${lineCount(output) === 1 ? "line" : "lines"}`
@@ -72,6 +84,18 @@ export function ToolCard({ call }: { call: ToolCall }) {
     call.startedAt && (!call.done || elapsedSeconds > 0)
       ? formatDurationSeconds(elapsedSeconds)
       : "";
+
+  const decide = async (decision: PlanDecision) => {
+    if (!plan) return;
+    setPlanError("");
+    setPlanState(decision);
+    try {
+      await decidePlan(plan.id, decision);
+    } catch (err) {
+      setPlanState("error");
+      setPlanError(err instanceof Error ? err.message : String(err));
+    }
+  };
 
   const copy = async () => {
     const text = output || call.args;
@@ -134,6 +158,37 @@ export function ToolCard({ call }: { call: ToolCall }) {
         </div>
       </div>
       {expanded ? <div className="tool-card__body">{output || call.args}</div> : null}
+      {plan ? (
+        <div className="tool-card__plan" data-plan-id={plan.id}>
+          <span className="tool-card__plan-objective">
+            {plan.steps ? `${plan.steps} steps — ` : ""}
+            {plan.objective || plan.id}
+          </span>
+          {decided ? (
+            <span className="tool-card__badge">
+              {decided === "accept" ? "accepted" : "rejected"}
+            </span>
+          ) : (
+            <span className="tool-card__plan-actions">
+              <button
+                type="button"
+                className="tool-card__action tool-card__action--text"
+                onClick={() => void decide("accept")}
+              >
+                Accept plan
+              </button>
+              <button
+                type="button"
+                className="tool-card__action tool-card__action--text"
+                onClick={() => void decide("reject")}
+              >
+                Reject
+              </button>
+            </span>
+          )}
+          {planState === "error" && planError ? <span className="tool-card__plan-error">{planError}</span> : null}
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -337,6 +337,16 @@ decision may supersede one, but only by saying so and editing the entry.
     (Network, Filesystem, Approval, Terminal, Agent) are in the console's strings
     table, while the host remains the owner of every knob and rule.
 
+23. **Plan cards are reviewed from chat, by the operator only.** A `plan` tool
+    call or a planner `spawn_subagent` result is parsed by `chat/lib/plan.ts`
+    for its stored plan id, objective, step count and status. When the plan is
+    pending, the tool card shows **Accept plan** and **Reject** actions that post
+    the admin-token-gated `codex.plan.accept` / `codex.plan.reject` console
+    operations through `/settings/api/manage` (with the same one-shot token
+    retry as `/agui`), and the resulting state is shown on the card. The model
+    never approves its own plan; a running planner or executor is still one
+    ordinary observable tool card with its seconds counter and result body.
+
 ## Inherited product decisions
 
 These come from the eidos AGENTS.md and describe the interface this project
