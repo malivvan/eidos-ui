@@ -23,6 +23,7 @@ const pl = (n: number | undefined | null, single: string, many: string) => (one(
 
 export interface OntologyText {
   title: string;
+  model: string;
   reading: string;
   instances: string;
   versions: string;
@@ -30,9 +31,13 @@ export interface OntologyText {
   // controls
   whatToDraw: string;
   gap: string;
+  gapHint: string;
   strays: string;
+  straysHint: string;
   draft: string;
+  draftHint: string;
   threshold: string;
+  thresholdHint: string;
   fromUrl: (t: string) => string;
   schema: string;
   chooseSchema: string;
@@ -110,15 +115,20 @@ export interface OntologyText {
 export const ONTOLOGY_TEXT: Strings<OntologyText> = {
   en: {
     title: "Ontology",
+    model: "Model",
     reading: "Reading…",
     instances: "Instances",
     versions: "Versions",
 
     whatToDraw: "What to draw",
     gap: "Declared vs actual",
+    gapHint: "Count the store's records against the declarations",
     strays: "Undeclared",
+    straysHint: "Show the store's types that no schema declares",
     draft: "Draft",
+    draftHint: "Derive a draft vocabulary from the records in this brain; nothing is saved",
     threshold: "Threshold",
+    thresholdHint: "Hide types with fewer records than this in the draft",
     fromUrl: (t) => `${t} (URL)`,
     schema: "Schema",
     chooseSchema: "Schema",
@@ -188,15 +198,20 @@ export const ONTOLOGY_TEXT: Strings<OntologyText> = {
   },
   zh: {
     title: "本体",
+    model: "模型",
     reading: "读取中…",
     instances: "实例",
     versions: "版本",
 
     whatToDraw: "绘制内容",
     gap: "声明与实际",
+    gapHint: "把存储里的记录与声明的词汇对照计数",
     strays: "未声明",
+    straysHint: "显示存储里没有模式声明的类型",
     draft: "草稿",
+    draftHint: "从大脑已有记录推导一份草案；这里不会保存任何内容",
     threshold: "阈值",
+    thresholdHint: "在草案里隐藏记录少于该数量的类型",
     fromUrl: (t) => `${t}（URL）`,
     schema: "模式",
     chooseSchema: "模式",

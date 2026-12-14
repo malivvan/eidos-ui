@@ -14,9 +14,9 @@ import { cn } from "@/lib/utils";
 /** The thresholds offered without editing the URL; any other value still works from ?min=. */
 const THRESHOLDS = ["0", "1", "2", "3", "5", "10", "25"];
 
-function Labelled({ id, label, checked, disabled, onChange }: { id: string; label: string; checked: boolean; disabled?: boolean; onChange: (v: boolean) => void }) {
+function Labelled({ id, label, title, checked, disabled, onChange }: { id: string; label: string; title?: string; checked: boolean; disabled?: boolean; onChange: (v: boolean) => void }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 text-sm", disabled && "text-muted-foreground")}>
+    <span className={cn("inline-flex items-center gap-2 text-sm", disabled && "text-muted-foreground")} title={title}>
       <Switch id={id} checked={checked} disabled={disabled} onCheckedChange={onChange} />
       <label htmlFor={id} className={cn(!disabled && "cursor-pointer")}>
         {label}
@@ -57,17 +57,19 @@ export function Controls({
       <Labelled
         id="ontology-gap"
         label={t.gap}
+        title={t.gapHint}
         checked={opts.gap && !opts.draft}
         disabled={opts.draft}
         onChange={(gap) => set({ gap })}
       />
-      <Labelled id="ontology-strays" label={t.strays} checked={opts.strays} onChange={(strays) => set({ strays })} />
+      <Labelled id="ontology-strays" label={t.strays} title={t.straysHint} checked={opts.strays} onChange={(strays) => set({ strays })} />
       <Toggle
         variant="outline"
         size="sm"
         pressed={opts.draft}
         onPressedChange={(on) => set({ draft: on })}
         className="px-2.5"
+        title={t.draftHint}
         // The one control that changes what the whole page is about wears
         // the draft's own colour rather than the declarations'.
         style={opts.draft ? { borderColor: pal.draft, color: pal.draftInk, background: `color-mix(in oklab, ${pal.draft} 12%, var(--card))` } : undefined}
@@ -77,7 +79,7 @@ export function Controls({
       </Toggle>
       {opts.draft && (
         <span className="inline-flex items-center gap-2 text-sm">
-          <label htmlFor="ontology-min" className="text-muted-foreground">
+          <label htmlFor="ontology-min" className="text-muted-foreground" title={t.thresholdHint}>
             {t.threshold}
           </label>
           <Select value={ran} onValueChange={(v) => !v.includes("/") && set({ min: v, minNodes: "", minEdges: "" })}>

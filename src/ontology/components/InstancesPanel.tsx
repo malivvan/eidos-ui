@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, ExternalLink, Search } from "lucide-react";
 import { useSearchParams } from "react-router";
 import { Markdown } from "@/components/ai/markdown";
 import { MetaChip } from "@/components/chips";
-import { Empty, Page, PageHeader } from "@/components/page";
+import { Empty } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getJSON, isAbort } from "@/lib/client";
@@ -181,13 +181,14 @@ function InstanceDetailView({
  * with a detail panel that reads the existing entity, record and history routes.
  * It replaces the old Cortex /entity page; the deep inspector is one link away.
  */
-export function InstancesPanel({ tabs }: { tabs?: ReactNode }) {
+export function InstancesPanel() {
   const t = useText(ONTOLOGY_PAGE_TEXT);
   const [params, setParams] = useSearchParams();
   const id = params.get("id") ?? "";
   const [payload, setPayload] = useState<Payload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState("");
   const [type, setType] = useState("");
   const detail = useInstanceDetail(id || null);
@@ -195,6 +196,7 @@ export function InstancesPanel({ tabs }: { tabs?: ReactNode }) {
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
+    setError("");
     getJSON<Payload>("../cortex/api/graph", undefined, controller.signal)
       .then((next) => setPayload(next))
       .catch((err: unknown) => {
@@ -205,7 +207,7 @@ export function InstancesPanel({ tabs }: { tabs?: ReactNode }) {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, []);
+  }, [attempt]);
 
   const groups = useMemo(() => groupInstances(payload?.nodes ?? []), [payload]);
   const filtered = useMemo(() => filterGroups(groups, query), [groups, query]);
@@ -240,7 +242,14 @@ export function InstancesPanel({ tabs }: { tabs?: ReactNode }) {
   if (loading && !payload) {
     body = <Empty title={t.loading} />;
   } else if (error) {
-    body = <Empty title={t.error}>{error}</Empty>;
+    body = (
+      <Empty title={t.error}>
+        {error}{" "}
+        <button type="button" className="text-primary underline underline-offset-4" onClick={() => setAttempt((n) => n + 1)}>
+          {t.retry}
+        </button>
+      </Empty>
+    );
   } else if (!payload || payload.nodes.length === 0) {
     body = <Empty title={t.empty} />;
   } else if (filtered.length === 0) {
@@ -329,9 +338,9 @@ export function InstancesPanel({ tabs }: { tabs?: ReactNode }) {
   }
 
   return (
-    <Page className="max-w-7xl">
-      <PageHeader title={t.instancesTitle} description={t.instancesDescription} tabs={tabs} />
+    <div className="space-y-4">
+      <p className="max-w-prose text-sm text-muted-foreground">{t.instancesDescription}</p>
       {body}
-    </Page>
+    </div>
   );
 }

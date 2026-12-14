@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, ArrowUp, X } from "lucide-react";
-import { Empty, Page, PageHeader } from "@/components/page";
+import { Empty } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -88,9 +88,9 @@ function Standing({ list, t }: { list: VersionList; t: VersionsText }) {
  *
  * It shares the ontology page's URL, so its parameters are read and written
  * under a prefix (v_schema, v_from, v_to; see lib/ontologyTabs) and are
- * spelled without it everywhere below. `tabs` is drawn in place of the title.
+ * spelled without it everywhere below.
  */
-export function VersionsPanel({ tabs }: { tabs?: ReactNode }) {
+export function VersionsPanel() {
   const [params, setParams] = useScopedParams(VERSIONS_PREFIX);
   const urlSchema = (params.get("schema") ?? "").trim();
   const index = useSchemaIndex();
@@ -334,16 +334,18 @@ export function VersionsPanel({ tabs }: { tabs?: ReactNode }) {
     // overflow-anchor: none, because the page keeps the reader's place itself
     // when a version is put in above it (see captureAnchor), and the browser's
     // own anchoring, where it exists, would move the list a second time.
-    <Page className="max-w-6xl [overflow-anchor:none]">
-      <PageHeader
-        title={t.title}
-        tabs={tabs}
-        actions={schema ? <SchemaPicker value={schema} options={options} onChange={changeSchema} /> : undefined}
-      />
+    <div className="space-y-4 [overflow-anchor:none]">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h2 className="text-base font-semibold tracking-tight">{t.title}</h2>
+        {schema && <SchemaPicker value={schema} options={options} onChange={changeSchema} />}
+      </div>
       {list && history.status === "ready" && (
-        <p className="-mt-2 mb-4 text-sm text-muted-foreground">
+        <p className="-mt-2 text-sm text-muted-foreground">
           <Standing list={list} t={t} />
         </p>
+      )}
+      {list && history.status === "ready" && picks.length < 2 && (
+        <p className="-mt-2 text-xs text-muted-foreground">{t.compareHint}</p>
       )}
       {body}
 
@@ -390,6 +392,6 @@ export function VersionsPanel({ tabs }: { tabs?: ReactNode }) {
       <p className="sr-only" aria-live="polite">
         {said}
       </p>
-    </Page>
+    </div>
   );
 }

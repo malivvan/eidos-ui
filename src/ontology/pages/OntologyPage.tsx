@@ -1,11 +1,11 @@
 // The ontology page: the declared model, the instances the brain holds, and the
 // model's saved versions. The tab and each tab's own parameters live in the URL
-// (see lib/ontologyTabs). A short guide sits above the tabs so the operator can
-// use the page without external documentation.
+// (see lib/ontologyTabs). Help lives in the workflow itself: the empty state,
+// the draft notice and the controls that change what is shown.
 
 import { useCallback, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router";
-import { Page } from "@/components/page";
+import { Page, PageHeader } from "@/components/page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLang } from "@/lib/i18n";
 import { InstancesPanel } from "@ontology/components/InstancesPanel";
@@ -20,7 +20,7 @@ export function OntologyPage() {
   const tabs = useMemo(() => ontologyTabs(), []);
   const tab = readTab(params, tabs);
   const lang = useLang();
-  const t = ONTOLOGY_TEXT[lang];
+  const texts = ONTOLOGY_TEXT[lang];
   const page = ONTOLOGY_PAGE_TEXT[lang];
 
   // The schema the model tab last drew, for the versions tab to open on.
@@ -31,34 +31,15 @@ export function OntologyPage() {
 
   const list = (
     <TabsList>
-      <TabsTrigger value="ontology">{t.title}</TabsTrigger>
-      <TabsTrigger value="instances">{t.instances}</TabsTrigger>
-      <TabsTrigger value="versions">{t.versions}</TabsTrigger>
+      <TabsTrigger value="ontology">{texts.model}</TabsTrigger>
+      <TabsTrigger value="instances">{texts.instances}</TabsTrigger>
+      <TabsTrigger value="versions">{texts.versions}</TabsTrigger>
     </TabsList>
   );
 
   return (
-    <>
-      <Page className="max-w-7xl">
-        <section className="rounded-xl border bg-card p-4">
-          <h2 className="text-lg font-semibold tracking-tight">{page.guideTitle}</h2>
-          <p className="mt-1 max-w-prose text-sm text-muted-foreground">{page.guideBody}</p>
-          <dl className="mt-3 grid gap-3 sm:grid-cols-3">
-            <div>
-              <dt className="text-xs font-medium">{page.guideModelTitle}</dt>
-              <dd className="mt-0.5 text-xs text-muted-foreground">{page.guideModel}</dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium">{page.guideInstancesTitle}</dt>
-              <dd className="mt-0.5 text-xs text-muted-foreground">{page.guideInstances}</dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium">{page.guideVersionsTitle}</dt>
-              <dd className="mt-0.5 text-xs text-muted-foreground">{page.guideVersions}</dd>
-            </div>
-          </dl>
-        </section>
-      </Page>
+    <Page className="max-w-7xl space-y-4">
+      <PageHeader title={page.title} description={page.description} />
 
       <Tabs
         value={tab}
@@ -70,18 +51,19 @@ export function OntologyPage() {
             replace: true,
           });
         }}
-        className="gap-0"
+        className="gap-4"
       >
+        {list}
         <TabsContent value="ontology">
-          <OntologyPanel tabs={list} onVersionsSchema={onVersionsSchema} />
+          <OntologyPanel onVersionsSchema={onVersionsSchema} />
         </TabsContent>
         <TabsContent value="instances">
-          <InstancesPanel tabs={list} />
+          <InstancesPanel />
         </TabsContent>
         <TabsContent value="versions">
-          <VersionsPanel tabs={list} />
+          <VersionsPanel />
         </TabsContent>
       </Tabs>
-    </>
+    </Page>
   );
 }

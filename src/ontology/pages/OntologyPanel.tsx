@@ -8,10 +8,10 @@
 // the same renderer as a saved schema because the overlay is what makes a
 // draft judgeable.
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
-import { isDraft, type OntologyAnswer } from "@ontology/api/ontology";
-import { Page, PageHeader } from "@/components/page";
+import { DRAFT_STATES, ONTOLOGY_STATES, isDraft, type OntologyAnswer } from "@ontology/api/ontology";
+import { Button } from "@/components/ui/button";
 import { Against, Decisions } from "@ontology/components/ontology/Decisions";
 import { Detail } from "@ontology/components/ontology/Detail";
 import { Diagram } from "@ontology/components/ontology/Diagram";
@@ -30,6 +30,7 @@ import { useOntology } from "@ontology/lib/useOntology";
 import { cn } from "@/lib/utils";
 import { useLang, type Lang } from "@/lib/i18n";
 import { ONTOLOGY_TEXT } from "@ontology/lib/ontologyStrings";
+import { ONTOLOGY_PAGE_TEXT } from "@ontology/lib/strings";
 
 function PillBadge({ p, pal }: { p: Pill; pal: OntologyPalette }) {
   const style =
@@ -78,11 +79,11 @@ function Skeletons({ label }: { label: string }) {
 }
 
 /**
- * The ontology tab. `tabs` is drawn in place of the title; `onVersionsSchema`
- * is told which schema the versions tab should open on: the saved schema on
- * screen, or the one a draft was held against.
+ * The ontology tab. `onVersionsSchema` is told which schema the versions tab
+ * should open on: the saved schema on screen, or the one a draft was held
+ * against.
  */
-export function OntologyPanel({ tabs, onVersionsSchema }: { tabs?: ReactNode; onVersionsSchema?: (schema: string) => void }) {
+export function OntologyPanel({ onVersionsSchema }: { onVersionsSchema?: (schema: string) => void }) {
   const [params, setParams] = useSearchParams();
   const opts = useMemo(() => readOntologyOptions(params), [params]);
   const set = useCallback((patch: Partial<OntologyOptions>) => setParams(writeOntologyOptions({ ...opts, ...patch }, params), { replace: true }), [opts, params, setParams]);
@@ -90,6 +91,7 @@ export function OntologyPanel({ tabs, onVersionsSchema }: { tabs?: ReactNode; on
   const { rep, loading, reload } = useOntology(opts);
   const lang = useLang();
   const t = ONTOLOGY_TEXT[lang];
+  const page = ONTOLOGY_PAGE_TEXT[lang];
 
   // A selection survives a refresh, or every poll would close the panel a
   // reader had open on the type they were studying. It does not survive the
@@ -110,23 +112,50 @@ export function OntologyPanel({ tabs, onVersionsSchema }: { tabs?: ReactNode; on
   const band = rep ? outsideTheModel(rep, parts.outside, lang) : null;
   const draft = rep && isDraft(rep) ? rep : null;
 
+  const absent = rep !== null && !isDraft(rep) && rep.state === ONTOLOGY_STATES.absent;
+  const failed =
+    rep !== null &&
+    (!rep.available || (isDraft(rep) && rep.state === DRAFT_STATES.undraftable));
+
   return (
     <div className="min-h-full" style={opts.bg ? { background: opts.bg } : undefined}>
-      <Page className="max-w-7xl space-y-4">
+      <div className="space-y-4">
         {parts.header && (
-          <PageHeader
-            title={t.title}
-            tabs={tabs}
-            description={<HeaderLine rep={rep} pal={pal} lang={lang} />}
-          />
+          <div className="rounded-xl border bg-card px-4 py-2.5 text-sm" aria-live="polite">
+            <HeaderLine rep={rep} pal={pal} lang={lang} />
+          </div>
         )}
         {parts.controls && <Controls opts={opts} set={set} rep={rep} loading={loading} reload={reload} pal={pal} />}
+        {parts.controls && rep && !opts.draft && !absent && (
+          <p className="max-w-prose text-xs text-muted-foreground">{page.controlsHint}</p>
+        )}
 
         {!rep || !f ? (
           <Skeletons label={t.reading.replace("…", "")} />
         ) : (
           <>
-            {parts.finding && <Finding f={f} draftColor={pal.draft} />}
+            {absent && (
+              <section className="rounded-xl border bg-card p-4">
+                <h2 className="text-sm font-semibold">{page.emptyModelTitle}</h2>
+                <p className="mt-1 max-w-prose text-sm text-muted-foreground">{page.emptyModelBody}</p>
+                <Button type="button" size="sm" className="mt-3" onClick={() => set({ draft: true })}>
+                  {page.startDraft}
+                </Button>
+              </section>
+            )}
+            {!absent && parts.finding && <Finding f={f} draftColor={pal.draft} />}
+            {failed && (
+              <div>
+                <Button type="button" variant="outline" size="sm" onClick={reload}>
+                  {page.retry}
+                </Button>
+              </div>
+            )}
+            {draft && draft.state === DRAFT_STATES.drafted && (
+              <p className="rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground">
+                {page.draftNotice}
+              </p>
+            )}
             {parts.diagram && drawsDiagram(rep) && <Diagram rep={rep} pal={pal} sel={sel} onSelect={setSel} />}
             {band && <Outside band={band} pal={pal} />}
             {parts.review && draft && <Decisions key={draft.schema_id ?? "draft"} rep={draft} pal={pal} />}
@@ -135,7 +164,7 @@ export function OntologyPanel({ tabs, onVersionsSchema }: { tabs?: ReactNode; on
             {parts.detail && <Detail rep={rep} sel={sel} pal={pal} onClose={() => setSel(null)} />}
           </>
         )}
-      </Page>
+      </div>
     </div>
   );
 }

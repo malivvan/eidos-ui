@@ -71,6 +71,7 @@ export interface VersionsText {
   // the comparison
   compare: string;
   pickTwo: string;
+  compareHint: string;
   withBefore: (version: number) => string;
   withLatest: (version: number) => string;
   clear: string;
@@ -164,6 +165,7 @@ export const VERSIONS_TEXT: Strings<VersionsText> = {
 
     compare: "Compare",
     pickTwo: "Pick two versions",
+    compareHint: "Pick two versions to compare what changed between them.",
     withBefore: (v) => `With v${v}, the one before`,
     withLatest: (v) => `With v${v}, the latest`,
     clear: "Clear",
@@ -253,6 +255,7 @@ export const VERSIONS_TEXT: Strings<VersionsText> = {
 
     compare: "对比",
     pickTwo: "选择两个版本",
+    compareHint: "选择两个版本即可比较它们之间的变化。",
     withBefore: (v) => `与上一个 v${v} 对比`,
     withLatest: (v) => `与最新的 v${v} 对比`,
     clear: "清除",
