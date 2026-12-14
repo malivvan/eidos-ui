@@ -17,5 +17,5 @@ export function useTelemetryLogs(
   enabled: boolean,
 ): Loaded<TelemetryLogsPage> {
   const key = `logs:${range}:${filter.requestId ?? ""}:${filter.traceId ?? ""}:${query.level ?? ""}:${query.source ?? ""}:${query.q ?? ""}`;
-  return useLoaded(key, enabled && true, (signal) => telemetryApi.logs(range, filter, query, { signal }));
+  return useLoaded(key, enabled, (signal) => telemetryApi.logs(range, filter, query, { signal }));
 }

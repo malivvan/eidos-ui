@@ -59,6 +59,7 @@ const BY_NAME: Record<string, BuiltinGroupKey> = {
   read_skill: "agents",
   plan: "agents",
   spawn_subagent: "agents",
+  subagent_status: "agents",
 };
 
 /** The category a builtin tool belongs to; unknown names stay visible under other. */

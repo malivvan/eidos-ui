@@ -30,10 +30,10 @@ export type TranscriptProps = {
 /**
  * The conversation.
  *
- * The port's transcript: the reader's turns are a caret and what they said, the
- * companion's are plain prose at the reading width — no bubbles, because a
- * bubble is a message and this is a conversation. Between the prose sit the
- * turn's working: its reasoning, folded away, and a card per tool call.
+ * The port's transcript: the reader's turns are warm bubbles aligned to the
+ * right, the companion's are plain prose at the reading width. Between the
+ * prose sit the turn's working: its reasoning, folded away, and a dense action
+ * row per tool call.
  *
  * Tool traffic is shown but never enters the exported transcript.
  */

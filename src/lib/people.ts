@@ -131,7 +131,7 @@ export function asInterpersonalEdges(result: unknown): InterpersonalEdge[] {
   return edges;
 }
 
-// ---- consent records (memory.Memory tagged "consent") --------------------
+// ---- consent records (projected into memory rows by the host) -------------
 
 export interface ConsentRecord {
   id: string;

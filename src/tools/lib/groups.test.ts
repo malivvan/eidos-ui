@@ -7,6 +7,7 @@ const tools = [
   { name: "lsp_hover", description: "Hover a symbol" },
   { name: "bash", description: "Run a command" },
   { name: "spawn_subagent", description: "Start a subagent" },
+  { name: "subagent_status", description: "Read subagent runs" },
   { name: "mystery", description: "Something new" },
 ];
 
@@ -14,6 +15,7 @@ describe("builtin tool groups", () => {
   it("maps known names and keeps unknown ones visible", () => {
     expect(builtinGroupOf("remember")).toBe("memory");
     expect(builtinGroupOf("lsp_definition")).toBe("code");
+    expect(builtinGroupOf("subagent_status")).toBe("agents");
     expect(builtinGroupOf("anything_else")).toBe("other");
   });
 

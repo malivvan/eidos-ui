@@ -53,12 +53,12 @@ export const DESTRUCTIVE_GROUP = "destructive-actions";
 /**
  * Operations the page deliberately does not draw at all.
  *
- * `memory.clear` and `memory.prune` still exist host-side and stay wired; this
- * release removes their controls from the UI on purpose, because "clear every
- * memory" and "prune by age or bytes" are whole-database operations that no
- * page-level friction can make safe. They are not moved to Destructive Actions:
- * they are not offered anywhere, and the host keeps the capability for the
- * command line.
+ * `memory.clear` and `memory.prune` are retained here defensively so a host
+ * that still declares either one never gets a control: "clear every memory"
+ * and "prune by age or bytes" are whole-database operations no page-level
+ * friction can make safe. The host no longer declares either console
+ * operation (`memory.clear`'s underlying `ClearMemories` remains for the
+ * recall bridge; `memory.prune` was retired), so they are drawn nowhere.
  */
 export const REMOVED_OPERATION_IDS: ReadonlySet<string> = new Set(["memory.clear", "memory.prune"]);
 

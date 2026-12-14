@@ -10,7 +10,7 @@ export type ComposerProps = {
   vision: boolean;
   status: TurnStatus;
   busy: boolean;
-  /** The draft, owned by the page so the welcome's prompts can fill it. */
+  /** The draft, owned by the page so a new conversation can clear it. */
   value: string;
   onChange: (text: string) => void;
   onSend: (input: SendInput) => Promise<void>;

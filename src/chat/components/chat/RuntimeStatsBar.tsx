@@ -123,7 +123,7 @@ export function RuntimeStatsBar({ stats, metrics, running }: RuntimeStatsBarProp
               </span>
               {context !== null ? (
                 <span>
-                  Occupancy {context.toFixed(2)}% · {formatTokenCount(windowTokens - usedTokens)}{" "}
+                  Occupancy {context.toFixed(2)}% · {formatTokenCount(Math.max(0, windowTokens - usedTokens))}{" "}
                   tokens free
                 </span>
               ) : null}

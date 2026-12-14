@@ -198,14 +198,9 @@ export function applyProviderChange(
   const preset = presets.find((item) => item.id === providerID);
   const next: RoleForm = { ...role, provider: providerID };
   if (preset) {
-    if (preset.baseUrl) next.baseUrl = preset.baseUrl;
+    next.baseUrl = preset.baseUrl;
     if (preset.variant) next.variant = preset.variant;
     if (!next.model.trim()) next.model = defaultModelForRole(key, preset);
-    else if (key === "listener" && preset.defaultListenerModel && next.model === role.model && !role.model) {
-      next.model = preset.defaultListenerModel;
-    } else if (key === "speaker" && preset.defaultSpeakerModel && !role.model) {
-      next.model = preset.defaultSpeakerModel;
-    }
   }
   return next;
 }

@@ -5,8 +5,8 @@
 // or a lifeboat is — that is the whole point of the schema, and it is why a new
 // operation is a data entry on the host's side and no change here.
 //
-// The console is now three sections (Identity · Sharing & Consent ·
-// Appearance) rather than one tab per host group. The host's groups still name
+// The console is four sections (Identity · Sharing & Consent · Appearance ·
+// Destructive Actions) rather than one tab per host group. The host's groups still name
 // themselves inside a section, and the section mapping is the pure rules in
 // lib/sections. Interpersonal operations live in People; memory, episode,
 // knowledge, conflict, behavior and companion-state operations live in Memory.

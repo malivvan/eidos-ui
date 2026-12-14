@@ -22,9 +22,9 @@ import { Wordmark } from "./Wordmark";
  * resolved.
  *
  * A page may add its own controls (the cortex view's counts) and its own menu
- * rows (its six views): everything else — the brand, the three points, the
- * theme and language toggles, the menu that the bar collapses to below 1280px —
- * is drawn here, identically on every page.
+ * rows: everything else — the brand, the nav links, the theme and language
+ * toggles, the menu that the bar collapses to below 1280px — is drawn here,
+ * identically on every page.
  */
 
 /** How one of the bar's destinations is drawn. */

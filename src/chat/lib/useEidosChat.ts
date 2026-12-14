@@ -565,6 +565,9 @@ export function useEidosChat(): UseEidosChat {
     setEvents([]);
     setStatus("idle");
     setError(null);
+    setTurnMetrics(EMPTY_TURN_METRICS);
+    runRef.current = "";
+    foreignMessageRef.current = null;
   }, []);
 
   return {
