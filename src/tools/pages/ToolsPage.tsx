@@ -12,13 +12,14 @@
 // validation, the probe, the restart and the "never a header or an endpoint in
 // the overview" rule live in server/tools.
 
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import {
   Loader2,
   Pencil,
   Play,
   Plus,
   RotateCw,
+  Search,
   Terminal,
   Trash2,
   Wifi,
@@ -50,6 +51,7 @@ import {
   toolsFromRows,
   type ToolRow,
 } from "@tools/lib/mapping";
+import { filterBuiltins, groupBuiltins, type BuiltinGroupKey } from "@tools/lib/groups";
 import { stateLabel, TOOLS_TEXT, type ToolsText } from "@tools/lib/strings";
 
 /** The transports the runtime understands, in the form's order. */
@@ -83,6 +85,11 @@ export function ToolsPage() {
   const [probes, setProbes] = useState<Record<string, Probe>>({});
   const [busy, setBusy] = useState<Busy | null>(null);
   const [editor, setEditor] = useState<Editor | null>(null);
+  const [builtinQuery, setBuiltinQuery] = useState("");
+  const builtinGroups = useMemo(
+    () => groupBuiltins(filterBuiltins(overview?.builtin ?? [], builtinQuery)),
+    [overview, builtinQuery],
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -178,18 +185,61 @@ export function ToolsPage() {
         )}
 
         <section>
-          <SectionHeading title={t.builtinTitle} help={t.builtinHelp} />
+          <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+            <SectionHeading
+              title={t.builtinTitle}
+              help={t.builtinHelp}
+              detail={overview.builtin.length > 0 ? t.builtinCount(overview.builtin.length) : undefined}
+            />
+            {overview.builtin.length > 0 && (
+              <label className="relative block w-full min-w-0 sm:w-64">
+                <span className="sr-only">{t.builtinSearch}</span>
+                <Search aria-hidden className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  type="search"
+                  value={builtinQuery}
+                  onChange={(event) => setBuiltinQuery(event.target.value)}
+                  placeholder={t.builtinSearch}
+                  className="pl-8"
+                />
+              </label>
+            )}
+          </div>
           {overview.builtin.length === 0 ? (
             <Empty title={t.noBuiltin} />
+          ) : builtinGroups.length === 0 ? (
+            <Empty title={t.builtinNoMatch} />
           ) : (
-            <ul className="divide-y rounded-xl border bg-card">
-              {overview.builtin.map((tool) => (
-                <li key={tool.name} className="flex flex-col gap-0.5 px-4 py-2.5 sm:flex-row sm:items-baseline sm:gap-3">
-                  <span className="w-56 shrink-0 font-mono text-xs font-medium">{tool.name}</span>
-                  <span className="min-w-0 text-sm text-muted-foreground">{tool.description}</span>
-                </li>
-              ))}
-            </ul>
+            <div className="grid items-start gap-3 xl:grid-cols-2">
+              {builtinGroups.map((group) => {
+                const label = t.groups[group.key as BuiltinGroupKey] ?? t.groups.other;
+                return (
+                  <section
+                    key={group.key}
+                    aria-label={label?.title}
+                    className="overflow-hidden rounded-xl border bg-card"
+                  >
+                    <header className="flex items-baseline justify-between gap-2 border-b bg-muted/20 px-4 py-2.5">
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-semibold">{label?.title}</h3>
+                        {label?.help && <p className="mt-0.5 text-xs text-muted-foreground">{label.help}</p>}
+                      </div>
+                      <span className="shrink-0 font-mono text-[0.68rem] tabular-nums text-muted-foreground">
+                        {group.tools.length}
+                      </span>
+                    </header>
+                    <ul className="divide-y">
+                      {group.tools.map((tool) => (
+                        <li key={tool.name} className="flex flex-col gap-0.5 px-4 py-2.5 lg:flex-row lg:items-baseline lg:gap-3">
+                          <span className="w-44 shrink-0 truncate font-mono text-xs font-medium" title={tool.name}>{tool.name}</span>
+                          <span className="min-w-0 text-sm text-muted-foreground">{tool.description}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                );
+              })}
+            </div>
           )}
         </section>
 
@@ -252,10 +302,13 @@ export function ToolsPage() {
   );
 }
 
-function SectionHeading({ title, help }: { title: string; help: string }) {
+function SectionHeading({ title, help, detail }: { title: string; help: string; detail?: string }) {
   return (
     <div>
-      <h2 className="text-sm font-semibold">{title}</h2>
+      <div className="flex flex-wrap items-baseline gap-2">
+        <h2 className="text-sm font-semibold">{title}</h2>
+        {detail && <span className="font-mono text-[0.68rem] tabular-nums text-muted-foreground">{detail}</span>}
+      </div>
       <p className="mt-1 max-w-prose text-xs text-muted-foreground">{help}</p>
     </div>
   );

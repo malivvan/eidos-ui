@@ -12,6 +12,10 @@ export interface ToolsText {
   builtinTitle: string;
   builtinHelp: string;
   noBuiltin: string;
+  builtinSearch: string;
+  builtinNoMatch: string;
+  builtinCount: (n: number) => string;
+  groups: Record<string, { title: string; help: string }>;
 
   serversTitle: string;
   serversHelp: string;
@@ -109,8 +113,22 @@ export const TOOLS_TEXT: Strings<ToolsText> = {
     error: "That request was refused",
 
     builtinTitle: "Builtin tools",
-    builtinHelp: "The tools the companion has without any MCP server.",
+    builtinHelp: "The tools the companion has without any MCP server, grouped by what they are for.",
     noBuiltin: "This build exposes no builtin tools.",
+    builtinSearch: "Filter builtin tools",
+    builtinNoMatch: "No builtin tool matches that filter.",
+    builtinCount: (n) => `${n} tool${n === 1 ? "" : "s"}`,
+    groups: {
+      memory: { title: "Memory & knowledge", help: "Store, recall and look things up" },
+      state: { title: "Feelings & learning", help: "Decisions, evidence and failures" },
+      continuity: { title: "Continuity", help: "Checkpoints, reminders and conflict proposals" },
+      sharing: { title: "Privacy & sharing", help: "Shareability, consent and relationships" },
+      workspace: { title: "Workspace files", help: "Read, write and search files in the workspace" },
+      shell: { title: "Shell & web", help: "Commands and network reads" },
+      code: { title: "Code intelligence", help: "Language servers and the code index" },
+      agents: { title: "Agents & skills", help: "Skills, plans and subagents" },
+      other: { title: "Other tools", help: "Tools without a group yet" },
+    },
 
     serversTitle: "MCP servers",
     serversHelp:
@@ -213,8 +231,22 @@ export const TOOLS_TEXT: Strings<ToolsText> = {
     error: "该请求被拒绝",
 
     builtinTitle: "内置工具",
-    builtinHelp: "不依赖任何 MCP 服务器时，同伴就有的工具。",
+    builtinHelp: "不依赖任何 MCP 服务器时，同伴就有的工具，按用途分组。",
     noBuiltin: "此构建没有暴露内置工具。",
+    builtinSearch: "筛选内置工具",
+    builtinNoMatch: "没有符合筛选条件的内置工具。",
+    builtinCount: (n) => `${n} 个工具`,
+    groups: {
+      memory: { title: "记忆与知识", help: "存储、召回与查询" },
+      state: { title: "感受与学习", help: "决定、证据与失败" },
+      continuity: { title: "连续性", help: "检查点、提醒与冲突提议" },
+      sharing: { title: "隐私与分享", help: "可分享性、同意与关系" },
+      workspace: { title: "工作区文件", help: "读写与搜索工作区文件" },
+      shell: { title: "Shell 与网络", help: "命令与网络读取" },
+      code: { title: "代码智能", help: "语言服务器与代码索引" },
+      agents: { title: "代理与技能", help: "技能、计划与子代理" },
+      other: { title: "其他工具", help: "尚未归类的工具" },
+    },
 
     serversTitle: "MCP 服务器",
     serversHelp: "每个服务器已保存的配置、运行进程实际连接到的状态、它公布的每个工具，以及同伴调用它们时使用的名字。",
