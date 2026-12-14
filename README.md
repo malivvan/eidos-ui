@@ -15,13 +15,13 @@ no copy of this source: it embeds the release zip, in
 
 | Entry | App (`src/…`) | Mounted at | What it is |
 |---|---|---|---|
-| `index.html` | `chat` | `/` | the conversation with the companion: AG-UI streaming over `/agui`, the name from `/api/info`, the Markdown transcript export, image input when the model accepts it, and the proactive-message badge |
+| `index.html` | `chat` | `/` | the conversation with the companion: AG-UI streaming over `/agui`, the name from `/api/info`, the Markdown transcript export, image input when the model accepts it, the proactive-message badge, and the shared planner/executor activity strip with cache/token metrics |
 | `cortex.html` | `cortex` | `/cortex/` | the cortex view: the brain's graph, changes, activity, recalls and analysis behind one centred view bar; the graph defaults to linked nodes only and keeps unstored data untouched |
 | `memory.html` | `memory` | `/memory/` | the memory page: the exposed review/pending queues, a full memory detail, compose and classify, the cortex ask search, and the memory/knowledge/conflict/state curation operations in one place |
 | `people.html` | `people` | `/people/` | the people view: the roster of people the graph knows, their interpersonal trust edges, consent records, the sharing policy and the memories that mention them; a person's page is `?id=<node or profile key>` |
 | `ontology.html` | `ontology` | `/ontology/` | the ontology page: the declared model and its versions, plus the graph's instances grouped by type; the old entity view lives here and each instance links into the Cortex inspector |
 | `tools.html` | `tools` | `/tools/` | the tools page: the agent's builtin tool catalog, every configured MCP server with its running state, and Add / Remove / Test connection |
-| `settings.html` | `settings` | `/settings/` | the settings console: the host's operations in four sections (Identity, Sharing & Consent, Appearance, Destructive Actions), plus the classification review queue; interpersonal operations live in People and memory operations live in Memory, and every operation that removes data is run from Destructive Actions |
+| `settings.html` | `settings` | `/settings/` | the settings console: the host's operations in four sections (Identity, Sharing & Consent, Appearance, Destructive Actions), plus the classification review queue and the consolidated five-role Models section (companion, planner, executor, listener, speaker); interpersonal operations live in People and memory operations live in Memory, and every operation that removes data is run from Destructive Actions |
 
 The cortex view's five readings are Graph (the default), Changes, Activity,
 Recalls and Analysis; the ontology and entity views are a top-level page now.
