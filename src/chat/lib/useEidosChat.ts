@@ -13,10 +13,23 @@ import { useCallback, useRef, useState } from "react";
 
 import { postRun, postSteer, type ContentPart, type RunPayload } from "@chat/lib/agui";
 import { loadPersonId, loadThreadId, newThreadId, personProps, uuid } from "@chat/lib/identity";
+import {
+  turnErrorFromMessage,
+  turnErrorFromSilence,
+  type TurnError,
+} from "@chat/lib/errors";
 import { consumeSSE, type AGUIEvent } from "@chat/lib/sse";
 import { addStreamedText, EMPTY_TURN_METRICS, type TurnMetrics } from "@chat/lib/stats";
 
-/** How long the stream may be completely silent before the turn is cancelled. */
+/**
+ * How long the stream may be completely silent before the turn is cancelled.
+ * It must stay above the server's clamped stall bound: eidos's
+ * config.DefaultClientWatchdog is 60s and cmd/serve.go narrows any
+ * modelStallTimeout at or above it to DefaultClientWatchdog - 5s = 55s, so the
+ * server's stall diagnosis reaches this page before the client watchdog gives
+ * up. The server's 15s heartbeat (config.DefaultHeartbeatInterval) keeps a live
+ * but slow prefill from tripping this watchdog at all.
+ */
 export const SILENCE_LIMIT_MS = 60_000;
 
 export type TurnStatus = "idle" | "sending" | "thinking" | "waiting" | "error";
@@ -68,6 +81,8 @@ export type UseEidosChat = {
   transcript: TranscriptTurn[];
   events: AGUIEvent[];
   status: TurnStatus;
+  /** The last turn's failure, classified for the recovery hint (if any). */
+  error: TurnError | null;
   running: boolean;
   /** Counters for the current (or last) turn: timing and streamed output. */
   turnMetrics: TurnMetrics;
@@ -121,9 +136,13 @@ export function useEidosChat(): UseEidosChat {
   const [transcript, setTranscript] = useState<TranscriptTurn[]>([]);
   const [events, setEvents] = useState<AGUIEvent[]>([]);
   const [status, setStatus] = useState<TurnStatus>("idle");
+  const [error, setError] = useState<TurnError | null>(null);
   const [turnMetrics, setTurnMetrics] = useState<TurnMetrics>(EMPTY_TURN_METRICS);
 
   const runningRef = useRef(false);
+  // Whether the current abort came from the page's silence watchdog rather
+  // than the reader's stop button.
+  const silenceRef = useRef(false);
   // A non-assistant TEXT_MESSAGE stream (the AG-UI echo of a mid-turn steer)
   // belongs to the reader, not to the companion: the page already shows the
   // steering bubble it sent, so the echo is ignored while it is in flight.
@@ -350,12 +369,15 @@ export function useEidosChat(): UseEidosChat {
             result: text(event.content),
           }));
           break;
-        case "RUN_ERROR":
+        case "RUN_ERROR": {
+          const failure = turnErrorFromMessage(text(event.message) || "The run failed.");
+          setError(failure);
           ensureAssistant();
-          appendText(text(event.message) || "The run failed.");
+          appendText(failure.message);
           setStatus("error");
           markTurnEnded();
           break;
+        }
         case "RUN_FINISHED":
           closeAssistant();
           setStatus("idle");
@@ -377,14 +399,22 @@ export function useEidosChat(): UseEidosChat {
     ],
   );
 
-  const noteError = useCallback(
-    (message: string) => {
+  const noteTurnError = useCallback(
+    (failure: TurnError) => {
+      setError(failure);
       ensureAssistant();
-      appendText(message);
+      appendText(failure.message);
       setStatus("error");
       markTurnEnded();
     },
     [appendText, ensureAssistant, markTurnEnded],
+  );
+
+  const noteError = useCallback(
+    (message: string) => {
+      noteTurnError(turnErrorFromMessage(message));
+    },
+    [noteTurnError],
   );
 
   const send = useCallback(
@@ -396,6 +426,8 @@ export function useEidosChat(): UseEidosChat {
 
       runningRef.current = true;
       stoppedRef.current = false;
+      silenceRef.current = false;
+      setError(null);
       foreignMessageRef.current = null;
       closeAssistant();
       setTurnMetrics({
@@ -450,7 +482,10 @@ export function useEidosChat(): UseEidosChat {
           silenceLimitMs: SILENCE_LIMIT_MS,
           onSilence: () => {
             // Aborting also cancels the run server-side (the AG-UI handler
-            // cancels on context done), so the thread is free for the retry.
+            // cancels on context done), so the thread is free for a new
+            // conversation. No automatic retry: a retry would enter the same
+            // stall again.
+            silenceRef.current = true;
             setStatus("error");
             controller.abort();
           },
@@ -466,19 +501,24 @@ export function useEidosChat(): UseEidosChat {
           markTurnEnded();
         } else {
           console.error("eidos:", err);
-          noteError(
-            aborted
-              ? "The connection stopped responding, so the turn was cancelled. Try again."
-              : err instanceof Error
-                ? err.message
-                : String(err),
-          );
+          if (aborted && silenceRef.current) {
+            noteTurnError(turnErrorFromSilence());
+          } else {
+            noteError(
+              aborted
+                ? "The connection stopped responding, so the turn was cancelled. Try again."
+                : err instanceof Error
+                  ? err.message
+                  : String(err),
+            );
+          }
           markTurnEnded();
         }
       } finally {
         runningRef.current = false;
         controllerRef.current = null;
         stoppedRef.current = false;
+        silenceRef.current = false;
       }
     },
     [closeAssistant, handleEvent, markTurnEnded, noteError, threadId],
@@ -524,6 +564,7 @@ export function useEidosChat(): UseEidosChat {
     setTranscript([]);
     setEvents([]);
     setStatus("idle");
+    setError(null);
   }, []);
 
   return {
@@ -532,6 +573,7 @@ export function useEidosChat(): UseEidosChat {
     transcript,
     events,
     status,
+    error,
     running: status === "sending" || status === "thinking" || status === "waiting",
     turnMetrics,
     send,

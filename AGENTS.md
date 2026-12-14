@@ -313,6 +313,21 @@ decision may supersede one, but only by saying so and editing the entry.
     steer also enters the exported transcript, and the dev proxy routes
     `/api/steer`, `/api/stats`, `/api/proactive` and `/api/voice` to eidos.
 
+21. **A stalled turn reads as a stall, with a one-way escape.** The server's
+    stall guard ends a silent model call with a `RUN_ERROR` naming the silence
+    (`the model sent nothing for 45s`, `modelStallTimeout`, `stall guard`), and
+    the page's own silence watchdog aborts a stream that sent no bytes. Both are
+    classified by `chat/lib/errors.ts` into one message and one hint
+    (`The conversation is very long — start a new conversation to keep going.`),
+    and the footer shows that hint beside a visible **New conversation** button.
+    Neither path auto-retries: a retry would re-enter the same stall (and the
+    host's idempotency would make the duplicate-answer question moot only
+    because nothing would arrive). The watchdog ordering is pinned by comment
+    and constants: `SILENCE_LIMIT_MS = 60_000` sits above the server's clamped
+    stall bound (`config.DefaultClientWatchdog` 60s, narrowed by `cmd/serve.go`
+    `stallBound` to 55s), and the 15s heartbeat keeps a live prefill from
+    tripping the watchdog before the server's diagnosis arrives.
+
 ## Inherited product decisions
 
 These come from the eidos AGENTS.md and describe the interface this project

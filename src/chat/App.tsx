@@ -114,6 +114,22 @@ export default function App() {
             <Download className="size-4" />
           </button>
         </div>
+        {chat.error?.hint ? (
+          <div className="chat-recovery" role="alert">
+            <span className="chat-recovery__text">{chat.error.hint}</span>
+            <button
+              type="button"
+              className="chat-recovery__btn"
+              onClick={() => {
+                setDraft("");
+                chat.reset();
+              }}
+              disabled={chat.running}
+            >
+              New conversation
+            </button>
+          </div>
+        ) : null}
         <Composer
           vision={vision}
           status={chat.status}

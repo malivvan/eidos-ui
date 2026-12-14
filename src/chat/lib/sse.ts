@@ -38,6 +38,10 @@ export async function consumeSSE(
     disarm();
     const limit = options.silenceLimitMs ?? 0;
     if (limit > 0 && options.onSilence) {
+      // Every frame or SSE comment re-arms the watchdog; the server sends a
+      // heartbeat comment every 15s (config.DefaultHeartbeatInterval), so a
+      // live prefill never trips this limit while the server's own stall bound
+      // (55s, below SILENCE_LIMIT_MS) fires first with a diagnosis.
       silence = setTimeout(options.onSilence, limit);
     }
   };
