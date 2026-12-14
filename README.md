@@ -14,27 +14,28 @@ this source: it embeds the release zip, in `internal/ui/eidos-ui.zip`.
 |---|---|---|---|
 | `index.html` | `chat` | `/` | the conversation with the companion: AG-UI streaming over `/agui`, the name from `/api/info`, the Markdown transcript export, image input when the model accepts it, the proactive-message badge, and the shared planner/executor activity strip with cache/token metrics |
 | `cortex.html` | `cortex` | `/cortex/` | the cortex view: the brain drawn as a graph, with the live rail, explore/inspector panels, and Activity and Recalls opening as drawers; the graph defaults to linked nodes only and keeps unstored data untouched |
-| `memory.html` | `memory` | `/memory/` | the memory page: the exposed review/pending queues, a full memory detail, compose and classify, the cortex ask search, and the memory/knowledge/conflict/state curation operations in one place |
-| `people.html` | `people` | `/people/` | the people view: the roster of people the graph knows, their interpersonal trust edges, consent records, the sharing policy and the memories that mention them; a person's page is `?id=<node or profile key>` |
-| `ontology.html` | `ontology` | `/ontology/` | the ontology page: the declared model and its versions, plus the graph's instances grouped by type; the old entity view lives here and each instance links into the Cortex inspector |
+| `memory.html` | `memory` | `/memory/` | the memory page: the exposed review/pending queues, the classification review queue and its confidentiality operations, a full memory detail, compose and classify, the cortex ask search, and the memory/knowledge/conflict/state curation operations in one place |
+| `people.html` | `people` | `/people/` | the people view: the roster of people the graph knows, their interpersonal trust edges, consent records, the sharing policy, the memories that mention them and a roster-level merge panel; a person's page is `?id=<node or profile key>` |
+| `ontology.html` | `ontology` | `/ontology/` | the ontology page: the declared model and its versions, the derived draft with a plain-language guide and its review questions, plus the graph's instances grouped by type; the old entity view lives here and each instance links into the Cortex inspector |
 | `tools.html` | `tools` | `/tools/` | the tools page: the agent's builtin tool catalog grouped by purpose, every configured MCP server with its running state, and Add / Remove / Edit / Discover / Restart / Test / Call / Log |
 | `metrics.html` | `metrics` | `/metrics/` | the metrics page: the brain in numbers (Overview and Explore) plus the persisted runtime telemetry and correlated logs (Runtime and Logs) with request/trace filters |
-| `settings.html` | `settings` | `/settings/` | the settings console: the host's operations in four sections (Identity, Sharing & Consent, Appearance, Destructive Actions), plus the classification review queue and the consolidated five-role Models section (companion, planner, executor, listener, speaker); interpersonal operations live in People and memory operations live in Memory, and every operation that removes data is run from Destructive Actions |
+| `settings.html` | `settings` | `/settings/` | the settings console: the host's operations in four sections (Identity, Models, Appearance, Destructive Actions), with the consolidated five-role Models setup (companion, planner, executor, listener, speaker) in its own section after Identity; interpersonal operations live in People and memory/classification operations live in Memory, and every operation that removes data is run from Destructive Actions |
 
 The cortex view is one graph page; Activity and Recalls open as drawers over
 it, and the old `/cortex/activity`, `/cortex/recalls`, `/cortex/analysis`,
 `/cortex/ontology` and `/cortex/entity` routes redirect to the Graph drawer, the
-Metrics page or the Ontology page. The memory page has Browse, Search, Write
-and Curation; the ontology page has Model, Instances and Versions, with a
-plain-language guide above them; the metrics page has Overview, Runtime, Logs
-and Explore. The
-settings console adds two surfaces that are not host groups:
-**Classification** (`?tab=classification`) reads `confidentiality.review` and
-classifies one memory per card through `confidentiality.classify`; **Destructive
-Actions** (`?tab=destructive`) collects every operation whose effect removes or
-irreversibly overwrites data, each behind friction scaled to its blast radius —
-a plain yes-popup for a small or rebuildable blast radius, a typed challenge for
-a large or blind one. The top bar names the framed pages in one order — Memory, Graph, People,
+Metrics page or the Ontology page. The memory page has Browse, Search, Write,
+Curation and Classification; **Classification** (`?tab=classification`) reads
+`confidentiality.review` and classifies one memory per card through
+`confidentiality.classify`. The ontology page has Model, Instances and Versions,
+with a plain-language guide above them; its Draft mode explains the proposal and
+renders the review questions, details and derivation notes. The metrics page has
+Overview, Runtime, Logs and Explore. The settings console has four sections —
+**Identity · Models · Appearance · Destructive Actions** — and Destructive
+Actions (`?tab=destructive`) is the one surface that is not a host group: it
+collects every operation whose effect removes or irreversibly overwrites data,
+each behind friction scaled to its blast radius — a plain yes-popup for a small
+or rebuildable blast radius, a typed challenge for a large or blind one. The top bar names the framed pages in one order — Memory, Graph, People,
 Ontology, Tools, Metrics, Settings — and links between them with paths relative
 to each page's mount; the wordmark returns to the chat at the site root, and the
 chat draws no bar itself. Below 1280px the top bar collapses into its menu.
@@ -48,6 +49,7 @@ interpersonal or memory-shaped live in their feature homes:
 |---|---|---|
 | `rel.*` relationship and trust-edge operations | Relationships | People |
 | `consent.list` / `consent.grant` / `consent.revoke` | Confidentiality | People consent panel |
+| `confidentiality.review` / `confidentiality.classify` / `confidentiality.bulkDefault` | Confidentiality | Memory → Classification (`?tab=classification`) / Curation |
 | `settings.save.sharing` (auto-accept) | Sharing | People sharing policy |
 | `memory.*` (except its removals) | Memory | Memory → Browse / Write / Curation |
 | `episode.*`, `knowledge.learn`, `opinion.opine`, `behavior.*` (except its removals) | Memory | Memory → Curation by intent |
@@ -56,7 +58,8 @@ interpersonal or memory-shaped live in their feature homes:
 | `memory.delete`, `memory.curate`, `behavior.remove`, `behavior.remove-param`, `wm.clear`, `lifeboat.flush`, `proactive.discard_message` | Memory → Curation / memory detail | **Settings → Destructive Actions** |
 
 Old Settings tabs for these groups render a short moved card that links to the
-new page; surviving section, group and classification links still resolve. The
+new page; surviving section, group and classification links still resolve
+(`?tab=classification` lands on the Memory classification tab). The
 Memory page's curation groups keep a card that points at Destructive Actions for
 the removal controls that left them.
 

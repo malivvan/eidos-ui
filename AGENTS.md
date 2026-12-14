@@ -226,8 +226,13 @@ decision may supersede one, but only by saying so and editing the entry.
     the read-only pointer to revocation, the memories the classification queue
     already exposes, and the sharing policy. Operations a host does not expose
     are annotated as unavailable, never rendered as a broken control. The
-    console keeps only the operations it still owns; `rel.*`, `consent.*` and
-    `settings.save.sharing` are filtered out there and live here.
+    roster also has a Merge people panel: choose the profile to retire and the
+    survivor from rows with a profile id; a person's page offers the same
+    one-way merge. Both call `rel.merge` and read profile ids from `person:<id>`
+    nodes, including legacy generated `rel-<uuid>` ids. The console keeps only
+    the operations it still owns; `rel.*`, `consent.*`,
+    `confidentiality.*` and `settings.save.sharing` are filtered out there and
+    live in their feature homes.
 
 18. **Memory and ontology are feature homes, not new backends.** The memory
     page reads the only listable memory surfaces the host exposes —
@@ -243,11 +248,17 @@ decision may supersede one, but only by saying so and editing the entry.
     operation form draws the id as its value. The memory, episode, knowledge,
     opinion, behavior, conflict, embedding,
     reflection, cache, lifeboat, recovery, action-log and proactive operations
-    live there, grouped by intent; Settings keeps configuration, the
-    classification queue and the Destructive Actions controls. The ontology page is a reader of the ontology and
-    graph APIs: the model and versions moved out of Cortex, the instances browser
+    live there, grouped by intent; the classification review queue and its
+    `confidentiality.*` operations are on the Classification tab
+    (`?tab=classification`), and its `confidentiality.bulkDefault` form sits in
+    curation. Settings keeps configuration — with Models as its own section
+    after Identity and no Sharing & Consent section — and the Destructive
+    Actions controls. The ontology page is a reader of the ontology and graph
+    APIs: the model and versions moved out of Cortex, the instances browser
     replaces `/cortex/entity`, and old Cortex routes redirect to the sibling
-    mount. Neither page writes to the graph.
+    mount. Its Draft mode explains what the proposal is and what to do next;
+    the review section renders each group's question and each item's detail and
+    evidence, plus the derivation notes. Neither page writes to the graph.
 
 19. **Destructive actions live in one place, behind one of two frictions.**
     An operation whose effect removes data, or overwrites it beyond recovery, is
