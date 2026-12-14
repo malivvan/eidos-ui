@@ -752,6 +752,87 @@
   transform: none;
 }
 
+/* ── shared planner/executor activity ─────────────────────────────────── */
+
+.chat-subagents {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 4px 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+.chat-subagents__label {
+  flex-shrink: 0;
+  color: var(--chat-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 9.5px;
+}
+
+.chat-subagents__runs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.chat-subagent {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--muted);
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+.chat-subagent[data-status="running"] {
+  border-color: var(--primary);
+  color: var(--foreground);
+}
+
+.chat-subagent[data-status="error"] {
+  border-color: var(--destructive);
+}
+
+.chat-subagent__role {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.chat-subagent__status {
+  color: var(--chat-faint);
+}
+
+.chat-subagent[data-status="running"] .chat-subagent__status {
+  color: var(--primary);
+}
+
+.chat-subagent[data-status="error"] .chat-subagent__status {
+  color: var(--destructive);
+}
+
+.chat-subagent__task {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-subagent__metric {
+  color: var(--chat-faint);
+  font-variant-numeric: tabular-nums;
+}
+
 /* ── the composer ─────────────────────────────────────────────────────── */
 
 .composer {

@@ -8,6 +8,7 @@ import { Composer } from "@chat/components/chat/Composer";
 import { EventLogButton } from "@chat/components/chat/EventLog";
 import { RuntimeStatsBar } from "@chat/components/chat/RuntimeStatsBar";
 import { TurnStatus } from "@chat/components/chat/Status";
+import { SubagentActivity } from "@chat/components/chat/SubagentActivity";
 import { Transcript } from "@chat/components/chat/Transcript";
 import { VoiceToggle } from "@chat/components/chat/Voice";
 import { Welcome } from "@chat/components/chat/Welcome";
@@ -16,6 +17,7 @@ import { companionName, useCompanionInfo } from "@chat/lib/info";
 import { pendingBadge, pendingTitle, useProactivePending } from "@chat/lib/proactive";
 import { useEidosChat } from "@chat/lib/useEidosChat";
 import { useRuntimeStats } from "@chat/lib/useRuntimeStats";
+import { useSubagents } from "@chat/lib/useSubagents";
 import { useVoice } from "@chat/lib/useVoice";
 
 /**
@@ -36,6 +38,7 @@ export default function App() {
   const info = useCompanionInfo();
   const chat = useEidosChat();
   const stats = useRuntimeStats(chat.running);
+  const subagents = useSubagents(chat.running);
   const pending = useProactivePending();
   // The composer's draft lives here so a new conversation can clear it.
   const [draft, setDraft] = useState("");
@@ -107,6 +110,7 @@ export default function App() {
             <Download className="size-4" />
           </button>
         </div>
+        <SubagentActivity snapshot={subagents} />
         {chat.error?.hint ? (
           <div className="chat-recovery" role="alert">
             <span className="chat-recovery__text">{chat.error.hint}</span>
