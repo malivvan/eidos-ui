@@ -89,6 +89,18 @@ export interface PeopleText {
   declare: string;
   addRelationshipUnavailable: string;
 
+  /** Merging one profile into another. */
+  mergeTitle: string;
+  mergeDescription: string;
+  mergeTarget: string;
+  mergeTargetPlaceholder: string;
+  mergeAction: string;
+  merging: string;
+  mergeChooseTarget: string;
+  mergeUnavailable: string;
+  mergeNoTargets: string;
+  mergeConfirm: (from: string, into: string) => string;
+
   /** Consent, on a person and in the roster's panel. */
   consentTitle: string;
   consentDescription: string;
@@ -236,7 +248,7 @@ export const PEOPLE_TEXT: Strings<PeopleText> = {
     graphRelationsLoading: "Reading the graph relations…",
     graphRelationsEmpty: "The graph holds no relations for this person.",
     graphRelationsError: "The graph relations could not be read",
-    openInCortex: "Open in Cortex",
+    openInCortex: "Open in Graph",
     relationshipsTitle: "Trust edges between people",
     relationshipsDescription:
       "A kind and one trust weight per pair. Partner, family and trust above 0.50 always wait for the operator.",
@@ -266,6 +278,19 @@ export const PEOPLE_TEXT: Strings<PeopleText> = {
     otherPersonRequired: "Choose another person's profile id.",
     declare: "Declare",
     addRelationshipUnavailable: "This person has no profile id, so a new edge cannot be keyed to them here.",
+
+    mergeTitle: "Merge this person",
+    mergeDescription:
+      "Fold this profile into another person: its facts, relationship history and bound client keys move to the survivor and this profile is removed.",
+    mergeTarget: "Merge into",
+    mergeTargetPlaceholder: "Choose the person to keep",
+    mergeAction: "Merge person",
+    merging: "Merging…",
+    mergeChooseTarget: "Choose who should survive the merge.",
+    mergeUnavailable: "This person has no profile id, so there is nothing to merge.",
+    mergeNoTargets: "There is no other person with a profile id to merge into.",
+    mergeConfirm: (from, into) =>
+      `Merge ${from} into ${into}? ${from} will be retired; its facts, relationship and client keys move to ${into}.`,
 
     consentTitle: "Consent records",
     consentDescription:
@@ -437,6 +462,17 @@ export const PEOPLE_TEXT: Strings<PeopleText> = {
     otherPersonRequired: "请选择另一个人的联系人 ID。",
     declare: "声明",
     addRelationshipUnavailable: "此人没有联系人 ID，无法在这里为它新建关系。",
+
+    mergeTitle: "合并此人",
+    mergeDescription: "把这个联系人并入另一个人：此人的记忆、关系历史和绑定的客户端键会移到保留者，此联系人随后被移除。",
+    mergeTarget: "并入",
+    mergeTargetPlaceholder: "选择要保留的人",
+    mergeAction: "合并联系人",
+    merging: "正在合并…",
+    mergeChooseTarget: "请选择合并后保留的人。",
+    mergeUnavailable: "此人没有联系人 ID，无法合并。",
+    mergeNoTargets: "没有其他带联系人 ID 的人可以并入。",
+    mergeConfirm: (from, into) => `把 ${from} 并入 ${into}？${from} 会被移除，其记忆、关系和客户端键会移到 ${into}。`,
 
     consentTitle: "同意记录",
     consentDescription: "所有涉及此人的授权与撤销，只读。撤销在名册的同意面板中记录。",

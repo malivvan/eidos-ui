@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowLeft, Check, ExternalLink, HelpCircle, Loader2, Lock } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import {
   AuthorityChip,
   ConfidentialityChip,
@@ -37,6 +37,7 @@ import {
   formatTrust,
   isProposedName,
   memoriesFor,
+  mergePerson,
   operatorGated,
   rejectInterpersonal,
   removeInterpersonal,
@@ -482,6 +483,72 @@ function MemoryCard({ memory, data }: { memory: ReviewMemory; data: PeopleData }
   );
 }
 
+/** Fold this profile into another person, then open the survivor. */
+function MergePerson({ row, data }: { row: PersonRow; data: PeopleData }) {
+  const t = useText(PEOPLE_TEXT);
+  const navigate = useNavigate();
+  const [target, setTarget] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const inFlight = useRef(false);
+
+  if (!row.profileId) return <Note>{t.mergeUnavailable}</Note>;
+  const fromProfile = row.profileId;
+  const candidates = data.rows.filter((candidate) => candidate.profileId && candidate.profileId !== fromProfile);
+  if (candidates.length === 0) return <Note>{t.mergeNoTargets}</Note>;
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (inFlight.current) return;
+    const targetRow = candidates.find((candidate) => candidate.profileId === target);
+    if (!targetRow || !targetRow.profileId) {
+      setError(t.mergeChooseTarget);
+      return;
+    }
+    if (!window.confirm(t.mergeConfirm(row.name, targetRow.name))) return;
+    inFlight.current = true;
+    setBusy(true);
+    setError("");
+    mergePerson(data.runner, fromProfile, targetRow.profileId)
+      .then(() => {
+        data.reload();
+        navigate(`?id=${encodeURIComponent(targetRow.key)}`, { replace: true });
+      })
+      .catch((err: unknown) => setError(message(err)))
+      .finally(() => {
+        inFlight.current = false;
+        setBusy(false);
+      });
+  };
+
+  return (
+    <form className="mt-3 rounded-xl border bg-card p-3" onSubmit={submit}>
+      <label className="block min-w-0">
+        <span className="mb-1 block text-xs font-medium text-muted-foreground">{t.mergeTarget}</span>
+        <Select value={target} onValueChange={setTarget} disabled={busy}>
+          <SelectTrigger className="w-full sm:max-w-md">
+            <SelectValue placeholder={t.mergeTargetPlaceholder} />
+          </SelectTrigger>
+          <SelectContent>
+            {candidates.map((candidate) => (
+              <SelectItem key={candidate.key} value={candidate.profileId ?? candidate.key}>
+                {candidate.name} · {candidate.profileId ?? candidate.key}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </label>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <Button type="submit" size="sm" variant="outline" disabled={busy || !target}>
+          {busy ? <Loader2 aria-hidden className="animate-spin motion-reduce:animate-none" /> : <Check aria-hidden />}
+          {busy ? t.merging : t.mergeAction}
+        </Button>
+        {error && <span role="alert" className="text-xs text-destructive">{error}</span>}
+      </div>
+    </form>
+  );
+}
+
 /** What a person's page draws: identity, trust edges, consent, memories, graph relations. */
 export function PersonPage({ id, data }: { id: string; data: PeopleData }) {
   const t = useText(PEOPLE_TEXT);
@@ -566,6 +633,12 @@ export function PersonPage({ id, data }: { id: string; data: PeopleData }) {
         </div>
         <p id="person-name-note" className="mt-2 text-xs text-muted-foreground">{t.nameEditUnavailable}</p>
         {!row.nodeId && <Note>{t.notInGraph}</Note>}
+      </section>
+
+      <section className="mt-6">
+        <h2 className="text-sm font-semibold">{t.mergeTitle}</h2>
+        <p className="mt-1 max-w-prose text-xs text-muted-foreground">{t.mergeDescription}</p>
+        <MergePerson row={row} data={data} />
       </section>
 
       <section className="mt-6">

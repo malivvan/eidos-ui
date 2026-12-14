@@ -281,6 +281,11 @@ export async function rejectInterpersonal(run: OperationRunner, a: string, b: st
   return result(await run("rel.interpersonal.reject", { a, b }, o));
 }
 
+/** Fold one profile into another and retire the source. */
+export async function mergePerson(run: OperationRunner, from: string, into: string, o: ManageOptions = {}) {
+  return result(await run("rel.merge", { from, into }, o));
+}
+
 export async function listConsents(run: OperationRunner, o: ManageOptions = {}): Promise<ConsentRecord[]> {
   return asConsentRecords(result(await run("consent.list", {}, o)));
 }

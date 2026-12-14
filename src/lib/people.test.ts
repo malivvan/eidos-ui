@@ -14,6 +14,7 @@ import {
   isPersonNode,
   isProposedName,
   memoriesFor,
+  mergePerson,
   operatorGated,
   peopleOperations,
   parseConsentContent,
@@ -284,5 +285,20 @@ describe("the moved profile operations", () => {
       "rel.forget",
       "rel.interact",
     ]);
+  });
+});
+
+describe("merging people", () => {
+  it("calls rel.merge with the source and survivor profile ids", async () => {
+    const calls: Array<{ id: string; args: Record<string, unknown> }> = [];
+    const runner = async (id: string, args: Record<string, unknown>) => {
+      calls.push({ id, args });
+      return { ok: true, result: { from: "anonymous-1", into: "ada" } };
+    };
+    await expect(mergePerson(runner, "anonymous-1", "ada")).resolves.toEqual({
+      from: "anonymous-1",
+      into: "ada",
+    });
+    expect(calls).toEqual([{ id: "rel.merge", args: { from: "anonymous-1", into: "ada" } }]);
   });
 });
